@@ -1,16 +1,20 @@
 import {expect} from 'chai';
-import {readFileSync} from 'fs';
+import {existsSync, readFileSync} from 'fs';
 import {dirname, resolve} from 'path';
 import ts from 'typescript';
 
 const indexPath = resolve(__dirname, '..', 'index.html');
+const legacyIndexPath = resolve(__dirname, '../../legacy-public/index.html');
 
-const directlyServedFirstPartyScripts = (): string[] => {
-    const html = readFileSync(indexPath, 'utf8');
+const directlyServedFirstPartyScripts = (htmlPath: string): string[] => {
+    const html = readFileSync(htmlPath, 'utf8');
     return Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi))
         .map(match => match[1].split(/[?#]/, 1)[0])
         .filter(source => source.startsWith('js/') && !source.startsWith('js/vendor/'))
-        .map(source => resolve(dirname(indexPath), source));
+        .map(source => {
+            const local = resolve(dirname(htmlPath), source);
+            return existsSync(local) ? local : resolve(dirname(indexPath), source);
+        });
 };
 
 const safari12SyntaxProblems = (path: string): string[] => {
@@ -83,7 +87,10 @@ const safari12SyntaxProblems = (path: string): string[] => {
 
 describe('Safari 12 first-party browser syntax compatibility', () => {
     it('checks every directly served first-party Grid Dashboard script', () => {
-        const scripts = directlyServedFirstPartyScripts();
+        const scripts = [...new Set([
+            ...directlyServedFirstPartyScripts(indexPath),
+            ...directlyServedFirstPartyScripts(legacyIndexPath),
+        ])];
         expect(scripts.length).to.be.greaterThan(0);
 
         const failures = scripts.flatMap(path =>

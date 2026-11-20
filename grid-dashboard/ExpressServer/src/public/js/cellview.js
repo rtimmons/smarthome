@@ -1,3 +1,7 @@
+const cellPresentation = typeof module !== 'undefined' && module.exports
+    ? require('./control-presentation')
+    : ControlPresentation;
+
 class PressDispatcher {
     constructor(args) {
         this.onSingle = args.onSingle;
@@ -112,11 +116,12 @@ class CellView {
         this.app = args.app;
         this.active = false;
         this.zoneUnknown = false;
+        this.zoneStale = false;
         this.pubsub = args.pubsub;
 
         // console.log('args', args);
 
-        this.setContent(this.app.emojiWithName(this.config.emoji));
+        this._refreshZoneContent();
         this.$element.addClass(this.config.claz || '');
 
         var $element = this.$element;
@@ -133,6 +138,51 @@ class CellView {
 
     setContent(c) {
         this.$element.children('.content').html(c || '');
+    }
+
+    setIconContent(name, presentation) {
+        presentation = presentation || {};
+        var icons = this.app.config && this.app.config.icons;
+        var icon = icons && icons[name];
+        var emoji = icon && icon.fallback || this.app.emojiWithName(presentation.fallback || name);
+        var label = presentation.label || icon && icon.label || '';
+        var title = label + (presentation.doubleLabel ? '. Double press: ' + presentation.doubleLabel : '');
+        var stamp = JSON.stringify([name, icon, label, title, emoji]);
+        if (stamp === this.renderedIcon) return;
+        this.renderedIcon = stamp;
+        this.$element.attr('data-control', presentation.group || 'none');
+        this.$element.attr('data-icon', name || '');
+        if (label) {
+            this.$element.attr('aria-label', title).attr('title', title);
+        } else {
+            this.$element.removeAttr('aria-label').removeAttr('title');
+        }
+        if (!icon) {
+            this.setContent(emoji);
+            return;
+        }
+
+        if (icon.symbol) {
+            this.$element.children('.content').empty().append(
+                $('<span class="dashboard-symbol" role="img"></span>')
+                    .attr('aria-label', title).text(icon.symbol)
+            );
+            return;
+        }
+
+        var fallback = $('<span class="dashboard-icon-fallback"></span>')
+            .text(emoji || '')
+            .attr({ role: 'img', 'aria-label': title });
+        var image = $('<img class="dashboard-icon" draggable="false">')
+            .attr('alt', title);
+        // A detached image can finish after a room/layout change. Its handler
+        // only touches its own nodes, never the cell's newer contents.
+        image.one('error', function() {
+            image.remove();
+            fallback.show();
+        });
+        this.$element.children('.content').empty().append(fallback).append(image);
+        image.attr('src', icon.src);
     }
 
     onMessage(e) {}
@@ -173,6 +223,7 @@ class CellView {
             this.$element.removeClass('active');
         }
         this.active = isActive;
+        if (this.config.togglesRoom) this._refreshZoneContent();
     }
 
     clearIntentClasses() {
@@ -212,15 +263,18 @@ class CellView {
     }
 
     setZoneStale(enabled) {
-        this.$element.toggleClass('zone-stale', Boolean(enabled));
+        this.zoneStale = Boolean(enabled);
+        this.$element.toggleClass('zone-stale', this.zoneStale);
+        this._refreshZoneContent();
     }
 
     _refreshZoneContent() {
-        var emojiName =
-            this.zoneUnknown && this.config.togglesRoom
-                ? '?'
-                : this.config.emoji;
-        this.setContent(this.app.emojiWithName(emojiName));
+        var presentation = cellPresentation.resolve(this.config, {
+            active: this.active,
+            unknown: this.zoneUnknown,
+            stale: this.zoneStale,
+        }, this.app.config || {});
+        this.setIconContent(presentation.key, presentation);
     }
 
     setZoneMutationPending(enabled) {

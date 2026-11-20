@@ -8,6 +8,8 @@ The printer service renders and sends labels to the Brother QL-810W. Its reserve
 
 Open **Printer Service** from Home Assistant’s sidebar and choose **PNG Upload** to preview, print, or inspect saved labels. From the repository, `just print-check <file.png>` performs a preflight without printing; `just print <file.png>` prints. Select the intended label dimensions before sending a job.
 
+**PNG Upload** can also save a label without printing. **Label review** imports a generated package and shows its four matching wrap/jar options together. Importing saves the package without printing; **Approve option** stores one design choice separately from printing. Each option's **Print wrap**, **Print jar**, and **Print pair** buttons dispatch immediately from one click. Save an edited grind date before printing; the matching wrap and jar share that date. If a pair reports a partial or uncertain result, inspect the printer before trying again. The private printer runbook linked below describes the package, saved dates, approvals, and archive recovery.
+
 Click the living-room **Made Today** Zigbee button once to print a **Made Today** label. Double-click to print a **Best By** label with the date two weeks from today.
 
 ## If a label does not print
@@ -24,7 +26,8 @@ The add-on manifest and printer service settings own its endpoint and runtime co
 
 Printer source is maintained in a separate private repository at `smarthome/printer`.
 Restore both source checkouts before testing or deployment. The root `just` commands
-still build and test the combined workspace; printing and saved-label behavior are unchanged.
+still build and test the combined workspace. Existing fixed PNGs, ordinary upload
+countdowns, and saved-label archives remain supported alongside reusable label pairs.
 
 See the [printer guide](../../printer/README.md) and [QL-810W troubleshooting](../../printer/docs/ql810w-troubleshooting.md). Restore saved service configuration and the fixed address before changing application targets.
 

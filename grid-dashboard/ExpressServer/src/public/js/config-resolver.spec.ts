@@ -4,24 +4,36 @@ const configResolver: any = require('./config-resolver');
 const {config: dashboardConfig}: any = require('./config');
 
 describe('ConfigResolver', () => {
-    it('keeps every desktop interaction in the phone layout', () => {
+    it('keeps every available desktop interaction in the phone layout', () => {
         const actions = (config: any) =>
             config.cells.flatMap((cell: any) => [
                 cell.onPress && JSON.stringify(cell.onPress),
                 cell.onDoublePress && JSON.stringify(cell.onDoublePress),
             ]).filter(Boolean).sort();
-        const phoneConfig = configResolver.resolveLayoutConfig(
+        const phoneConfig = configResolver.resolveDisplayConfig(
             dashboardConfig,
-            'phonePortrait'
+            'phonePortrait',
+            'Bedroom'
         );
 
         expect(actions(phoneConfig)).to.deep.equal(
-            actions(dashboardConfig)
+            actions(configResolver.resolveDisplayConfig(dashboardConfig, 'default', 'Bedroom'))
         );
         expect(phoneConfig.cells.filter((cell: any) => cell.togglesRoom))
             .to.have.length(dashboardConfig.rooms.length);
         expect(phoneConfig.cells.filter((cell: any) => cell.activeWhenRoom))
             .to.have.length(dashboardConfig.rooms.length);
+    });
+
+    it('does not offer the orphaned blind route or a TV preset missing for the room', () => {
+        for (const layout of ['default', 'phonePortrait']) {
+            for (const room of dashboardConfig.rooms) {
+                const cells = configResolver.resolveDisplayConfig(dashboardConfig, layout, room).cells;
+                expect(cells.some((cell: any) => cell.onPress && cell.onPress.action === 'Blinds.Move')).to.equal(false);
+                const tv = cells.filter((cell: any) => cell.onPress && cell.onPress.action === 'Music.Preset');
+                expect(tv.length, room).to.equal(['Bedroom', 'Living Room', 'Office'].includes(room) ? 1 : 0);
+            }
+        }
     });
 
     it('keeps room-specific desktop interactions in the phone layout', () => {

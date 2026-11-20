@@ -136,7 +136,7 @@ const phoneLedGridButtons = function(yPos) {
 
 const rows = 8;
 const cols = 11;
-const phoneRows = 12;
+const phoneRows = 11;
 const phoneCols = 6;
 
 const lightSceneRooms = Object.fromEntries(
@@ -144,6 +144,60 @@ const lightSceneRooms = Object.fromEntries(
 );
 
 const config = {
+    capabilities: {
+        // The current server mounts no /blinds-i2c handler.
+        blinds: false,
+        tvAudioRooms: ['Bedroom', 'Living Room', 'Office'],
+    },
+    printerPresetLabels: {
+        S3nysytjA14: 'Print Best By label dated two weeks from today',
+    },
+    // Room artwork identifies the selection; controls resolve from press actions
+    // in control-presentation.js, independently of the former emoji mnemonics.
+    icons: {
+        Shower: { src: 'img/icons/v1/bathroom.png', label: 'Bathroom' },
+        Kimono: { src: 'img/icons/v1/closet.png', label: 'Closet' },
+        Bed: { src: 'img/icons/v1/bedroom.png', label: 'Bedroom' },
+        Tent: { src: 'img/icons/v1/patio.png', label: 'Patio' },
+        Rice: { src: 'img/icons/v1/kitchen.png', label: 'Kitchen' },
+        TV: { src: 'img/icons/v1/living-room.png', label: 'Living Room' },
+        Guest: { src: 'img/icons/v1/guest-bathroom.png', label: 'Guest Bathroom' },
+        Briefcase: { src: 'img/icons/v1/office.png', label: 'Office' },
+        GroupJoin: { src: 'img/icons/v2/group-join.svg', fallback: '⊕' },
+        GroupLeave: { src: 'img/icons/v2/group-leave.svg', fallback: '⊖' },
+        RollerUp: { src: 'img/icons/v2/roller-up.svg', fallback: '▤↑' },
+        RollerDown: { src: 'img/icons/v2/roller-down.svg', fallback: '▤↓' },
+        BlackoutUp: { src: 'img/icons/v2/blackout-up.svg', fallback: '▣↑' },
+        BlackoutDown: { src: 'img/icons/v2/blackout-down.svg', fallback: '▣↓' },
+        VolumeUp: { src: 'img/icons/v2/volume-up.svg', fallback: '♪+' },
+        VolumeDown: { src: 'img/icons/v2/volume-down.svg', fallback: '♪−' },
+        VolumeMatch: { src: 'img/icons/v1/volume-match.png', fallback: '≡' },
+        BrightLights: { src: 'img/icons/v1/light-high.png', fallback: '☀︎' },
+        MediumLights: { src: 'img/icons/v1/light-medium.png', fallback: '◐' },
+        LightsOff: { src: 'img/icons/v1/light-off.png', fallback: '○' },
+        PlayPause: { symbol: '⏯︎' },
+        Pause: { symbol: '⏸︎' },
+        Next: { symbol: '⏭︎' },
+        Refresh: { symbol: '↻' },
+        TVAudio: { src: 'img/icons/v2/tv-audio.svg', fallback: '📺' },
+        PrintLabel: { src: 'img/icons/v2/print-label.svg', fallback: '🖨' },
+        FavoriteBoat: { src: 'img/icons/v2/favorite-boat.svg', fallback: '⛵️' },
+        FavoriteDJ: { src: 'img/icons/v2/favorite-dj.svg', fallback: '🎧' },
+        FavoriteLeaf: { src: 'img/icons/v2/favorite-leaf.svg', fallback: '🍃' },
+        FavoriteChill: { src: 'img/icons/v2/favorite-chill.svg', fallback: '❄︎' },
+        FavoriteOrbit: { src: 'img/icons/v2/favorite-orbit.svg', fallback: '🌌' },
+        FavoriteRemix: { src: 'img/icons/v2/favorite-remix.svg', fallback: '🎛' },
+        MusicFavorite: { symbol: '♫' },
+        Tetris: { src: 'img/icons/v1/tetris.png', label: 'Falling blocks animation' },
+    },
+    favoriteIcons: {
+        Rockboat: 'FavoriteBoat',
+        'Office DJ': 'FavoriteDJ',
+        'Carbon Leaf': 'FavoriteLeaf',
+        '53 - SiriusXM Chill': 'FavoriteChill',
+        'Zero 7': 'FavoriteOrbit',
+        '735 - Steve Aoki\'s Remix Radio': 'FavoriteRemix',
+    },
     emojis: {
         Banjo: '🪕',
         TV: '📺',
@@ -283,7 +337,7 @@ const config = {
         { y: 7, x: 7, w: 0 },
         { y: 7, x: 8, w: 0 },
         { y: 7, x: 9, w: 0 },
-        { w: 1, h: 1, y: 7, x: 10, emoji: 'Notes' },
+        { w: 1, h: 1, y: 7, x: 10 },
 
         {
             w: 1,
@@ -663,67 +717,41 @@ const config = {
                     claz: 'state-Thermostat',
                 },
 
-                // Window coverings.
-                {
-                    x: 1,
-                    y: 4,
-                    emoji: 'SingleUp',
-                    onPress: { action: 'Blinds.Move', args: ['Roller', 'Up'] },
-                },
-                {
-                    x: 2,
-                    y: 4,
-                    emoji: 'SingleDown',
-                    onPress: { action: 'Blinds.Move', args: ['Roller', 'Down'] },
-                },
-                {
-                    x: 3,
-                    y: 4,
-                    emoji: 'DoubleUp',
-                    onPress: { action: 'Blinds.Move', args: ['Blackout', 'Up'] },
-                },
-                {
-                    x: 4,
-                    y: 4,
-                    emoji: 'DoubleDown',
-                    onPress: { action: 'Blinds.Move', args: ['Blackout', 'Down'] },
-                },
-
                 // Lighting and volume controls share one thumb-friendly row.
                 {
                     x: 0,
-                    y: 5,
+                    y: 4,
                     emoji: 'Sun',
                     onPress: { action: 'Lights.Scene', args: ['$room', 'High'] },
                 },
                 {
                     x: 1,
-                    y: 5,
+                    y: 4,
                     emoji: 'Dim',
                     onPress: { action: 'Lights.Scene', args: ['$room', 'Medium'] },
                 },
                 {
                     x: 2,
-                    y: 5,
+                    y: 4,
                     emoji: 'Moon',
                     onPress: { action: 'Lights.Scene', args: ['$room', 'Off'] },
                     onDoublePress: { action: 'Lights.Scene', args: ['all', 'off'] },
                 },
                 {
                     x: 3,
-                    y: 5,
+                    y: 4,
                     emoji: 'Up',
                     onPress: { action: 'Music.VolumeUp', args: [] },
                 },
                 {
                     x: 4,
-                    y: 5,
+                    y: 4,
                     emoji: 'Klingon',
                     onPress: { action: 'Music.VolumeSame', args: [] },
                 },
                 {
                     x: 5,
-                    y: 5,
+                    y: 4,
                     emoji: 'Down',
                     onPress: { action: 'Music.VolumeDown', args: [] },
                     onDoublePress: { action: 'Music.SetVolume', args: [10] },
@@ -732,37 +760,37 @@ const config = {
                 // The same music shortcuts as the default grid.
                 {
                     x: 0,
-                    y: 6,
+                    y: 5,
                     emoji: 'Boat',
                     onPress: { action: 'Music.Favorite', args: ['Rockboat'] },
                 },
                 {
                     x: 1,
-                    y: 6,
+                    y: 5,
                     emoji: 'Sunglasses',
                     onPress: { action: 'Music.Favorite', args: ['Office DJ'] },
                 },
                 {
                     x: 2,
-                    y: 6,
+                    y: 5,
                     emoji: 'Banjo',
                     onPress: { action: 'Music.Favorite', args: ['Carbon Leaf'] },
                 },
                 {
                     x: 3,
-                    y: 6,
+                    y: 5,
                     emoji: 'Chill',
                     onPress: { action: 'Music.Favorite', args: ['53 - SiriusXM Chill'] },
                 },
                 {
                     x: 4,
-                    y: 6,
+                    y: 5,
                     emoji: 'MilkyWay',
                     onPress: { action: 'Music.Favorite', args: ['Zero 7'] },
                 },
                 {
                     x: 5,
-                    y: 6,
+                    y: 5,
                     emoji: 'SteveAoki',
                     onPress: {
                         action: 'Music.Favorite',
@@ -771,25 +799,25 @@ const config = {
                 },
                 {
                     x: 0,
-                    y: 7,
+                    y: 6,
                     emoji: 'Film',
                     onPress: { action: 'Music.Preset', args: ['$room-tv'] },
                 },
                 {
                     x: 2,
-                    y: 7,
+                    y: 6,
                     emoji: 'Play',
                     onPress: { action: 'Music.PlayPause', args: [] },
                 },
                 {
                     x: 3,
-                    y: 7,
+                    y: 6,
                     emoji: 'Pause',
                     onPress: { action: 'Music.Pause', args: [] },
                 },
                 {
                     x: 4,
-                    y: 7,
+                    y: 6,
                     emoji: 'Skip',
                     onPress: { action: 'Music.Next', args: [] },
                 },
@@ -797,7 +825,7 @@ const config = {
                 // Keep the now-playing banner at the bottom of the tall grid.
                 {
                     x: 0,
-                    y: 11,
+                    y: 10,
                     emoji: 'Notes',
                     onPress: { action: 'App.Refresh', args: [] },
                 },
@@ -805,27 +833,27 @@ const config = {
                     w: 4,
                     h: 1,
                     x: 1,
-                    y: 11,
+                    y: 10,
                     claz: 'state-Music',
                     onPress: { action: 'Music.FetchState', args: [] },
                 },
-                { x: 2, y: 11, w: 0 },
-                { x: 3, y: 11, w: 0 },
-                { x: 4, y: 11, w: 0 },
-                { x: 5, y: 11, emoji: 'Notes' },
+                { x: 2, y: 10, w: 0 },
+                { x: 3, y: 10, w: 0 },
+                { x: 4, y: 10, w: 0 },
+                { x: 5, y: 10 },
             ]),
             roomOverrides: {
                 'Living Room': {
                     cells: [
-                        ...phoneLedGridButtons(8),
+                        ...phoneLedGridButtons(7),
                     ],
                 },
                 Kitchen: {
                     cells: [
-                        ...phoneLedGridButtons(8),
+                        ...phoneLedGridButtons(7),
                         {
                             x: 3,
-                            y: 8,
+                            y: 7,
                             emoji: 'Calendar',
                             onPress: {
                                 action: 'Printer.Preset',

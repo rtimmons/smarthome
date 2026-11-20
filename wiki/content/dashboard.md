@@ -2,6 +2,12 @@
 
 Use [the HTTPS dashboard](https://grid-dashboard.home.rytim.com/) for browser access with Ryan’s Authelia MFA. Existing LAN URLs and HA ingress remain for kiosks. Printer shortcuts from this HTTPS page use the protected printer entrance.
 
+The default route keeps the original emoji dashboard and artwork background. The
+[revised action-based dashboard](https://grid-dashboard.home.rytim.com/2/) is at
+`/2` (normalized to `/2/`); it uses generated room pictures, explicit control
+symbols, and a solid background. `/ui/` remains an alias for the original view.
+Both views share the same services and saved room selection.
+
 The [room and device catalog](wiki-reference:rooms) shows physical areas, Sonos players, lighting families and temperature sources together. See [Rooms and device locations](rooms.md) to confirm assignments and understand cross-room presets.
 
 The Grid Dashboard is the household interface for room lighting, Sonos shortcuts, and the LED Grid Wall. Open it from Home Assistant’s sidebar so Home Assistant manages the session.
@@ -21,6 +27,18 @@ The dashboard, Sonos API, and Home Assistant use the same names for fixed rooms:
 The speaker formerly called Move is permanently assigned to **Patio** and now uses Patio as its Sonos, Home Assistant and dashboard name. Saved Move dashboard selections become Patio on reload. Patio replaces the former Outdoor area, including its lights; the stable `outdoor` area ID and lighting routes remain, and the Patio selection still shows outdoor weather. Dining Room and Maker Room remain valid Home Assistant areas without dashboard selections. Grouping speakers for playback never changes their physical areas.
 
 The shared definition in `home-model/rooms.json` connects each selection to its area, Sonos player, lighting scene family, temperature source, and icon. Both dashboard layouts and the Sonos allowlist are built from it. Lighting still uses the generated fast-scene scripts, including their pacing, device exclusions, and smart-light power protections; area membership does not automatically expand scene targets.
+
+## Recognizing the revised controls at /2
+
+Room pictures share rounded ivory and teal silhouettes: bathtub for Bathroom, hanger for Closet, bed for Bedroom, patio umbrella for Patio, saucepan for Kitchen, sofa for Living Room, toilet for Guest Bathroom, and briefcase for Office. Their paired surfaces distinguish room selection from speaker grouping. Link-plus adds a room to the selected playback group; broken-link-minus removes or isolates it. The selected room has a separate accent from group membership. Double-press a room picture to group all speakers with that room.
+
+The lighting buttons use a bulb with rays for Bright, a partially filled bulb for Medium, and a slashed bulb for Off. Medium is the configured scene, not an exact percentage or the separate Dim scene. Double-press Off for all lights off. Speaker-plus/minus change group volume; aligned sliders match members to the selected room's volume. Double-press volume-down to set the group to 10. The combined play/pause symbol toggles playback; the separate pause and next symbols keep their literal actions. Favorite pictures share a play cue and distinct source mnemonics; those identities remain learned shortcuts. Rainbow, sparkles, and falling blocks start their corresponding wall animations.
+
+The television/audio picture applies a TV source and its saved speaker grouping. It appears only in Bedroom, Living Room, and Office, where the Sonos service defines the preset; the Living Room preset also pauses other rooms. Blind controls are hidden because the current server has no route for the legacy controller. Reconnecting blinds requires a verified backend and restored layout, not just new artwork.
+
+The printer picture opens the saved Best By label preset, dated two weeks ahead, with its existing print countdown. It does not open a calendar or planner. The footer refresh arrow reloads the dashboard; the banner refreshes playback status. Temperature remains a display. There are no decorative music-note buttons or visible control labels.
+
+Generated room/lighting PNGs and precise action SVGs share one palette and rounded geometry. A solid background keeps media artwork and its text out of the controls; the existing metadata stays in a subdued footer. Failed image loads retain a fallback. Both formats are local and render in the compatibility browser checks. Reload an open dashboard after an update. The repository records provenance in `grid-dashboard/docs/icon-artwork.json` and the action-based review in `grid-dashboard/docs/icon-review-actions.md`.
 
 ## Daily use and troubleshooting
 

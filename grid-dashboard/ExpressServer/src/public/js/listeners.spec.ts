@@ -114,7 +114,7 @@ describe('listeners banner formatting', () => {
         expect(observedMeta).to.deep.equal({unavailableRooms: ['Patio']});
     });
 
-    it('keeps stale artwork but clears it when media state becomes unknown', () => {
+    it('keeps controls clear of artwork while preserving stale and unknown media status', () => {
         const changer = new listeners.BackgroundChanger();
         const calls: Array<[string, unknown]> = [];
         const app = {
@@ -150,7 +150,7 @@ describe('listeners banner formatting', () => {
 
         expect(calls).to.deep.equal([
             ['freshness', 'stale'],
-            ['art', './sonos/Kitchen/artwork'],
+            ['art', ''],
             ['track', 'Synthetic Track — Fixture Artist (stale 3s)'],
             ['freshness', 'unknown'],
             ['art', ''],

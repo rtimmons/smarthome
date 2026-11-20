@@ -8,6 +8,7 @@ import serveFavicon from 'serve-favicon';
 process.title = 'smhexprsrv';
 
 import { appConfig } from './config';
+import { createDashboardViews } from './dashboard-views';
 import { hass } from './hass';
 import { installGracefulShutdown } from './graceful-shutdown';
 import { ledgrid } from './ledgrid';
@@ -23,18 +24,13 @@ app.use(express.json()); // support json encoded bodies
 app.use(express.urlencoded({ extended: true })); // support encoded bodies
 app.use(cors());
 
-// /ui (dashboard ui) middleware
 app.use(serveFavicon(path.join(publicDir, 'favicon.ico')));
-app.use('/ui', express.static(publicDir));
 
-// Internal API middleware.
-app.use(redirs);
-app.use(sonos);
-app.use(hass);
-app.use(ledgrid);
+const api = express.Router();
+api.use(redirs, sonos, hass, ledgrid);
 
-// Serve dashboard at root for ingress (must be last to not override API routes)
-app.use('/', express.static(publicDir));
+// Original emoji view at / and /ui; revised action-based view at /2/.
+app.use(createDashboardViews({api, publicDir}));
 
 // Run the thing.
 const server = app.listen(appConfig.port, () =>

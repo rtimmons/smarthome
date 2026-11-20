@@ -1,0 +1,127 @@
+body {
+
+    font-family: "Futura", sans-serif;
+    background-color: rgb(50, 50, 50);
+
+
+    overflow-y: hidden;
+    box-sizing: content-box;
+}
+
+.cell {
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    position: relative;
+
+    text-align: center;
+    cursor: pointer;
+
+    color: rgba(110, 110, 110, 50);
+}
+
+.cell.active {
+    background-color: rgba(70, 70, 70, 1);
+}
+
+.cell.intent-target {
+    box-shadow: inset 0 0 0 4px rgba(215, 197, 84, 0.95);
+}
+
+.cell.intent-pending {
+    box-shadow: inset 0 0 0 2px rgba(180, 145, 48, 0.35);
+}
+
+.cell.intent-error {
+    background-color: rgba(128, 43, 43, 0.9);
+    box-shadow: inset 0 0 0 4px rgba(214, 102, 102, 0.95);
+}
+
+.cell:hover {
+    border: 1px solid rgba(40, 40, 40, 0.7);
+}
+
+#grid-container {
+    position: relative;
+    background-size: cover;
+}
+
+#grid {
+    background-color:rgba(60, 60, 60, 0.7);
+
+    margin: 0 auto;
+    width: 100%;
+    height: 100%;
+}
+
+
+.cell {
+    white-space: nowrap;
+    overflow: hidden;
+}
+.state-Music .content {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+.banner-marquee {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+.banner-marquee__track {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    will-change: transform;
+    flex-wrap: nowrap;
+}
+.banner-marquee__segment {
+    display: inline-flex;
+    align-items: center;
+    padding-right: 4rem;
+    flex: 0 0 auto;
+}
+
+.state-Music.intent-error {
+    background-color: rgba(128, 43, 43, 0.9);
+}
+
+.state-Music.stale {
+    box-shadow: inset 0 0 0 3px rgba(208, 165, 78, 0.9);
+}
+
+.state-Music.unknown {
+    box-shadow: inset 0 0 0 3px rgba(138, 138, 138, 0.9);
+}
+
+.cell.zone-stale {
+    box-shadow: inset 0 0 0 3px rgba(208, 165, 78, 0.9);
+}
+
+.state-Thermostat .content {
+    align-items: center;
+    color: rgba(235, 235, 235, 0.95);
+    display: flex;
+    font-size: 0.58em;
+    height: 100%;
+    justify-content: center;
+    line-height: normal;
+    width: 100%;
+}
+
+.state-Thermostat:not(.thermostat-available) {
+    cursor: default;
+}
+
+.cell.zone-unknown {
+    background-color: rgba(60, 60, 60, 0.9);
+    box-shadow: inset 0 0 0 3px rgba(138, 138, 138, 0.9);
+}
+
+.cell.zone-mutation-pending {
+    box-shadow: inset 0 0 0 3px rgba(92, 160, 214, 0.95);
+}

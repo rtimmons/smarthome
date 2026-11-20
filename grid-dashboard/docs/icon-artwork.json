@@ -1,0 +1,112 @@
+{
+  "generator": "Built-in image_gen tool",
+  "date": "2026-11-20",
+  "delivery": "192 x 192 RGBA PNG; source artwork downsampled with macOS sips; no drawn replacement artwork.",
+  "reference": "bathroom.png is the shared style reference; office and speaker were generated afresh with the same palette and shape rules.",
+  "icons": [
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/bathroom.png",
+      "prompt": "Use case: stylized-concept\nAsset type: transparent raster pictogram for a sparse dark smart-home touch dashboard, displayed at 44–60 pixels.\nPrimary request: one unmistakable BATHROOM icon: a simple freestanding bathtub seen from the side, with one short curved faucet, no shower head, no water drops, no surrounding room. Make the tub the dominant silhouette.\nStyle/medium: refined flat solid pictogram, softly rounded corners, crisp smooth edges; no outlines, gradients, 3D, texture, reflections or shadows. One warm ivory (#F1EEE7) main silhouette and one restrained muted sea-glass teal (#7CBAB3) accent on the tub lip. This is the first icon of one coherent set.\nComposition: centered single object, square canvas, object fills about 76% of the width, generous transparent padding, balanced visual weight, broad chunky shapes and very few internal cuts.\nConstraints: actual transparent background; no words, letters, numerals, logo, watermark, badge, container, circular backdrop, border, scenery or extra decoration. Easy to recognize at 44 px. No black shapes; dark display background provides negative space."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/closet.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: CLOSET: one simple empty clothes hanger, ivory, with teal lower crossbar. Broad chunky hanger with one unmistakable hook and triangular shoulder shape. No clothes, wardrobe or other object. Silhouette fills about 76 percent of canvas width."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/bedroom.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: BEDROOM: one double bed seen from the front, with broad ivory headboard, two large pillow shapes and a single muted teal blanket. Two short legs. Bed fills about 76 percent of canvas width. No bedside tables or room."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/patio.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: PATIO: one open outdoor patio parasol/umbrella, broad ivory canopy with one simple muted teal canopy panel, straight thick ivory pole and simple short weighted base. No chair, table, raindrops or scenery. Bold unmistakable outdoor umbrella silhouette.",
+      "refinementPrompt": "Refine this transparent outdoor patio umbrella pictogram. Preserve the exact broad ivory canopy, central muted teal canopy panel, thick pole and weighted base. Replace the entire teal panel with a completely uniform flat muted teal #7CBAB3 fill: remove the dark blotch and every gradient, highlight and texture. Keep ivory flat #F1EEE7. Remove all detached debris, halos, glow and shadows; the surrounding canvas and gaps are completely transparent. Crisp clean antialiased edges. Keep the same centered square composition, size and silhouette. No words, numerals, lines, scenery or extra details."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/kitchen.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: KITCHEN: one simple covered cooking saucepan seen from the side, wide ivory pot body, teal lid, one short thick handle to the right and small lid knob. No steam or food, no hob or room. Dominant pot silhouette fills about 76 percent of canvas width."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/living-room.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: LIVING ROOM: one simple comfortable two-seat sofa seen from the front, broad ivory backrest, two seat cushions, chunky arms, muted teal seat upholstery, two short feet. No TV, tables or room. Sofa is the one dominant silhouette."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/guest-bathroom.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: GUEST BATHROOM: one unmistakable modern toilet seen in side profile, with upright ivory cistern at the left, lowered muted teal seat at right, ivory bowl and short pedestal. Simple generous silhouette, no tiny fittings, no people or bath."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/office.png",
+      "prompt": "Use case: stylized-concept. Generate ONE new flat raster OFFICE pictogram, transparent background, meant for a sparse dark touch dashboard at 36–60 px. Subject: a simple broad BRIEFCASE viewed straight-on, one warm ivory #F1EEE7 rounded rectangular case, one large simple ivory handle on top with a clean transparent opening, one plain muted teal #7CBAB3 band running across the center with a small ivory clasp. One object, no desktop or computer. Extremely simple rounded solid shapes, clean uniformly flat color, crisp edges. The whole silhouette occupies about 78% canvas width; balanced centered square composition with generous transparent margins. Match the calm rounded ivory/teal language of the dashboard icon set. No gradients, darker patches, shading, highlights, 3D, texture, haze, glow, shadow, outlines, letters, words, numbers, logos, badges, container, scenery or background. Actual transparency throughout the surrounding canvas."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/speaker.png",
+      "prompt": "Use case: stylized-concept. Generate ONE new flat raster SPEAKER / AUDIO pictogram, transparent background, for a sparse dark touch dashboard at 32–60 px. Subject: the unmistakable conventional side-on loudspeaker glyph, like the familiar low-volume speaker symbol: a warm ivory #F1EEE7 small thick square driver at left joined to a broad tapered trapezoid speaker cone pointing right; ONE thick muted teal #7CBAB3 curved sound arc to its right. The broad cone silhouette is dominant. NO front-view speaker cabinet or circles, pill shape, knobs, dots or multiple sound waves. Crisp solid rounded shapes in uniformly flat colors. Entire icon occupies about 78% canvas width and 66% height, centered square composition and generous transparent margins. Match calm rounded ivory/teal dashboard style. No gradients, shading, dark patches, 3D, texture, highlights, haze, glow, shadow, border, circular backdrop, words, letters, numbers, logos, badges or scenery. Actual fully transparent background."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/light-high.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: BRIGHT LIGHTS / HIGH lighting scene: one simple upright classic light bulb, a broad warm ivory circular bulb above a muted teal short socket, three thick short ivory rays above/upper sides. Unmistakably fully illuminated. No filament, internal details, base stand or background."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/light-medium.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: MEDIUM / DIM lighting scene: one simple upright classic light bulb, with the same broad circular bulb and short muted teal socket as the High icon. The bulb circle is divided vertically into an ivory left half and teal right half, NO rays. No filament, internal details or background. Must read as half brightness, with large clean half-circle shapes.",
+      "refinementPrompt": "Refine this transparent half-brightness light-bulb pictogram for a dark dashboard. KEEP its exact centered simple bulb silhouette: circular top, short socket, ivory left half and muted teal right half. Remove the dark blotch in the teal half and remove ALL texture, gradients, hazy gray clouds, glows, shadows and stray pixels. Inside silhouette use clean uniformly solid flat warm ivory #F1EEE7 and muted teal #7CBAB3. Entire surrounding canvas truly fully transparent with crisp antialiased edges. No rays, filament, black marks, words, letters, numerals or extra details. Preserve centered square composition and approximate size."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/light-off.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: LIGHTS OFF: one simple classic light bulb silhouette, warm ivory body and muted teal short socket. Overlay one broad diagonal muted teal slash from upper-right to lower-left across the bulb, separated from ivory body by narrow transparent margins, extending slightly beyond bulb. No rays, filament, internal details, circle or background. Slash must unmistakably communicate OFF at 44px."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/volume-match.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: MATCH SPEAKER VOLUMES: a minimal audio mixer symbol, exactly THREE parallel thick warm ivory vertical fader tracks of equal length. Each track has one chunky muted teal rounded rectangular knob, ALL THREE KNOBS ALIGNED at the same center height. Three large clearly separated sliders only. No outer frame, horizontal axis, values, dials, soundwaves or extra detail. Meaning: bring all room speaker levels to the same setting.",
+      "refinementPrompt": "Refine this transparent audio mixer pictogram for a sparse dark dashboard. KEEP exactly three separate thick ivory vertical fader tracks, equal length, and three chunky muted teal knobs ALL ALIGNED at the same center height. Keep the same centered square composition and size. Remove ALL white/gray clouds between and around the tracks, all halos, glow, soft shadows, textured pixels, gradients and stray pixels. The three tracks must be cleanly separated by fully transparent empty gaps, including between their top and bottom ends. Surrounding canvas must be genuinely fully transparent. Flat solid warm ivory #F1EEE7 tracks and flat solid muted teal #7CBAB3 knobs only, crisp antialiased edges. Do not add words, numerals, letters, outlines, frame, background or any details."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/tetris.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: FALLING BLOCK / TETRIS ANIMATION: one single L-shaped tetromino formed of exactly FOUR large rounded square blocks, THREE stacked vertically on left, ONE attached to right of bottom block. Narrow transparent gaps separate blocks. Top block muted teal, other three warm ivory. All squares identical size. No other blocks, game board, motion trails, tiny studs or background."
+    },
+    {
+      "file": "../ExpressServer/src/public/img/icons/v1/calendar.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster pictogram for a sparse dark smart-home dashboard, displayed at 44–60 px. Input image is STYLE REFERENCE ONLY, not an edit target. Create a NEW icon with the same warm ivory #F1EEE7 main silhouette and muted sea-glass teal #7CBAB3 accent, same broad rounded shapes and calm visual weight. Refined flat solid pictogram with crisp edges, very few internal cuts, no outlines, texture, gradients, highlights, 3D or shadows. Center one recognizable object on square canvas with generous transparent padding. Actual transparent background. No words, letters, numerals, logos, watermark, badge, tile, container, backdrop, border, scenery or decoration. Recognizable at 44px. Avoid thin detail and tiny separate parts.\nSubject: CALENDAR / PRINT PLANNER shortcut: one simple blank wall calendar with warm ivory rectangular page, broad muted teal top strip, exactly TWO short thick ivory binding tabs. Three small plain rounded teal squares across the center of page, not letters or numbers. No written dates, folds, secondary pages, tools or background. Clean dominant calendar silhouette.",
+      "refinementPrompt": "Refine this transparent calendar pictogram for a dark dashboard. KEEP its exact simple silhouette: warm ivory rectangular calendar page, muted teal top band, two ivory binding tabs and three teal squares. Remove ALL hazy white/gray clouds, glow, shadow, texture and stray pixels outside the calendar. The entire surrounding canvas must be genuinely and completely transparent, including the whole area above the tabs and beside the page. Inside the silhouette use clean solid flat warm ivory #F1EEE7 and muted teal #7CBAB3 fills. Crisp antialiased edges, no gradients or black marks. Preserve centered square composition and approximate size. Do not add words, letters, numerals or details."
+    }
+  ],
+  "currentRasterFiles": [
+    "img/icons/v1/bathroom.png",
+    "img/icons/v1/closet.png",
+    "img/icons/v1/bedroom.png",
+    "img/icons/v1/patio.png",
+    "img/icons/v1/kitchen.png",
+    "img/icons/v1/living-room.png",
+    "img/icons/v1/guest-bathroom.png",
+    "img/icons/v1/office.png",
+    "img/icons/v1/volume-match.png",
+    "img/icons/v1/light-high.png",
+    "img/icons/v1/light-medium.png",
+    "img/icons/v1/light-off.png",
+    "img/icons/v1/tetris.png"
+  ],
+  "actionSymbols": {
+    "format": "Code-native SVG",
+    "source": "../tools/generate-control-icons.cjs",
+    "rationale": "Exact wordless action geometry; bitmap action drafts were rejected for haze. These vectors do not trace or edit raster artwork.",
+    "files": [
+      "img/icons/v2/group-join.svg",
+      "img/icons/v2/group-leave.svg",
+      "img/icons/v2/roller-up.svg",
+      "img/icons/v2/roller-down.svg",
+      "img/icons/v2/blackout-up.svg",
+      "img/icons/v2/blackout-down.svg",
+      "img/icons/v2/volume-up.svg",
+      "img/icons/v2/volume-down.svg",
+      "img/icons/v2/tv-audio.svg",
+      "img/icons/v2/print-label.svg",
+      "img/icons/v2/favorite-boat.svg",
+      "img/icons/v2/favorite-dj.svg",
+      "img/icons/v2/favorite-leaf.svg",
+      "img/icons/v2/favorite-chill.svg",
+      "img/icons/v2/favorite-orbit.svg",
+      "img/icons/v2/favorite-remix.svg"
+    ]
+  },
+  "currentReview": "icon-review-actions.md",
+  "previousReview": "icon-review.md (superseded after user phone screenshot)"
+}

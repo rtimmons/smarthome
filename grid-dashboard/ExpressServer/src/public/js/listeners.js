@@ -314,8 +314,9 @@ class BackgroundChanger {
             return;
         }
 
-        var artUrl = track.absoluteAlbumArtUri || track.albumArtUri;
-        e.Globals.App.setBackgroundImage(artUrl);
+        // Artwork can contain text and bright detail. Controls always keep a
+        // solid background, including when media state is stale or changes.
+        e.Globals.App.setBackgroundImage('');
 
         var bannerText = formatBannerText(track);
         if (freshness === 'stale' && meta.ageMs > 0) {

@@ -219,10 +219,25 @@
     };
 
     const resolveDisplayConfig = function(baseConfig, layoutName, roomName) {
-        return resolveRoomConfig(
+        var resolved = resolveRoomConfig(
             resolveLayoutConfig(baseConfig, layoutName),
             roomName
         );
+        var capabilities = resolved.capabilities || {};
+        return Object.assign({}, resolved, {
+            cells: resolved.cells.map(function(cell) {
+                var press = cell.onPress || {};
+                var missingBlindRoute = press.action === 'Blinds.Move' && capabilities.blinds === false;
+                var missingTvPreset = press.action === 'Music.Preset' &&
+                    (press.args || [])[0] === '$room-tv' &&
+                    Array.isArray(capabilities.tvAudioRooms) &&
+                    capabilities.tvAudioRooms.indexOf(roomName) < 0;
+                if (!missingBlindRoute && !missingTvPreset) return cell;
+                // An unavailable service is an empty, noninteractive position,
+                // not a control that promises an effect it cannot deliver.
+                return {x: cell.x, y: cell.y, w: cell.w, h: cell.h};
+            }),
+        });
     };
 
     return {

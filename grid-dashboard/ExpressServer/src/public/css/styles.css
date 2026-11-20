@@ -1,7 +1,7 @@
 body {
     /*font-family: "Helvetica Neue", sans-serif;*/
     font-family: "Futura", sans-serif;
-    background-color: rgb(50, 50, 50);
+    background-color: #171e26;
 
     /* no scrolling */
     overflow-y: hidden;
@@ -18,11 +18,11 @@ body {
     text-align: center;
     cursor: pointer;
 
-    color: rgba(110, 110, 110, 50);
+    color: #f1eee7;
 }
 
 .cell.active {
-    background-color: rgba(70, 70, 70, 1);
+    background-color: transparent;
 }
 
 .cell.intent-target {
@@ -39,16 +39,17 @@ body {
 }
 
 .cell:hover {
-    border: 1px solid rgba(40, 40, 40, 0.7);
+    border: 0;
 }
 
 #grid-container {
     position: relative;
-    background-size: cover;
+    background-color: #171e26;
+    background-image: none !important;
 }
 
 #grid {
-    background-color:rgba(60, 60, 60, 0.7);
+    background-color: #171e26;
 
     margin: 0 auto;
     width: 100%;
@@ -60,12 +61,201 @@ body {
     white-space: nowrap;
     overflow: hidden;
 }
+
+.cell .content {
+    position: relative;
+    z-index: 1;
+}
+
+.cell[data-control="none"] {
+    cursor: default;
+}
+
+/* Quiet, connected surfaces identify related controls without labels. */
+.cell[data-control="room"]::before,
+.cell[data-control="group"]::before,
+.cell[data-control="blinds"]::before,
+.cell[data-control="lights"]::before,
+.cell[data-control="volume"]::before,
+.cell[data-control="favorite"]::before,
+.cell[data-control="transport"]::before,
+.cell[data-control="tv"]::before,
+.cell[data-control="animation"]::before,
+.cell[data-control="print"]::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    background: #242f39;
+}
+
+.cell[data-control="room"]::before {
+    left: 5px;
+    right: 5px;
+    bottom: 0;
+    border-radius: 12px 12px 0 0;
+}
+
+.cell[data-control="group"]::before {
+    left: 5px;
+    right: 5px;
+    top: 0;
+    border-radius: 0 0 12px 12px;
+}
+
+.cell[data-control="room"].active::before {
+    background: #32474c;
+    box-shadow: inset 0 3px #7cbab3;
+}
+
+.cell[data-control="group"].active::before {
+    box-shadow: inset 0 -2px #7cbab3;
+}
+
+.cell[data-icon="RollerUp"]::before,
+.cell[data-icon="BrightLights"]::before,
+.cell[data-icon="PlayPause"]::before,
+.cell[data-icon="Rainbow"]::before {
+    left: 5px;
+    border-radius: 12px 0 0 12px;
+}
+
+.cell[data-icon="BlackoutDown"]::before,
+.cell[data-icon="LightsOff"]::before,
+.cell[data-icon="Next"]::before,
+.cell[data-icon="Tetris"]::before {
+    right: 5px;
+    border-radius: 0 12px 12px 0;
+}
+
+.cell[data-control="tv"]::before,
+.cell[data-control="print"]::before {
+    left: 5px;
+    right: 5px;
+    border-radius: 12px;
+}
+
+.cell[data-control="volume"]::before {
+    top: 0;
+    bottom: 0;
+    left: 5px;
+    right: 5px;
+}
+
+.cell[data-icon="VolumeUp"]::before {
+    top: 5px;
+    border-radius: 12px 12px 0 0;
+}
+
+.cell[data-icon="VolumeDown"]::before {
+    bottom: 5px;
+    border-radius: 0 0 12px 12px;
+}
+
+.cell[data-control="refresh"] .content {
+    font-size: 0.7em;
+    color: #afbbc2;
+}
+
+.dashboard-symbol {
+    display: inline-block;
+    font-family: Arial, sans-serif;
+    font-size: 0.94em;
+    line-height: 1;
+    vertical-align: middle;
+    color: #f1eee7;
+    pointer-events: none;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-control="room"]::before {
+    right: 0;
+    bottom: 5px;
+    border-radius: 12px 0 0 12px;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-control="group"]::before {
+    left: 0;
+    top: 5px;
+    border-radius: 0 12px 12px 0;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-control="room"].active::before {
+    box-shadow: inset 3px 0 #7cbab3;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-control="volume"]::before {
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-icon="VolumeUp"]::before {
+    left: 5px;
+    border-radius: 12px 0 0 12px;
+}
+
+body[data-dashboard-layout="phonePortrait"] .cell[data-icon="VolumeDown"]::before {
+    right: 5px;
+    border-radius: 0 12px 12px 0;
+}
+
+body[data-dashboard-layout="default"] .cell[data-control="transport"]::before {
+    left: 5px;
+    right: 5px;
+    border-radius: 12px;
+}
+
+.cell[data-icon="FavoriteBoat"]::before {
+    left: 5px;
+    border-radius: 12px 0 0 12px;
+}
+
+.cell[data-icon="FavoriteRemix"]::before {
+    right: 5px;
+    border-radius: 0 12px 12px 0;
+}
+
+body[data-dashboard-layout="default"] .cell[data-icon="FavoriteLeaf"]::before {
+    left: 5px;
+    border-radius: 12px 0 0 12px;
+}
+
+body[data-dashboard-layout="default"] .cell[data-icon="FavoriteChill"]::before {
+    right: 5px;
+    border-radius: 0 12px 12px 0;
+}
+
+.dashboard-icon {
+    width: 1.14em;
+    height: 1.14em;
+    object-fit: contain;
+    vertical-align: middle;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.dashboard-icon-fallback {
+    display: none;
+}
+
+.cell[data-control="group"] .dashboard-icon {
+    width: 0.98em;
+    height: 0.98em;
+}
+
 .state-Music .content {
     display: flex;
     align-items: center;
     height: 100%;
     width: 100%;
     overflow: hidden;
+    color: #bac5cc;
+    font-size: 0.45em;
 }
 .banner-marquee {
     width: 100%;

@@ -13,10 +13,12 @@ describe('CellView Sonos zone state', () => {
         const cell: any = Object.create(CellView.prototype);
         cell.active = true;
         cell.zoneUnknown = false;
-        cell.config = {togglesRoom: 'Kitchen', emoji: 'speaker'};
+        cell.config = {togglesRoom: 'Kitchen', emoji: 'speaker', onPress: {action: 'Music.ToggleRoom', args: ['Kitchen']}};
         cell.app = {emojiWithName: (name: string) => name};
         cell.setContent = (value: string) => content.push(value);
         cell.$element = {
+            attr: () => cell.$element,
+            removeAttr: () => cell.$element,
             toggleClass: (name: string, enabled: boolean) =>
                 classes.push([name, enabled]),
         };

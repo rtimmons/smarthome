@@ -5,8 +5,8 @@
     "reviewed_at": "2026-11-11"
   },
   "dashboard": {
-    "fingerprint": "6323378fc8ee2310c3dfc4bdf6d8013ea6d0e3bda36cffa7985c1faaf5a41476",
-    "reason": "Set animation presets to full master brightness after confirmed content selection; document revision guards and Living Room High, Medium, Low and Off brightness levels.",
+    "fingerprint": "b17a0abe8430730bdc03f62d7d42f306eb533415609b6d4b5d0b65f2abf8b238",
+    "reason": "Keep the original emoji dashboard at the default route and /ui; place the reviewed generated-icon dashboard at /2 with action-specific controls, supported-capability gating, and shared service routes. Retain the documented animation brightness acknowledgements, revision guards, and Living Room scene levels.",
     "reviewed_at": "2026-11-20"
   },
   "home": {
@@ -40,9 +40,9 @@
     "reviewed_at": "2026-11-14"
   },
   "printing": {
-    "fingerprint": "292699e6fd0437f9318a7d0de1936c7bea953f31e21873871ec61e1e3daf0b02",
-    "reason": "Reviewed Snapshot Service dependency fixes for Fastify, Zod, URI parsing, and tests. The documented receipt and fixture endpoints still match the implementation.",
-    "reviewed_at": "2026-11-11"
+    "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",
+    "reason": "Reviewed existing private printer commit 8f80eb6, its README, reusable-label runbook and review routes; documented nonprinting imports, independent approval, immediate pair printing, editable shared dates and uncertain-outcome handling. Snapshot Service is unchanged.",
+    "reviewed_at": "2026-11-20"
   },
   "utilities": {
     "fingerprint": "2d8c2ce5a85a1afb3ddacf024fa0de3efc0e250ed8f7b9a09c9c8ebcdefc5cca",

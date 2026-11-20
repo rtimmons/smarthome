@@ -4,7 +4,7 @@ const thermostat: any = require('./thermostat-controller');
 const { config }: any = require('./config');
 
 describe('ThermostatController', () => {
-    it('uses the cell immediately above the southeast music notes', () => {
+    it('keeps the southeast temperature above an empty footer cell', () => {
         const temperatureCell = config.cells.find(
             (cell: any) => cell.x === 10 && cell.y === 6
         );
@@ -13,7 +13,8 @@ describe('ThermostatController', () => {
         );
 
         expect(temperatureCell.claz).to.equal('state-Thermostat');
-        expect(southeastCell.emoji).to.equal('Notes');
+        expect(southeastCell.emoji).to.equal(undefined);
+        expect(southeastCell.onPress).to.equal(undefined);
     });
 
     it('formats whole and fractional temperatures compactly', () => {
