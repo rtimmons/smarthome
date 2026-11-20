@@ -137,22 +137,22 @@ describe("Fast scene reliability contract", () => {
     }
   });
 
-  it("keeps the wall dark in warm-white room presets without stopping playback", () => {
+  it("sets wall brightness for room presets while preserving the selected animation", () => {
     const wallCall = (sceneId: string) => generateFastSceneCalls(scenes[sceneId])
       .find(call => call.target.entity_id.includes("light.led_grid_wall"));
-    for (const sceneId of ["all_off", "living_room_off", "living_room_high", "living_room_medium", "living_room_low"]) {
-      expect(wallCall(sceneId)).toMatchObject({
-        action: "script.led_grid_wall_scene", data: { brightness: 0 },
-      });
-      expect(wallCall(sceneId)!.data).not.toHaveProperty("power");
-      expect(wallCall(sceneId)!.data).not.toHaveProperty("animation");
+    const levels = { living_room_high: 255, living_room_medium: 128, living_room_low: 26, living_room_off: 0, all_off: 0 };
+    for (const [sceneId, brightness] of Object.entries(levels)) {
+      const call = wallCall(sceneId)!;
+      expect(call.action).toBe("script.led_grid_wall_scene");
+      expect(call.data).toEqual(brightness > 0 ? { brightness, power: true } : { brightness });
     }
-    expect(wallCall("living_room_medium")!.data).toEqual({ brightness: 0 });
     const scripts = generateFastScriptsFromRegistry(scenes);
-    for (const sceneId of ["all_off", "living_room_off", "living_room_high", "living_room_medium", "living_room_low"]) {
+    for (const [sceneId, brightness] of Object.entries(levels)) {
       const sequence = getSceneWorkerSequence(scripts, sceneId);
       const wallActions = collectObjects(sequence, candidate => candidate.action === "script.led_grid_wall_scene");
       expect(wallActions).toHaveLength(1);
+      expect(wallActions[0].data.brightness).toBe(brightness);
+      expect(wallActions[0].data).not.toHaveProperty("animation");
       expect(wallActions[0].data.intent_helper)
         .toBe("input_text.fast_scene_intent_led_grid_wall_ten_percent_and_living_room");
       expect(wallActions[0]).not.toHaveProperty("target");

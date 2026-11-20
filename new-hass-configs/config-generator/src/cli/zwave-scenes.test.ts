@@ -33,7 +33,7 @@ describe("Z-Wave inventory audit", () => {
       .toBeNull();
   });
 
-  it("verifies dark wall presets independently of playback and the selected animation", () => {
+  it("verifies wall brightness independently of the selected animation and dark playback", () => {
     const wallTarget = (sceneId: string) => generateSceneTargets(scenes[sceneId])
       .find(target => target.entityId === "light.led_grid_wall")!;
     const state = { state: "on", attributes: { brightness: 0 } };
@@ -47,10 +47,14 @@ describe("Z-Wave inventory audit", () => {
     expect(entityMatchesTarget(wallTarget("all_off"), state, observed)).toBe(false);
     expect(entityMatchesTarget(wallTarget("living_room_medium"), state, observed)).toBe(false);
     observed.get("sensor.led_grid_wall_observation").attributes.brightness = 0;
+    expect(entityMatchesTarget(wallTarget("living_room_medium"), state, observed)).toBe(false);
+    observed.get("sensor.led_grid_wall_observation").attributes.brightness = 128;
     expect(entityMatchesTarget(wallTarget("living_room_medium"), state, observed)).toBe(true);
     observed.get("select.led_grid_wall_animation").attributes.content_id = "animation:python:gradient:v1";
     expect(entityMatchesTarget(wallTarget("living_room_medium"), state, observed)).toBe(true);
+    observed.get("sensor.led_grid_wall_observation").attributes.brightness = 26;
     expect(entityMatchesTarget(wallTarget("living_room_low"), state, observed)).toBe(true);
+    observed.get("sensor.led_grid_wall_observation").attributes.brightness = 255;
     expect(entityMatchesTarget(wallTarget("living_room_high"), state, observed)).toBe(true);
   });
 

@@ -14,7 +14,7 @@ for recovery. See [network access](network.md#named-web-services).
 
 ## What happens when you press a control
 
-The browser talks to the Grid Dashboard server. Lighting requests go through Home Assistant and the generated fast-scene scripts. Sonos requests go through the separate Sonos API. The Rainbow, Sparkle, and Tetris buttons in Living Room and Kitchen use the wall's guarded automation API at `http://ledgridwall5.home.arpa:5000`. Each press selects the animation at the current master brightness and waits for controller acknowledgement.
+The browser talks to the Grid Dashboard server. Lighting requests go through Home Assistant and the generated fast-scene scripts. Sonos requests go through the separate Sonos API. The Rainbow, Sparkle, and Tetris buttons in Living Room and Kitchen use the wall's guarded automation API at `http://ledgridwall5.home.arpa:5000`. Each press selects the animation, then sets master brightness to 100%, waiting for controller acknowledgement of both commands. If another wall or Composer change is observed before brightness is sent, that remaining command is cancelled. Living Room High, Medium, Low, and Off set wall brightness to 100%, 50%, 10%, and zero while keeping the selected animation.
 
 The dashboard, Sonos API, and Home Assistant use the same names for fixed rooms: Bathroom, Closet, Bedroom, Patio, Kitchen, Living Room, Guest Bathroom, and Office. Home Assistant calls physical rooms **areas**; its geographic zones and Sonos playback groups have separate purposes. The old Main Bathroom and Main Closet names remain voice aliases.
 

@@ -5,8 +5,8 @@
     "reviewed_at": "2026-11-11"
   },
   "dashboard": {
-    "fingerprint": "3017776b694fd10552d3097534c7e3f3b318f49edb18ecac6a5b6052677b2e3d",
-    "reason": "Derived HomeKit fixture and preset areas from the shared placement catalog, retained the exact 74-entity export contract, and documented the two already-public Dim script placements.",
+    "fingerprint": "6323378fc8ee2310c3dfc4bdf6d8013ea6d0e3bda36cffa7985c1faaf5a41476",
+    "reason": "Set animation presets to full master brightness after confirmed content selection; document revision guards and Living Room High, Medium, Low and Off brightness levels.",
     "reviewed_at": "2026-11-20"
   },
   "home": {
@@ -20,8 +20,8 @@
     "reviewed_at": "2026-11-20"
   },
   "lighting": {
-    "fingerprint": "a258a02f77e343d10e81eaab92177a313e4db12882721f74768c0f1ccbb1e18d",
-    "reason": "Centralized Bright/Medium/Dim/Off labels, kept existing Assist aliases and all 64 generated scripts identical, and documented preservation of the paired bridge and 36 Apple scenes.",
+    "fingerprint": "fc757e19fa7f905aa4de2ec7b71561411787a02ade2332cc271200869035d41a",
+    "reason": "Living Room High, Medium and Low now resume the retained animation at master brightness 255, 128 and 26; Off remains exact zero without stopping playback, and All Off outlet behavior remains documented.",
     "reviewed_at": "2026-11-20"
   },
   "maintenance": {

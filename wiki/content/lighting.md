@@ -18,7 +18,7 @@ Every Low preset explicitly sets all of its room's scene-controlled lights, so s
 
 The Closet uses a MOES Zigbee relay. Its bottom button controls the fixture. High, Medium, and Low all turn on the same fixed output. The presence sensor turns it on when you enter and the light is off, then turns it off after 37.5 seconds of continuous absence. Closet Off and All Off also turn off the fixture. The other two channels are outside the lighting presets.
 
-Living Room High, Medium, Low, and Off request zero LED wall master brightness, preserving playback and the selected animation while the wall is powered. All Off also switches off the wall's power outlet. Living Room High switches the outlet back on. Wall brightness commands run once per request, and a newer wall or room request cancels unsent work for the same wall.
+Living Room High, Medium, Low, and Off set LED wall master brightness to 100%, 50%, 10%, and zero, respectively, keeping the selected animation. High, Medium, and Low resume the selected animation if playback was stopped; Off preserves playback at zero output. All Off also switches off the wall's power outlet. Living Room High switches the outlet back on. Wall brightness commands run once per request, and a newer wall or room request cancels unsent work for the same wall. The dashboard's Rainbow, Sparkle, and Tetris buttons start their animation at 100% master brightness.
 
 ## Siri and Apple Home
 

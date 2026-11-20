@@ -438,7 +438,8 @@ export const scenes: SceneRegistry = {
     lights: [
       {
         device: "led_grid_wall",
-        state: "off"
+        state: "on",
+        brightness: 255
       },
       {
         device: "living_floor",
@@ -514,7 +515,8 @@ export const scenes: SceneRegistry = {
     lights: [
       {
         device: "led_grid_wall",
-        state: "off"
+        state: "on",
+        brightness: 128
       },
       {
         device: "living_floor",
@@ -591,7 +593,8 @@ export const scenes: SceneRegistry = {
     lights: [
       {
         device: "led_grid_wall",
-        state: "off"
+        state: "on",
+        brightness: 26
       },
       {
         device: "living_floor",
