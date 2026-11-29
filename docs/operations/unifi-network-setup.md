@@ -23,8 +23,12 @@ otherwise. Use [SSH access](unifi-ssh-access.md) for verified connections,
 | Gateway and controller | Cloud Gateway Max NS (`300 Newark Cloud Gateway Max`) | LAN gateway `192.168.1.1` | ONT to WAN; existing switch uplink to a Max LAN port | Network `10.6.106` on both source and destination before restore; Max UniFi OS `5.1.33` observed during setup |
 | Retired active hardware / rollback | USG 3P and Cloud Key Gen2 Plus | Former Cloud Key reservation `192.168.1.180` | Disconnected during cutover | Ryan confirmed retirement from active service; preserve configurations and backups for rollback |
 | Core switch | US 24 PoE 250W (`Switch Server Closet`) | `192.168.1.158` | Port 23 to gateway | Firmware `7.5.15.17146` observed October 22; powers both APs |
-| Main AP | U7 Pro XG | `192.168.1.67` | Switch port 16, GbE | Main living-area capacity AP; Wi-Fi 7 and 6 GHz |
+| Main AP | U7 Pro XG | `192.168.1.67` | Switch port 21, GbE | Main living-area capacity AP with Wi-Fi 7 and 6 GHz |
 | Bedroom-wing AP | U6+ (`AP Bedroom`) | `192.168.1.128` | Switch port 10, wired; 100 Mb/s observed October 22 | Retained for coverage through the utility wall |
+
+On November 23, the living-room AP moved from port 24 to port 21. It negotiated
+gigabit Ethernet, recorded zero receive CRC errors, and answered all 500 wired
+probes after the move.
 
 U7 `8.7.11` and U6+ `6.7.54` were observed October 22. Treat versions as
 comparison data, not upgrade targets; capture an off-device backup before

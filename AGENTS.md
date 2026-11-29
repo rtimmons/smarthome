@@ -79,6 +79,8 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
 - Start with `docs/README.md` for the index; `docs/setup/dev-setup.md` and `docs/development/local-development.md` cover local workflows.
 
 ## UniFi changes
+- Prefer the UniFi MCP integration for supported operations. When the UniFi
+  web UI is required, use Safari.
 - Before any UniFi mutation through MCP, UI, API, SSH or automation, read and
   follow `network-infra/unifi-mcp/POLICY.md`. Every live change requires explicit
   user approval of the concrete target and change; enabling write tools is not

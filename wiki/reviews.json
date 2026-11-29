@@ -35,9 +35,9 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "b87b0326f917802f613e84ca956541eae6015b6fe08e4e67fa0d24ea26276a54",
-    "reason": "Reviewed the self-contained directory app and shared NAS command context while preserving runtime topology",
-    "reviewed_at": "2026-11-14"
+    "fingerprint": "957494c6438d889dc778dd0dc962dc06fcfca8fb727b4c4e81eecd60e9402c42",
+    "reason": "Reviewed the living-room AP move to switch port 21 and the verified Cloudflare DNS-over-HTTPS repair on both AdGuards, including public, private, and Active Directory DNS checks.",
+    "reviewed_at": "2026-11-29"
   },
   "printing": {
     "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",

@@ -5,7 +5,7 @@
 Accepted **October 22, 2026**: trusted clients use gateway `192.168.1.1` for DNS.
 The Max has two active native **Forward Domain** policies for `home.arpa`,
 targeting HA AdGuard `192.168.1.163` and NAS AdGuard `192.168.1.66`. Both
-resolvers remain running and required, with independent public upstreams.
+resolvers remain running and required. They resolve public names over encrypted DNS.
 
 AdGuard owns `wiki.home.arpa` → `192.168.1.66`,
 `hass.home.arpa` → `192.168.1.163`, and local negative answers.
@@ -54,6 +54,20 @@ unchanged. Refuse conflicting allowlists or concurrent edits. Restore the exact
 captured lists in `finally`, with an independent deadline/watchdog, and verify
 services and configuration afterward. NAS administration uses its existing
 pinned SSH command path; port forwarding remains prohibited.
+
+## Public upstream repair — November 23, 2026
+
+Wired tests reproduced public lookup timeouts and multi-second responses on both
+AdGuards using Quad9. The gateway continued answering public queries promptly.
+Both AdGuards now use Cloudflare DNS-over-HTTPS at `https://1.1.1.1/dns-query`.
+The gateway still sends household zones to the two AdGuards, which forward
+`ad.home.arpa` to the directory resolver without a public fallback.
+
+After the change, both AdGuards answered all 18 public probes. Their slowest
+responses were 147 ms on the NAS and 81 ms on Home Assistant. Local records,
+private AD records and negative responses passed over UDP and TCP through both
+AdGuards and the gateway. The NAS discovery worker resumed with its current
+inventory. The private upstream rollback snapshot sits beside its runtime policy.
 
 ## Configuration ownership
 
