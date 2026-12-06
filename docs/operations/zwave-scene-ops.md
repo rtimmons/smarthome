@@ -252,9 +252,9 @@ Lights.Scene
   -> script.fast_scene_<room>_<preset>
 ```
 
-- Room-to-scene IDs are explicit in `config.js` (`lightSceneRooms`); do not derive them only by lowercasing the Sonos room display name.
+- The dashboard builds `lightSceneRooms` from each room’s `lightingSceneRoom` in `home-model/rooms.json`.
 - Every mapped dashboard room must have generated `high`, `medium`, and `off` scripts. The dashboard test suite checks this against `generated/scripts.yaml`.
-- Dashboard room names may intentionally point at a differently named lighting area. `Move` maps to `outdoor`, so its Sun, Dim, and Moon buttons call `outdoor_high`, `outdoor_medium`, and `outdoor_off`.
+- Patio uses the `outdoor` lighting scene family. Its Sun, Dim, and Moon buttons call `outdoor_high`, `outdoor_medium`, and `outdoor_off`.
 - The Moon double-press action is global `all_off`. Its single-click action must be delayed/cancelled so a desktop double-click cannot run both room-off and all-off.
 - The dashboard server coalesces identical scene requests received within one second. This catches duplicate browser/touch delivery while preserving intentional retries after the window; Home Assistant's restart-mode wrapper makes the newest accepted request authoritative.
 - The authenticated add-on path starts a fast-scene wrapper through the Core API and returns promptly. Standalone development can use `HASS_WEBHOOK_BASE`; that fallback retains its request timeout, but generated webhook automations now use the same restart/latest-intent path.

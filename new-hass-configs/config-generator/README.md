@@ -37,30 +37,21 @@ cd .. && just generate
 
 ### Room Names
 
-**CRITICAL**: Room names must match exactly between three systems:
-
-1. **Dashboard** (`grid-dashboard/ExpressServer/src/public/js/config.js`)
-   - Defined in `config.rooms` array
-   - Example: `"Living Room"`, `"Office"`, `"Bathroom"`
-
-2. **Scene IDs** (`src/scenes.ts`)
-   - Format: `{room}_{level}` (lowercase, spaces → underscores)
-   - Example: `living_room_high`, `office_medium`, `bathroom_off`
-
-3. **Webhook IDs** (auto-generated in automations)
-   - Format: `scene_{room}_{level}` (lowercase, spaces → underscores)
-   - Example: `scene_living_room_high`, `scene_office_medium`
+The dashboard reads each room's display `name` and `lightingSceneRoom` from the
+shared [room catalog](../../home-model/README.md). Fixed-room display names match
+Sonos and the Home Assistant area. The lighting scene family determines the scene
+ID (`{family}_{level}`) and webhook ID (`scene_{family}_{level}`).
 
 ### Conversion Flow
 
 ```
-Dashboard Room: "Living Room"
-       ↓ (lowercase, spaces → underscores)
-Scene ID: living_room_high
+Dashboard Room: "Patio"
+       ↓ (lightingSceneRoom: outdoor)
+Scene ID: outdoor_high
        ↓ (prepend "scene_")
-Webhook ID: scene_living_room_high
+Webhook ID: scene_outdoor_high
        ↓ (reliability entry point)
-Script: script.fast_scene_living_room_high
+Script: script.fast_scene_outdoor_high
 ```
 
 **Examples:**
@@ -269,22 +260,9 @@ export const automations: AutomationRegistry = {
 
 ### Step 4: Ensure Room is in Dashboard
 
-Verify the room exists in the dashboard configuration with **exact name match**:
-
-Edit `grid-dashboard/ExpressServer/src/public/js/config.js`:
-
-```javascript
-rooms: [
-  'Living Room',
-  'Bedroom',      // ← Ensure room name matches exactly (case-sensitive!)
-  'Kitchen',
-  'Bathroom',
-  'Office',
-  'Guest Bathroom',
-  'Closet',
-  'Move',
-],
-```
+In `home-model/rooms.json`, verify that the room `name` matches its Sonos name
+and that `lightingSceneRoom` matches the prefix of its scene IDs. Run
+`just rooms-generate` from the repository root after changing the catalog.
 
 ### Step 5: Generate and Deploy
 
@@ -734,7 +712,7 @@ switches: {
 - [ ] Add devices to `src/devices.ts`
 - [ ] Add 4 scenes to `src/scenes.ts` (high, medium, low, off)
 - [ ] Add 3 webhook automations to `src/automations.ts` (high, medium, off)
-- [ ] Verify room name in dashboard `config.js` matches exactly
+- [ ] Verify the display name and lighting scene family in `home-model/rooms.json`
 - [ ] Run `just generate`
 - [ ] Run `just check` (optional)
 - [ ] Run `just deploy`
@@ -742,7 +720,7 @@ switches: {
 
 ### File Locations
 
-- Dashboard room names: `grid-dashboard/ExpressServer/src/public/js/config.js`
+- Dashboard room names and lighting scene mappings: `home-model/rooms.json`
 - Device definitions: `new-hass-configs/config-generator/src/devices.ts`
 - Scene definitions: `new-hass-configs/config-generator/src/scenes.ts`
 - Automation definitions: `new-hass-configs/config-generator/src/automations.ts`

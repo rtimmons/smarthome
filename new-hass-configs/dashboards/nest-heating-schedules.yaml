@@ -14,10 +14,13 @@ sections:
         content: >-
           **Every day · Eastern time**
 
-          8 a.m.–10 p.m. **73 °F** · Overnight **60 °F**
+          At **8 a.m. → 73 °F** · At **10 p.m. → 60 °F**
 
-          Automatic setpoints maintains this target in Heat mode. Pause a room's
-          schedule before a manual temperature hold. Off and Eco take precedence.
+          Local temperature changes last until the next scheduled change.
+          Pause Scheduled changes to hold a temperature past 8 a.m. or 10 p.m.
+          Re-enabling waits for the next scheduled time.
+
+          Runs in Heat mode outside Eco. Nest's own programs operate independently.
   - type: grid
     cards:
       - type: heading
@@ -25,7 +28,7 @@ sections:
         icon: mdi:thermostat
       - type: tile
         entity: automation.living_room_heating_schedule
-        name: Automatic setpoints
+        name: Scheduled changes
         icon: mdi:calendar-clock
         state_content: state
         tap_action:
@@ -42,7 +45,7 @@ sections:
         icon: mdi:thermostat
       - type: tile
         entity: automation.bedroom_heating_schedule
-        name: Automatic setpoints
+        name: Scheduled changes
         icon: mdi:calendar-clock
         state_content: state
         tap_action:
@@ -59,7 +62,7 @@ sections:
         icon: mdi:thermostat
       - type: tile
         entity: automation.kitchen_heating_schedule
-        name: Automatic setpoints
+        name: Scheduled changes
         icon: mdi:calendar-clock
         state_content: state
         tap_action:
@@ -76,7 +79,7 @@ sections:
         icon: mdi:thermostat
       - type: tile
         entity: automation.office_heating_schedule
-        name: Automatic setpoints
+        name: Scheduled changes
         icon: mdi:calendar-clock
         state_content: state
         tap_action:

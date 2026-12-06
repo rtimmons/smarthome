@@ -31,7 +31,7 @@ export const scenes: SceneRegistry = {
   },
 
   // ============================================================================
-  // Outdoor Scenes (exposed through the dashboard's Move room)
+  // Outdoor scenes for the dashboard's Patio room
   // ============================================================================
 
   outdoor_high: {

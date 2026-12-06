@@ -15,14 +15,14 @@
     "reviewed_at": "2026-11-14"
   },
   "integrations": {
-    "fingerprint": "f1a0478fdb69436b476c8de9836b41d15b86d7496f562d131c0d92a8b36cd502",
-    "reason": "Lower the four-room overnight target to 60 F, keep 73 F daytime and the existing boundaries, and document the overnight-plus-recovery evaluation for the November 19 trial.",
-    "reviewed_at": "2026-11-20"
+    "fingerprint": "da92469c66339cd18bbc10b30af925558a03be18898bc6802312b4ac04e74990",
+    "reason": "Restrict all four Nest schedules to the 08:00 and 22:00 time triggers, preserve manual edits and pause state, explain next-change dashboard controls and native Nest programs, and record the November 28 deployment hold.",
+    "reviewed_at": "2026-11-28"
   },
   "lighting": {
-    "fingerprint": "fc757e19fa7f905aa4de2ec7b71561411787a02ade2332cc271200869035d41a",
-    "reason": "Living Room High, Medium and Low now resume the retained animation at master brightness 255, 128 and 26; Off remains exact zero without stopping playback, and All Off outlet behavior remains documented.",
-    "reviewed_at": "2026-11-20"
+    "fingerprint": "61d4de409fc5b3c88773c45ce3544eac78cc3bef0b9c58928e076ace112ac313",
+    "reason": "Reviewed the added offline Nest schedule regression test under the shared generator source watch. Lighting source and household lighting behavior are unchanged; the new test checks only climate schedule triggers and existing Heat/Eco guards.",
+    "reviewed_at": "2026-11-28"
   },
   "maintenance": {
     "fingerprint": "cedf24b7d18f093fa53c96c7b36559a0e4c06841ec50619430d4e8ca9c161265",

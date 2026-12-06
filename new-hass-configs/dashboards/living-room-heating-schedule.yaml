@@ -5,21 +5,27 @@ cards:
     content: >-
       **Every day · Eastern time**
 
-      8 a.m.–10 p.m. **73 °F** · Overnight **60 °F**
+      At **8 a.m. → 73 °F** · At **10 p.m. → 60 °F**
 
-      {% set target = 73 if 8 <= now().hour < 22 else 60 %}
+      {% set daytime = 8 <= now().hour < 22 %}
+      {% set next_time = '10 p.m.' if daytime else '8 a.m.' %}
+      {% set next_target = 60 if daytime else 73 %}
       {% if is_state('automation.living_room_heating_schedule', 'on') %}
-      Scheduled target now **{{ target }} °F**. Pause Automatic setpoints for a manual hold.
+      Next scheduled change: **{{ next_time }} → {{ next_target }} °F**.
+      Local temperature changes last until then. Pause Scheduled changes for a longer hold.
       {% elif is_state('automation.living_room_heating_schedule', 'off') %}
       Schedule paused. Use the Nest thermostat below for manual control.
+      Re-enabling waits for the next 8 a.m. or 10 p.m. change.
       {% else %}
       Schedule unavailable.
       {% endif %}
 
+      Runs in Heat mode outside Eco. Nest's own programs operate independently.
+
       All four rooms use this timing. Open **Room schedules** for per-room controls.
   - type: tile
     entity: automation.living_room_heating_schedule
-    name: Automatic setpoints
+    name: Scheduled changes
     icon: mdi:calendar-clock
     state_content: state
     tap_action:

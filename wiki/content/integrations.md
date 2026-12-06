@@ -12,14 +12,18 @@ Start with the thermostat state and then the ESPHome device connection. Preserve
 
 ### Nest heating schedules
 
-Every day, in Eastern time, Home Assistant maintains these targets for **Living Room, Bedroom, Kitchen, and Office** while each thermostat is in Heat mode and outside Eco mode.
+Every day, in Eastern time, Home Assistant applies these two scheduled changes for **Living Room, Bedroom, Kitchen, and Office**, provided that room's schedule is enabled and its thermostat is in Heat mode outside Eco mode at that time.
 
 | Time | Nest target | Purpose |
 | --- | --- | --- |
-| 8 a.m.–10 p.m. | 73 °F | Start warming one hour before the 9 a.m. comfort window |
-| 10 p.m.–8 a.m. | 60 °F | Overnight setback trial |
+| 8 a.m. | 73 °F | Start warming one hour before the 9 a.m. comfort window |
+| 10 p.m. | 60 °F | Start the overnight setback trial |
 
-Open **Living Room Climate → Room schedules** for the four thermostats and an **Automatic setpoints** pause/resume control for each room. The existing Heating view retains the living-room control and sensor graphs. Pause a room's schedule before holding a manual target. While enabled, the automation restores its current target if a manual adjustment or an existing Nest program changes the setpoint. This reconciliation avoids competing schedule owners; it differs from the original boundary-only living-room trial. Off, cooling, and Eco modes take precedence. The current target is restored after startup, reconnection, return to Heat mode, exit from Eco, or re-enabling that room's schedule. A matching target skips the API write. Each room operates independently.
+Open **Living Room Climate → Room schedules** for the four thermostats and a **Scheduled changes** pause/resume control for each room. The Heating view retains the living-room thermostat and sensor graphs, and shows the next scheduled change rather than claiming the schedule's target is the current target. Local changes at the thermostat, in the Nest app or in Home Assistant last until the next enabled 8 a.m. or 10 p.m. event. For example, setting 75 °F at noon keeps that manual target until the 10 p.m. change to 60 °F. Pause a room's schedule to keep a manual hold past the next event.
+
+The automations have only those two time triggers. Restarting Home Assistant, reconnecting a Nest, returning to Heat mode, leaving Eco or re-enabling a schedule waits for the next scheduled time. If a thermostat is off, cooling, in Eco or unavailable at a scheduled time, that event is skipped with no catch-up. A matching target skips the API write. Each room operates independently, and the configuration does not force an initial enabled state. Native Nest programs and Auto-Schedule continue to operate independently and may apply their own setpoint changes.
+
+**November 28, 2026 deployment hold:** all four live schedules were paused and verified off, with no running actions. The revised automation and dashboard sources described here are prepared locally for later deployment. They are not deployed or re-enabled as part of this change; the live dashboard still has its earlier wording. Keep the live schedules paused until a separately authorized deployment and resumption.
 
 The package `new-hass-configs/packages/nest_heating_schedules.yaml` owns the four automations. It retains `automation.living_room_heating_schedule` and adds `automation.bedroom_heating_schedule`, `automation.kitchen_heating_schedule`, and `automation.office_heating_schedule`. The native dashboard sources live in `new-hass-configs/dashboards/`. Deploy the package and dashboard together from the repository root with `./wiki/run with-deployment --scope home-assistant-config -- just --justfile new-hass-configs/Justfile deploy living-room-dashboard`. The publisher backs up the existing dashboard under ignored `new-hass-configs/inventory_snapshots/dashboard-backups/` before updating its schedule card and Room schedules view.
 
@@ -38,7 +42,7 @@ Read-only Nest web inspection on **November 19, 2026** found the following confi
 | Kitchen | Electric heat pump and electric auxiliary heat, AUX wire on W1 | Balanced |
 | Office | Electric heat pump, no auxiliary wire or AUX stage reported | No Heat Pump Balance option |
 
-The Living Room Nest's **Max savings** setting asks Nest to minimize auxiliary heat use; it can allow more compressor runtime and a slower warm-up. The balance setting is separate from the 73 °F daytime / 60 °F overnight targets and does not disable auxiliary heat. Bedroom and Kitchen still report Balanced. Existing Nest Auto-Schedule was on only in Living Room; Early-On was on only in Office. Existing native programs remain in Nest, and the Home Assistant automations reconcile their setpoint changes while enabled. Pausing an automation lets the native Nest controls and program operate again.
+The Living Room Nest's **Max savings** setting asks Nest to minimize auxiliary heat use; it can allow more compressor runtime and a slower warm-up. The balance setting is separate from the 73 °F daytime / 60 °F overnight targets and does not disable auxiliary heat. Bedroom and Kitchen still report Balanced. Existing Nest Auto-Schedule was on only in Living Room; Early-On was on only in Office. Native programs remain in Nest and can change the target between Home Assistant's two scheduled events. The Home Assistant schedule applies its next target only at an enabled 8 a.m. or 10 p.m. event.
 
 Sense's **Mystery Heat** is a high-confidence candidate for the living-room auxiliary stage, not a separately metered AUX circuit. In the November 12–19 history, all 14 detections longer than five minutes began during living-room heating, and 13 ended within two minutes of that heat call ending. On November 19, the 72 °F maintenance call at 7:14–7:57 a.m. had no Mystery Heat, whereas the 8 a.m. change to 73 °F coincided with about 2.85 kW of Mystery Heat for roughly 48 minutes. Outdoor temperature was about 40 °F during both calls, and the other three Nests were idle. The detected load used about 2.2–2.3 kWh. This is evidence for auxiliary heat during recovery, not proof of the circuit's physical identity or a guaranteed savings estimate.
 
