@@ -18,10 +18,11 @@ import click
 
 from .addon_manifest import dependency_order, discover_addons, installed_addon_id
 from .paths import REPO_ROOT
+from .site_context import backup_root, ha_identity, verify_ha_transport
 
 SCHEMA_VERSION = 1
 MIN_REMOTE_FREE_BYTES = 2 * 1024 * 1024 * 1024
-DEFAULT_OUTPUT_ROOT = REPO_ROOT / "backups" / "addon-state"
+DEFAULT_OUTPUT_ROOT = backup_root()
 DEFAULT_HA_SSH_IDENTITY = REPO_ROOT / ".ssh" / "id_ed25519_codex_smarthome"
 NODE_SONOS_ADDON_ID = "local_node_sonos_http_api"
 
@@ -32,37 +33,9 @@ class Transport(Protocol):
     def scp_from(self, remote_path: str, local_path: Path) -> None: ...
 
 
-def _common_repository_identity() -> Path | None:
-    """Find the primary worktree's dedicated key when running from a linked worktree."""
-    try:
-        common_git_dir = subprocess.run(
-            ["git", "rev-parse", "--git-common-dir"],
-            cwd=REPO_ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except (subprocess.CalledProcessError, OSError):
-        return None
-    if not common_git_dir:
-        return None
-    common_git_path = Path(common_git_dir)
-    if not common_git_path.is_absolute():
-        common_git_path = (REPO_ROOT / common_git_path).resolve()
-    return common_git_path.parent / ".ssh" / "id_ed25519_codex_smarthome"
-
-
 def ha_ssh_identity() -> Path:
-    """Resolve the explicit override, current worktree key, or primary worktree key."""
-    override = os.environ.get("HASS_SSH_IDENTITY")
-    if override:
-        return Path(override).expanduser()
-    if DEFAULT_HA_SSH_IDENTITY.is_file():
-        return DEFAULT_HA_SSH_IDENTITY
-    common_identity = _common_repository_identity()
-    if common_identity is not None and common_identity.is_file():
-        return common_identity
-    return DEFAULT_HA_SSH_IDENTITY
+    """Resolve the selected dedicated key; checkout links name this same file."""
+    return ha_identity()
 
 
 def classify_transport_failure(stderr: str | bytes | None) -> str:
@@ -136,18 +109,14 @@ class SshTransport:
     identity_file: Path | None = None
 
     def _identity_args(self) -> list[str]:
-        identity_file = self.identity_file or ha_ssh_identity()
-        if not identity_file.is_file():
-            raise click.ClickException(
-                f"Repository Home Assistant SSH key is missing: {identity_file}. "
-                "Run 'just ha-ssh-key-create', then ask Ryan to run the human-only "
-                "'just ha-ssh-key-copy'."
-            )
+        identity_file = verify_ha_transport(self.host, self.port, self.user, self.identity_file)
         return [
             "-i",
             str(identity_file),
             "-o",
             "IdentitiesOnly=yes",
+            "-o",
+            "IdentityAgent=none",
             "-o",
             "BatchMode=yes",
             "-o",

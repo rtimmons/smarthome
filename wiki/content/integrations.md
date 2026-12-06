@@ -1,5 +1,9 @@
 # Climate and fans
 
+These climate entities and schedules belong to 300 Newark. Publishing their
+dashboard is a Newark-only operation; cabin configuration is separate in the
+[site model](../../docs/operations/sites.md).
+
 Home Assistant connects integrations to stable household entities. Not every integration is declared in YAML: some credentials and configuration are owned by Home Assistant’s UI and private storage.
 
 ## Climate and ESPHome fans

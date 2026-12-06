@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import click
 from click.testing import CliRunner
 
 from talos import addon_backup
@@ -472,7 +473,7 @@ def test_archive_inspection_rejects_wrong_directory_and_empty_preset_lookalikes(
         )
 
 
-def test_cli_renders_addon_state_command(monkeypatch, tmp_path: Path):
+def test_cli_renders_addon_state_command(monkeypatch, tmp_path: Path, canonical_ha):
     destination = tmp_path / "published"
     monkeypatch.setattr(
         addon_backup,
@@ -485,11 +486,11 @@ def test_cli_renders_addon_state_command(monkeypatch, tmp_path: Path):
             "backup",
             "addon-state",
             "--ha-host",
-            "ha.example",
+            canonical_ha.host,
             "--ha-port",
-            "2222",
+            "22",
             "--ha-user",
-            "operator",
+            "root",
             "--output-root",
             str(tmp_path),
         ],
@@ -498,9 +499,21 @@ def test_cli_renders_addon_state_command(monkeypatch, tmp_path: Path):
     assert str(destination) in result.output
 
 
-def test_ssh_transport_requires_and_selects_repository_identity(monkeypatch, tmp_path: Path):
-    identity = tmp_path / "id_ed25519_codex_smarthome"
-    identity.write_text("synthetic", encoding="utf-8")
+@pytest.mark.parametrize("selection", ["default", "explicit", "symlink", "environment-symlink"])
+def test_ssh_transport_selects_canonical_external_identity(
+    monkeypatch, tmp_path: Path, canonical_ha, selection
+):
+    identity = canonical_ha.identity
+    compatibility_link = tmp_path / "checkout" / ".ssh" / identity.name
+    compatibility_link.parent.mkdir(parents=True)
+    compatibility_link.symlink_to(identity)
+    explicit_identity = None
+    if selection == "explicit":
+        explicit_identity = identity
+    elif selection == "symlink":
+        explicit_identity = compatibility_link
+    elif selection == "environment-symlink":
+        monkeypatch.setenv("HASS_SSH_IDENTITY", str(compatibility_link))
     calls: list[list[str]] = []
 
     def fake_run(command, **_kwargs):
@@ -509,7 +522,7 @@ def test_ssh_transport_requires_and_selects_repository_identity(monkeypatch, tmp
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     transport = addon_backup.SshTransport(
-        "homeassistant.local", 22, "root", identity_file=identity
+        canonical_ha.host, 22, "root", identity_file=explicit_identity
     )
     transport.ssh("ha core info")
     transport.scp_from("/backup/example.tar", tmp_path / "example.tar")
@@ -518,28 +531,36 @@ def test_ssh_transport_requires_and_selects_repository_identity(monkeypatch, tmp
     for command in calls:
         assert ["-i", str(identity)] == command[3:5]
         assert "IdentitiesOnly=yes" in command
-        assert any(part.startswith("root@homeassistant.local") for part in command)
+        assert "IdentityAgent=none" in command
+        assert any(part.startswith(f"root@{canonical_ha.host}") for part in command)
+    assert len(canonical_ha.dns_calls) == 2
 
 
-def test_ssh_transport_stops_when_repository_identity_is_missing(tmp_path: Path):
+def test_ssh_transport_stops_when_selected_identity_is_missing(monkeypatch, canonical_ha):
+    canonical_ha.identity.unlink()
+    calls = []
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: calls.append(a))
     transport = addon_backup.SshTransport(
-        "homeassistant.local", 22, "root", identity_file=tmp_path / "missing"
+        canonical_ha.host, 22, "root"
     )
 
-    with pytest.raises(Exception, match="ha-ssh-key-copy"):
+    with pytest.raises(click.ClickException, match="ha-ssh-key-copy"):
         transport.ssh("ha core info")
+    assert calls == []
+    assert canonical_ha.dns_calls == []
 
 
-def test_ssh_transport_uses_explicit_identity_override(monkeypatch, tmp_path: Path):
+def test_ssh_identity_rejects_foreign_environment_override(monkeypatch, tmp_path: Path, canonical_ha):
     override = tmp_path / "explicit-identity"
     override.write_text("synthetic", encoding="utf-8")
     monkeypatch.setenv("HASS_SSH_IDENTITY", str(override))
 
-    assert addon_backup.ha_ssh_identity() == override
+    with pytest.raises(click.ClickException, match="identity override does not match"):
+        addon_backup.ha_ssh_identity()
 
 
-def test_ssh_transport_uses_primary_worktree_key_when_linked_worktree_has_none(
-    monkeypatch, tmp_path: Path
+def test_ssh_identity_is_external_to_every_checkout(
+    monkeypatch, tmp_path: Path, canonical_ha
 ):
     missing_current = tmp_path / "linked-worktree" / ".ssh" / "id_ed25519_codex_smarthome"
     primary_identity = tmp_path / "primary-worktree" / ".ssh" / "id_ed25519_codex_smarthome"
@@ -547,9 +568,7 @@ def test_ssh_transport_uses_primary_worktree_key_when_linked_worktree_has_none(
     primary_identity.write_text("synthetic", encoding="utf-8")
     monkeypatch.delenv("HASS_SSH_IDENTITY", raising=False)
     monkeypatch.setattr(addon_backup, "DEFAULT_HA_SSH_IDENTITY", missing_current)
-    monkeypatch.setattr(addon_backup, "_common_repository_identity", lambda: primary_identity)
-
-    assert addon_backup.ha_ssh_identity() == primary_identity
+    assert addon_backup.ha_ssh_identity() == canonical_ha.identity
 
 
 def test_ssh_authentication_failure_stops_and_requires_human_key_copy(tmp_path: Path):

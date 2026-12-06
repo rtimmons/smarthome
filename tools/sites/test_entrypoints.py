@@ -1,0 +1,403 @@
+"""Offline integration tests for site guards at real command boundaries.
+
+Every test runs in a miniature checkout. The checked-in recipe and guard files
+are copied unchanged; builds, checkout preparation, modules, wiki publication,
+and transports are inert sentinels. Even a missing guard cannot reach a device.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+class EntrypointFixture(unittest.TestCase):
+    COPY = (
+        "Justfile",
+        ".python-version",
+        ".nvmrc",
+        "talos/just/common.just",
+        "talos/just/nvm.just",
+        "tools/sites/run",
+        "tools/sites/config.py",
+        "tools/sites/home-assistant.cjs",
+        "sites/registry.json",
+        "new-hass-configs/Justfile",
+        "new-hass-configs/sync-tools/ha-ssh.sh",
+        "new-hass-configs/sync-tools/deploy-config.sh",
+        "new-hass-configs/sync-tools/deploy-zwave-driver-hotfix.sh",
+        "new-hass-configs/zwave-driver-plugins/transport-service-security.cjs",
+        "tools/workspace/seerr-recovery-ha.py",
+        "network-infra/dns/manage.py",
+        "network-infra/dns/discovery.py",
+        "network-infra/dns/policy.json",
+        "tools/plex-secondary.cjs",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.just = shutil.which("just")
+        if not cls.just:
+            raise unittest.SkipTest("just is required for entrypoint integration tests")
+        pin = (ROOT / ".nvmrc").read_text().strip()
+        pinned_node = ROOT / "build/nvm/versions/node" / pin / "bin/node"
+        cls.node = str(pinned_node) if pinned_node.is_file() else shutil.which("node")
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="smarthome-entrypoints-")
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name).resolve()
+        self.checkout = self.base / "checkout"
+        self.bin = self.base / "bin"
+        self.bin.mkdir()
+        self.state = self.base / "external-state"
+        self.home = self.base / "home"
+        self.home.mkdir()
+        self.tmp = self.base / "tmp"
+        self.tmp.mkdir()
+        self.events = self.base / "events.jsonl"
+        self.dns_events = self.base / "dns.jsonl"
+        for relative in self.COPY:
+            destination = self.checkout / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / relative, destination)
+        for source in FIXTURES.iterdir():
+            if source.is_file():
+                shutil.copy2(source, self.base / source.name)
+
+        registry = json.loads((self.checkout / "sites/registry.json").read_text())
+        self.ha = registry["sites"]["newark"]["home_assistant"]
+        self.identity = self.state / "tree" / self.ha["ssh_identity"]
+        self.lehigh_identity = self.state / "tree" / registry["sites"]["lehigh"]["home_assistant"]["ssh_identity"]
+        self.identity.parent.mkdir(parents=True)
+        self.identity.write_text("synthetic dedicated key; never valid for authentication\n")
+        self.identity.with_suffix(".pub").write_text("synthetic public key\n")
+        (self.checkout / ".ssh").symlink_to(self.identity.parent, target_is_directory=True)
+        self.hostile_identity = self.base / "synthetic-other-key"
+        self.hostile_identity.write_text("synthetic unrelated identity\n")
+        self.private_config = self.state / "notification.json"
+        self.token = self.base / "synthetic-token"
+        self.token.write_text("synthetic-plex-token\n")
+        media_state = self.state / "tree/usenet-infra"
+        media_state.mkdir(parents=True)
+        (media_state / ".env").write_text("")
+
+        # A login Bash may replace PATH in /etc/profile. BASH_ENV restores the
+        # restricted fixture PATH before each actual recipe begins.
+        startup = self.base / "bash-env"
+        startup.write_text("export PATH=" + shlex.quote(str(self.bin)) + "\n")
+        self.env = {
+            "PATH": str(self.bin),
+            "HOME": str(self.home),
+            "TMPDIR": str(self.tmp),
+            "BASH_ENV": str(startup),
+            "LC_ALL": "C",
+            "SITE": "newark",
+            "SMARTHOME_STATE_DIR": str(self.state),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "FIXTURE_ROOT": str(self.base),
+            "FIXTURE_EVENTS": str(self.events),
+            "FIXTURE_DNS_EVENTS": str(self.dns_events),
+            "FIXTURE_HA_HOSTNAME": self.ha["hostname"],
+            "FIXTURE_HA_ADDRESS": self.ha["address"],
+            "QNAP_SSH_KEY": str(self.hostile_identity),
+            "QNAP_SSH_KNOWN_HOSTS": str(self.base / "known_hosts"),
+            "QNAP_SSH_TARGET": "fixture@nas.example.invalid",
+        }
+        # Only these local utilities and the installed just binary are real.
+        # No inherited PATH entry, SSH agent, token, dotenv file, or HOME is used.
+        for name in ("bash", "dirname", "basename", "cat", "chmod", "cp", "date",
+                     "grep", "head", "mkdir", "mktemp", "rm", "sed", "tr", "awk"):
+            executable = shutil.which(name)
+            if executable:
+                (self.bin / name).symlink_to(executable)
+        (self.bin / "just").symlink_to(self.just)
+        self.python = self.bin / "python3"
+        self.write_executable(self.python, "exec " + shlex.join([
+            sys.executable, "-B", str(self.base / "entrypoint_runner.py"),
+        ]) + ' "$@"\n')
+        (self.bin / "python").symlink_to(self.python)
+        self.write_executable(self.checkout / "talos/scripts/python_use.sh",
+                              "export TALOS_PYTHON_BIN=" + shlex.quote(str(self.python)) + "\n")
+
+        for name in ("ssh", "scp", "rsync", "curl", "wget", "nc", "dig", "dns-sd",
+                     "node", "npm", "npx", "uv", "pyenv", "docker", "git",
+                     "ssh-copy-id", "ssh-keygen", "fixture-downstream"):
+            self.sentinel(self.bin / name, name)
+        for relative, name in (
+            ("talos/scripts/nvm_use.sh", "node-runtime"),
+            ("talos/build.sh", "talos-build"),
+            ("talos/build/bin/talos", "talos"),
+            ("tools/workspace/modules.sh", "modules"),
+            ("wiki/run", "wiki"),
+            ("new-hass-configs/sync-tools/fetch-config.sh", "fetch-config"),
+            ("new-hass-configs/sync-tools/pre-deploy-check.sh", "sync-check"),
+        ):
+            self.sentinel(self.checkout / relative, name)
+        # The root recipe invokes this one through Python, so use Python source.
+        checkout_state = self.checkout / "tools/checkout/state.py"
+        checkout_state.parent.mkdir(parents=True)
+        checkout_state.write_text(
+            "import runpy, sys\nsys.argv[1:1] = ['checkout-prepare']\n"
+            + "runpy.run_path(" + repr(str(self.base / "entrypoint_sentinel.py"))
+            + ", run_name='__main__')\n"
+        )
+
+    @staticmethod
+    def write_executable(path, body):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("#!/bin/bash\n" + body)
+        path.chmod(0o755)
+
+    def sentinel(self, path, name):
+        self.write_executable(path, "exec " + shlex.join([
+            sys.executable, "-B", str(self.base / "entrypoint_sentinel.py"), name,
+        ]) + ' "$@"\n')
+
+    @staticmethod
+    def records(path):
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def run_command(self, command, *, env=None, cwd=None):
+        for log in (self.events, self.dns_events):
+            log.unlink(missing_ok=True)
+        return subprocess.run(command, cwd=cwd or self.checkout, env=self.env | (env or {}),
+                              capture_output=True, text=True, timeout=20)
+
+    def just_command(self, *arguments, child=False):
+        directory = self.checkout / "new-hass-configs" if child else self.checkout
+        return [str(self.bin / "just"), "--no-dotenv", "--justfile", str(directory / "Justfile"),
+                "--working-directory", str(directory), *arguments]
+
+    def rejection_cases(self):
+        return (
+            ("lehigh", {"SITE": "lehigh"}, r"Newark.*only|SITE=newark only"),
+            ("invalid", {"SITE": "unknown"}, r"SITE must be newark or lehigh"),
+            *((name, {name: value}, r"conflicts with SITE|does not match.*SITE") for name, value in (
+                ("HA_HOST", "other.example.invalid"),
+                ("HASS_HOST", "root@other.example.invalid"),
+                ("HASS_SERVER", "http://other.example.invalid:8123"),
+                ("HASS_CONFIG_REMOTE", "root@other.example.invalid"),
+                ("HASS_SSH_IDENTITY", str(self.hostile_identity)),
+                ("HA_PORT", "2222"),
+                ("HA_USER", "other-user"),
+            )),
+        )
+
+    def assert_rejected(self, command, env, message):
+        result = self.run_command(command, env=env)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertRegex(result.stderr, message)
+        self.assertEqual(self.records(self.events), [], result.stdout + result.stderr)
+        return result
+
+
+class EntrypointTests(EntrypointFixture):
+    def test_root_newark_recipes_reject_before_any_downstream_work(self):
+        recipes = (
+            ("deploy",),
+            ("fetch-config",),
+            ("homekit-apply",),
+            ("addon-state-backup",),
+            ("usenet-notification-install", str(self.private_config)),
+            ("nas-run", "fixture-downstream"),
+            ("plex-secondary", "status", str(self.token)),
+            ("zwave-driver-hotfix", "install"),
+        )
+        for recipe in recipes:
+            for name, environment, message in self.rejection_cases():
+                with self.subTest(recipe=recipe[0], case=name):
+                    self.assert_rejected(self.just_command(*recipe), environment, message)
+
+    def test_just_site_argument_reaches_root_and_child_guards(self):
+        for child in (False, True):
+            for recipe in (("deploy",), ("fetch-config",), ("zwave-driver-hotfix", "install")):
+                for site, message in (("lehigh", r"Newark.*only"),
+                                      ("unknown", r"SITE must be newark or lehigh")):
+                    with self.subTest(child=child, recipe=recipe[0], site=site):
+                        self.assert_rejected(self.just_command("SITE=" + site, *recipe, child=child), {}, message)
+
+    def test_uncommissioned_generic_api_recipes_reject_before_builds(self):
+        for child in (False, True):
+            for site, message in (("lehigh", "uncommissioned"),
+                                  ("unknown", "SITE must be newark or lehigh")):
+                with self.subTest(child=child, site=site):
+                    self.assert_rejected(self.just_command("ha-state", "light.synthetic", child=child),
+                                         {"SITE": site}, message)
+
+    def test_direct_python_entrypoints_reject_site_and_environment_conflicts(self):
+        commands = (
+            [str(self.python), str(self.checkout / "tools/workspace/seerr-recovery-ha.py"), str(self.private_config)],
+            [str(self.python), str(self.checkout / "network-infra/dns/manage.py"), "check"],
+            [str(self.python), str(self.checkout / "network-infra/dns/manage.py"), "auto-stop"],
+        )
+        for command in commands:
+            for name, environment, message in self.rejection_cases():
+                with self.subTest(command=command[1:], case=name):
+                    self.assert_rejected(command, environment, message)
+                    self.assertFalse(self.private_config.exists())
+
+    def test_direct_plex_commands_reject_before_any_http_call(self):
+        if not self.node:
+            self.skipTest("Node is unavailable")
+        for action in ("status", "configure", "libraries"):
+            command = [self.node, "--require", str(self.base / "entrypoint_block_network.cjs"),
+                       str(self.checkout / "tools/plex-secondary.cjs"), action, str(self.token)]
+            for name, environment, message in self.rejection_cases():
+                with self.subTest(action=action, case=name):
+                    self.assert_rejected(command, environment, message)
+
+
+class ShellTransportTests(EntrypointFixture):
+    def test_child_fetch_explicit_newark_uses_newark_identity_with_ambient_lehigh(self):
+        for selector in (("SITE=newark",), ("--set", "SITE", "newark")):
+            with self.subTest(selector=selector):
+                result = self.run_command(self.just_command(*selector, "fetch", child=True), env={
+                    "SITE": "lehigh",
+                    "FIXTURE_ALLOW_TRANSPORT": "1",
+                })
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                events = self.records(self.events)
+                self.assertEqual([event["tool"] for event in events], ["rsync", "rsync"])
+                self.assert_canonical_transport(events)
+                self.assertNotIn(str(self.lehigh_identity), json.dumps(events))
+                self.assert_canonical_dns()
+
+    def test_child_explicit_lehigh_rejects_with_ambient_newark_before_transport(self):
+        for selector in (("SITE=lehigh",), ("--set", "SITE", "lehigh")):
+            for recipe, message in ((("fetch",), r"Newark.*only"),
+                                    (("ha-state", "light.synthetic"), "uncommissioned")):
+                with self.subTest(selector=selector, recipe=recipe[0]):
+                    self.assert_rejected(self.just_command(*selector, *recipe, child=True),
+                                         {"SITE": "newark", "FIXTURE_ALLOW_TRANSPORT": "1"}, message)
+                    self.assertEqual(self.records(self.dns_events), [])
+
+    def test_child_transports_preserve_identity_path_with_spaces_and_quotes(self):
+        quoted_state = self.base / "external state with 'single' and \"double\" quotes"
+        shutil.copytree(self.state, quoted_state)
+        self.identity = quoted_state / self.identity.relative_to(self.state)
+        self.lehigh_identity = quoted_state / self.lehigh_identity.relative_to(self.state)
+        self.state = quoted_state
+        self.env["SMARTHOME_STATE_DIR"] = str(self.state)
+        (self.checkout / ".ssh").unlink()
+        (self.checkout / ".ssh").symlink_to(self.identity.parent, target_is_directory=True)
+        for recipe, transport_count in (("fetch", 2), ("backup", 1)):
+            with self.subTest(recipe=recipe):
+                result = self.run_command(self.just_command("SITE=newark", recipe, child=True), env={
+                    "SITE": "lehigh",
+                    "FIXTURE_ALLOW_TRANSPORT": "1",
+                })
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                events = self.records(self.events)
+                self.assertEqual([event["tool"] for event in events], ["rsync"] * transport_count)
+                self.assert_canonical_transport(events)
+                self.assertNotIn(str(self.lehigh_identity), json.dumps(events))
+                self.assert_canonical_dns()
+
+    def test_direct_shell_entrypoints_reject_site_and_environment_conflicts(self):
+        scripts = (
+            ("deploy-config.sh", "precheck"),
+            ("deploy-config.sh", "needed"),
+            ("deploy-config.sh", "apply"),
+            ("deploy-config.sh", "deploy"),
+            ("deploy-zwave-driver-hotfix.sh", "install"),
+            ("deploy-zwave-driver-hotfix.sh", "remove"),
+        )
+        for script, action in scripts:
+            command = [str(self.bin / "bash"), str(self.checkout / "new-hass-configs/sync-tools" / script), action]
+            for name, environment, message in self.rejection_cases():
+                with self.subTest(script=script, action=action, case=name):
+                    self.assert_rejected(command, environment, message)
+
+    def shell_commands(self):
+        directory = self.checkout / "new-hass-configs/sync-tools"
+        return (
+            [str(self.bin / "bash"), str(directory / "deploy-config.sh"), "apply"],
+            [str(self.bin / "bash"), str(directory / "deploy-zwave-driver-hotfix.sh"), "install"],
+        )
+
+    def test_wrong_mixed_empty_and_failed_dns_stop_before_shell_transports(self):
+        for command in self.shell_commands():
+            for mode in ("wrong", "mixed", "empty", "failed"):
+                with self.subTest(script=command[1], dns=mode):
+                    self.assert_rejected(command, {"FIXTURE_DNS_MODE": mode},
+                                         "DNS does not match|hostname resolution failed")
+                    self.assertEqual(self.records(self.dns_events), [{"host": self.ha["hostname"], "port": 8123}])
+
+    def test_missing_dedicated_key_stops_before_dns_or_transport(self):
+        self.identity.unlink()
+        for command in self.shell_commands():
+            with self.subTest(script=command[1]):
+                self.assert_rejected(command, {}, "key missing|key is missing")
+                self.assertEqual(self.records(self.dns_events), [])
+
+    def assert_canonical_transport(self, events):
+        self.assertTrue(events)
+        for event in events:
+            self.assertIn(event["tool"], {"ssh", "scp", "rsync"})
+            arguments = event["args"]
+            if event["tool"] == "rsync":
+                ssh = shlex.split(arguments[arguments.index("-e") + 1])
+                self.assertEqual(ssh[0], "ssh")
+                self.assertIn("root@" + self.ha["hostname"] + ":", " ".join(arguments))
+                arguments = ssh[1:]
+            else:
+                self.assertIn("root@" + self.ha["hostname"], arguments)
+            self.assertEqual(arguments[arguments.index("-i") + 1], str(self.identity))
+            self.assertIn("IdentitiesOnly=yes", arguments)
+            self.assertIn("IdentityAgent=none", arguments)
+            self.assertNotIn(self.ha["address"], arguments)
+
+    def assert_canonical_dns(self):
+        events = self.records(self.dns_events)
+        self.assertTrue(events)
+        for event in events:
+            self.assertEqual(event, {"host": self.ha["hostname"], "port": 8123})
+
+    def test_accepted_newark_shell_commands_use_only_canonical_key_and_hostname(self):
+        canonical = {
+            "HA_HOST": self.ha["hostname"],
+            "HASS_HOST": "root@" + self.ha["hostname"],
+            "HASS_SERVER": "http://" + self.ha["hostname"] + ":8123",
+            "HASS_CONFIG_REMOTE": "root@" + self.ha["hostname"],
+            "HA_PORT": "22",
+            "HA_USER": "root",
+            # Existing checkout links must continue to name the same key.
+            "HASS_SSH_IDENTITY": str(self.checkout / ".ssh" / self.identity.name),
+            "FIXTURE_ALLOW_TRANSPORT": "1",
+            "SMARTHOME_WIKI_DEPLOY_ACTIVE": "1",
+        }
+        for command in self.shell_commands():
+            with self.subTest(script=command[1]):
+                result = self.run_command(command, env=canonical)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assert_canonical_transport(self.records(self.events))
+                self.assert_canonical_dns()
+
+    def test_ssh_authentication_failure_stops_after_one_attempt(self):
+        for command in self.shell_commands():
+            with self.subTest(script=command[1]):
+                result = self.run_command(command, env={
+                    "FIXTURE_ALLOW_TRANSPORT": "1",
+                    "FIXTURE_SSH_AUTH_FAILURE": "1",
+                    "SMARTHOME_WIKI_DEPLOY_ACTIVE": "1",
+                })
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Permission denied", result.stderr)
+                events = self.records(self.events)
+                self.assertEqual(len(events), 1, events)
+                self.assertEqual(events[0]["tool"], "ssh")
+                self.assert_canonical_transport(events)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,6 +29,13 @@ node-sonos-http-api/node-sonos-http-api/
 /.ssh/
 /mounts.local.env
 /pebble-home-assistant-token.txt
+# Site runtime data belongs in external controller state, never in source.
+/sites/*/private
+/sites/*/home-assistant/.storage
+/sites/*/home-assistant/secrets.yaml
+/sites/*/home-assistant/*.db*
+/sites/*/home-assistant/*.log*
+/sites/*/.env
 .idea/**/gradle.xml
 .idea/**/libraries
 

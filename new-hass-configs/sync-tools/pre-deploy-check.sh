@@ -106,7 +106,7 @@ show_deployment_summary() {
     info "=========================================="
     info ""
     info "Repository: $(cd "$CONFIG_DIR/.." && pwd)"
-    info "Target: Home Assistant at homeassistant.local"
+    info "Target: Home Assistant at hass.home.arpa"
     info "Force mode: $FORCE_DEPLOY"
     info "Backup mode: $BACKUP_BEFORE_DEPLOY"
     info ""

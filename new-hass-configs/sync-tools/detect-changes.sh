@@ -6,10 +6,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${SYNC_CONFIG_DIR:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
-source "${SCRIPT_DIR}/ha-ssh.sh"
 TEMP_DIR="${SYNC_TEMP_DIR:-/tmp/ha-sync-$$}"
 LIVE_CONFIG_DIR="${SYNC_LIVE_CONFIG_DIR:-}"
-REMOTE_HOST="root@homeassistant.local"
+REMOTE_HOST="root@hass.home.arpa"
 REMOTE_CONFIG="/config"
 SHOW_DIFFS="${SHOW_DIFFS:-true}"
 DIFF_CONTEXT="${DIFF_CONTEXT:-3}"
@@ -59,6 +58,7 @@ fetch_live_configs() {
         return 0
     fi
 
+    source "${SCRIPT_DIR}/ha-ssh.sh"
     log "Fetching live configuration files from ${REMOTE_HOST}..."
     
     # Fetch the main config files we care about

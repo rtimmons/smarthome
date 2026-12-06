@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${SCRIPT_DIR}/ha-ssh.sh"
 TEMP_DIR="/tmp/ha-reconcile-$$"
-REMOTE_HOST="root@homeassistant.local"
+REMOTE_HOST="root@hass.home.arpa"
 
 # Colors for output
 RED='\033[0;31m'

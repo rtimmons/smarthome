@@ -227,7 +227,13 @@
       "pages": [
         "wiki/content/network.md"
       ],
-      "addons": ["home-proxy", "authelia", "home-acme", "directory", "directory-route"],
+      "addons": [
+        "home-proxy",
+        "authelia",
+        "home-acme",
+        "directory",
+        "directory-route"
+      ],
       "watch": [
         "home-proxy/*",
         "authelia/*",
@@ -291,7 +297,24 @@
         "tools/plex-secondary.cjs",
         "tools/plex-secondary.test.cjs",
         "docs/operations/plex-ha-trial-results.json",
-        "tools/checkout/*"
+        "tools/checkout/*",
+        "new-hass-configs/iterate.sh",
+        "tools/sites/*",
+        "sites/*",
+        "talos/src/talos/site_context.py",
+        "talos/src/talos/cli.py",
+        "talos/just/common.just",
+        "talos/scripts/python_use.sh",
+        "talos/tests/test_cli.py",
+        "new-hass-configs/sync-tools/ha-ssh.sh",
+        "new-hass-configs/sync-tools/test-ha-ssh.sh",
+        "talos/setup_dev_env.sh",
+        "talos/tests/conftest.py",
+        "talos/tests/test_site_transport.py",
+        "talos/tests/test_deployment_system.py",
+        "talos/tests/test_deployment_integration.py",
+        "talos/tests/test_external_addon.py",
+        "talos/tests/test_setup_dev_env.py"
       ],
       "runbooks": [
         "docs/plan-hardening.md",
@@ -307,7 +330,9 @@
         "usenet-infra/docs/filex-recovery.md",
         "docs/operations/wiki-audit.md",
         "git-host/README.md",
-        "docs/setup/disposable-checkout.md"
+        "docs/setup/disposable-checkout.md",
+        "docs/operations/sites.md",
+        "docs/operations/sites-validation.md"
       ]
     }
   ]

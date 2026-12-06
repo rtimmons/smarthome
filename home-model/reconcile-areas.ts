@@ -1,3 +1,4 @@
+import { requireNewarkSite } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {
@@ -21,6 +22,7 @@ const apply = process.argv.includes('--apply');
 const cleanup = process.argv.includes('--remove-empty-legacy');
 
 async function main() {
+  requireNewarkSite();
   // SSH must succeed before the existing repository client obtains credentials.
   runSsh(options.host, 'true');
   const token = getAccessToken(options);

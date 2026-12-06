@@ -5,9 +5,10 @@ const yaml = require("../config-generator/node_modules/yaml");
 const ha = require("../config-generator/dist/cli/home-assistant-client");
 
 async function main() {
+  require('../../tools/sites/home-assistant.cjs').requireNewark();
   const options = {
-    host: process.env.HASS_HOST ?? ha.DEFAULT_HASS_HOST,
-    server: process.env.HASS_SERVER ?? ha.DEFAULT_HASS_SERVER,
+    host: ha.DEFAULT_HASS_HOST,
+    server: ha.DEFAULT_HASS_SERVER,
   };
   const token = ha.getAccessToken(options);
   const url_path = "living-room-climate";

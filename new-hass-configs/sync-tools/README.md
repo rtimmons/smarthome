@@ -1,5 +1,8 @@
 # Home Assistant Bidirectional Sync Tools
 
+These configuration and scene workflows belong to `SITE=newark` (the default).
+Use the [site runbook](../../docs/operations/sites.md) for cabin context and generic HA operations.
+
 This directory contains tools for bidirectional synchronization between the Home Assistant UI and this repository's configuration files. These tools protect against accidental overwrites of user-created content while maintaining the repo-driven deployment model.
 
 ## Overview
@@ -21,7 +24,7 @@ just detect-changes
 ```
 
 **What it does**:
-- Fetches live configuration files from `homeassistant.local`
+- Fetches live configuration files from `hass.home.arpa`
 - Compares checksums with repository versions
 - Identifies UI-created content (scenes/automations with numeric IDs)
 - Reports configuration drift
@@ -165,10 +168,10 @@ auggie merge scenes.yaml /tmp/live-scenes.yaml > merged-scenes.yaml
 ### SSH Connection Issues
 From the repository root, ensure you can connect to the HA system with the dedicated key:
 ```bash
-ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@homeassistant.local "echo 'Connection OK'"
+ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@hass.home.arpa "echo 'Connection OK'"
 ```
 
-A `homeassistant.local` resolution failure inside the Codex sandbox is pre-authentication: retry the exact dedicated-key command once outside the sandbox and never substitute an IP. If the host is reached but the key fails, stop and ask Ryan to rerun the human-only `just ha-ssh-key-copy`; do not fall back to 1Password or alternate credentials.
+A `hass.home.arpa` resolution failure inside the Codex sandbox is pre-authentication: retry the exact dedicated-key command once outside the sandbox and never substitute an IP. If the host is reached but the key fails, stop and ask Ryan to rerun the human-only `just ha-ssh-key-copy`; do not fall back to 1Password or alternate credentials.
 
 ### Generated `scripts.yaml`
 

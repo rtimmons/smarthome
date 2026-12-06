@@ -7,6 +7,9 @@ instructions, generated configuration references and a generated runbook directo
 [Wiki operations](operations/wiki.md) explains authoring and publication;
 [DNS operations](operations/home-dns.md) documents recovery entrances.
 
+Use the [multi-site runbook](operations/sites.md) for `SITE=newark` (default)
+and `SITE=lehigh`, separate credentials/state and cabin commissioning gates.
+
 - [Setup](setup/README.md) — Bootstrap, disposable checkouts, Home Assistant installation and runtime pins
 - [Development](development/README.md) — Local services and configuration sync
 - [Add-on development](addon-development/README.md) — Hooks, containers and ingress

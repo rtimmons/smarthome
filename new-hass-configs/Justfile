@@ -1,15 +1,23 @@
+export SITE := env_var_or_default("SITE", "newark")
+site_run := "bash " + quote(justfile_directory() / "../tools/sites/run")
+
+[private]
+site-newark:
+	@{{site_run}} require-newark
+
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 tmp_dir := "/tmp/new-hass-configs"
 ha_container := "homeassistant"
 backup_dir := "backups"
 rsync_protect_filters := "--filter='protect .storage/***' --filter='protect .cloud/***' --filter='protect .cache/***' --filter='protect .ssh/***' --filter='protect ssh/***' --filter='protect ssl/***' --filter='protect addons/***' --filter='protect addon_configs/***' --filter='protect share/***' --filter='protect media/***' --filter='protect www/***' --filter='protect custom_components/***' --filter='protect deps/***' --filter='protect tts/***' --filter='protect esphome/***' --filter='protect backups/***' --filter='protect .recovery-*/***' --filter='protect blueprints/template/***'"
 local_repo_excludes := "--exclude 'build/***' --exclude 'config-generator/***' --exclude 'backups/***' --exclude 'inventory_snapshots/***'"
-ha_ssh_identity := justfile_directory() + "/../.ssh/id_ed25519_codex_smarthome"
-ha_ssh_command := "ssh -i " + ha_ssh_identity + " -o IdentitiesOnly=yes -p 22"
+ha_ssh_identity := shell('SITE="$1" bash "$2" value ha_ssh_identity', SITE, justfile_directory() / "../tools/sites/run")
+ha_ssh_command := "ssh -i " + quote(ha_ssh_identity) + " -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -p 22"
 
-preflight:
+preflight: site-newark
 	#!/usr/bin/env bash
 	set -euo pipefail
+	{{site_run}} ha-shell >/dev/null
 	for bin in rsync ssh; do
 		if ! command -v "$bin" >/dev/null 2>&1; then
 			echo "Missing required tool: $bin" >&2
@@ -18,7 +26,11 @@ preflight:
 	done
 
 [private]
-home-assistant-preflight:
+site-ha-ready:
+	@{{site_run}} require-ha
+
+[private]
+home-assistant-preflight: site-ha-ready
 	#!/usr/bin/env bash
 	set -euo pipefail
 	for bin in curl node npm ssh; do
@@ -86,9 +98,9 @@ zwave-deploy-device-configs: preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
 	bash sync-tools/test-zwave-device-configs.sh
-	config_root="$({{ha_ssh_command}} root@homeassistant.local 'if [ -d /app_configs/core_zwave_js ]; then echo /app_configs/core_zwave_js; elif [ -d /addon_configs/core_zwave_js ]; then echo /addon_configs/core_zwave_js; else echo "Z-Wave app configuration directory not found" >&2; exit 1; fi')"
-	rsync -av -e "{{ha_ssh_command}}" zwave-device-configs/ "root@homeassistant.local:${config_root}/config/"
-	{{ha_ssh_command}} root@homeassistant.local "ha apps restart core_zwave_js"
+	config_root="$({{ha_ssh_command}} root@hass.home.arpa 'if [ -d /app_configs/core_zwave_js ]; then echo /app_configs/core_zwave_js; elif [ -d /addon_configs/core_zwave_js ]; then echo /addon_configs/core_zwave_js; else echo "Z-Wave app configuration directory not found" >&2; exit 1; fi')"
+	rsync -av -e {{quote(ha_ssh_command)}} zwave-device-configs/ "root@hass.home.arpa:${config_root}/config/"
+	{{ha_ssh_command}} root@hass.home.arpa "ha apps restart core_zwave_js"
 
 # Apply/remove the version-guarded Transport Service correction
 zwave-driver-hotfix action="install": preflight
@@ -96,7 +108,7 @@ zwave-driver-hotfix action="install": preflight
 	bash sync-tools/deploy-zwave-driver-hotfix.sh "{{action}}"
 
 # Inspect/reapply/remove the individually verified controller route preferences
-zwave-routes action="check": home-assistant-preflight home-assistant-build
+zwave-routes action="check": site-newark home-assistant-preflight home-assistant-build
 	node sync-tools/zwave-route-preferences.cjs "{{action}}"
 
 # Generate Home Assistant configs from TypeScript sources
@@ -120,7 +132,7 @@ generate: config-generator-install
 
 # Fetch live device and entity registries through the repository-owned API client
 inventory *args="": home-assistant-preflight home-assistant-build
-	cd config-generator && node dist/cli/home-assistant.js inventory --device-output ../device_inventory.json --entity-output ../entity_inventory.json {{args}}
+	cd config-generator && node dist/cli/home-assistant.js inventory {{args}}
 
 # Read one live Home Assistant entity state
 ha-state entity_id *args="": home-assistant-preflight home-assistant-build
@@ -131,7 +143,7 @@ ha-call service entity_id *args="": home-assistant-preflight home-assistant-buil
 	cd config-generator && node dist/cli/home-assistant.js call "{{service}}" --entity-id "{{entity_id}}" {{args}}
 
 # Publish the living-room schedule card and the all-room schedule view
-living-room-dashboard: home-assistant-preflight home-assistant-build
+living-room-dashboard: site-newark home-assistant-preflight home-assistant-build
 	node sync-tools/living-room-dashboard.cjs
 
 # Fetch the Home Assistant YAML configs into current directory
@@ -166,15 +178,15 @@ fetch: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		root@homeassistant.local:/config/ .
+		-e {{quote(ha_ssh_command)}} \
+		root@hass.home.arpa:/config/ .
 
 	@# Write through the external UI-state target even though rsync replaces files atomically.
-	rsync -av -e "{{ha_ssh_command}}" root@homeassistant.local:/config/automations.yaml "$(python3 -c 'from pathlib import Path; print(Path("automations.yaml").resolve())')"
+	rsync -av -e {{quote(ha_ssh_command)}} root@hass.home.arpa:/config/automations.yaml "$(python3 -c 'from pathlib import Path; print(Path("automations.yaml").resolve())')"
 
 # Validate the current config on Home Assistant and show what would change (no apply).
 check: preflight
-	{{ha_ssh_command}} root@homeassistant.local "rm -rf \"{{tmp_dir}}\" && mkdir -p \"{{tmp_dir}}\""
+	{{ha_ssh_command}} root@hass.home.arpa "rm -rf \"{{tmp_dir}}\" && mkdir -p \"{{tmp_dir}}\""
 	rsync -av --copy-links \
 		--delete \
 		{{rsync_protect_filters}} \
@@ -200,10 +212,10 @@ check: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		. root@homeassistant.local:"{{tmp_dir}}"/
-	{{ha_ssh_command}} root@homeassistant.local "if [ -f /config/secrets.yaml ]; then cp /config/secrets.yaml \"{{tmp_dir}}\"/; fi"
-	{{ha_ssh_command}} root@homeassistant.local "\
+		-e {{quote(ha_ssh_command)}} \
+		. root@hass.home.arpa:"{{tmp_dir}}"/
+	{{ha_ssh_command}} root@hass.home.arpa "if [ -f /config/secrets.yaml ]; then cp /config/secrets.yaml \"{{tmp_dir}}\"/; fi"
+	{{ha_ssh_command}} root@hass.home.arpa "\
 		backup_dir=\"/tmp/hass-config-backup\" && \
 		rm -rf \"\${backup_dir}\" && \
 		mkdir -p \"\${backup_dir}\" && \
@@ -263,28 +275,28 @@ check: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		. root@homeassistant.local:/config/ \
+		-e {{quote(ha_ssh_command)}} \
+		. root@hass.home.arpa:/config/ \
 		| sed 's/^/  /'
-	{{ha_ssh_command}} root@homeassistant.local "rm -rf \"{{tmp_dir}}\""
+	{{ha_ssh_command}} root@hass.home.arpa "rm -rf \"{{tmp_dir}}\""
 
 # Run the expensive drift check up front without applying changes.
 [group: 'deploy']
-deploy-precheck:
+deploy-precheck: site-newark
 	@sync-tools/deploy-config.sh precheck
 
 [private]
-deploy-needed:
+deploy-needed: site-newark
 	@sync-tools/deploy-config.sh needed
 
 # Apply the already-reviewed config to Home Assistant and restart.
 [group: 'deploy']
-deploy-apply:
+deploy-apply: site-newark
 	@sync-tools/deploy-config.sh apply
 
 # Deploy the current config to Home Assistant and restart.
 [group: 'deploy']
-deploy:
+deploy: site-newark
 	@sync-tools/deploy-config.sh deploy
 
 # ============================================================================
@@ -292,15 +304,15 @@ deploy:
 # ============================================================================
 
 # Pre-deployment sync check to prevent overwriting UI changes
-sync-check:
+sync-check: site-newark
 	@sync-tools/pre-deploy-check.sh
 
 # Detect configuration drift between repository and live system
-detect-changes:
+detect-changes: site-newark
 	@sync-tools/detect-changes.sh
 
 # Fetch live configuration changes into repository (with git protection)
-fetch-config *args="":
+fetch-config *args="": site-newark
 	@if [ "{{args}}" = "--force" ]; then \
 		FORCE_FLAG=true sync-tools/fetch-config.sh --force; \
 	else \
@@ -308,11 +320,11 @@ fetch-config *args="":
 	fi
 
 # Show diff and reconciliation options for a specific config file
-reconcile FILE:
+reconcile FILE: site-newark
 	@sync-tools/reconcile-diff.sh "{{FILE}}"
 
 # Show what changes were fetched from the live system
-show-fetch-changes:
+show-fetch-changes: site-newark
 	@echo "📋 Changes fetched from live Home Assistant system:"
 	@git diff --name-only | grep -E '\.(yaml|yml)$$' || echo "No configuration changes detected"
 	@echo ""
@@ -320,7 +332,7 @@ show-fetch-changes:
 	@echo "💡 Use 'git add . && git commit' to save these changes"
 
 # Force deploy (skip sync checks, optionally backup first)
-deploy-force *args="":
+deploy-force *args="": site-newark
 	@if echo "{{args}}" | grep -q -- "--backup"; then \
 		BACKUP_BEFORE_DEPLOY=true FORCE_DEPLOY=true just deploy; \
 	else \
@@ -328,7 +340,7 @@ deploy-force *args="":
 	fi
 
 # Create a timestamped backup of Home Assistant configs
-backup DESCRIPTION="":
+backup DESCRIPTION="": preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
 	timestamp=$(date +"%Y%m%d-%H%M%S")
@@ -357,15 +369,15 @@ backup DESCRIPTION="":
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		root@homeassistant.local:/config/ "${backup_path}/"
+		-e {{quote(ha_ssh_command)}} \
+		root@hass.home.arpa:/config/ "${backup_path}/"
 	if [ -n "{{DESCRIPTION}}" ]; then
 		echo "{{DESCRIPTION}}" > "${backup_path}/DESCRIPTION.txt"
 	fi
 	echo "Backup created: ${backup_path}"
 
 # List available backups
-backups:
+backups: site-newark
 	#!/usr/bin/env bash
 	set -euo pipefail
 	if [ ! -d "{{backup_dir}}" ]; then
@@ -386,7 +398,7 @@ backups:
 	done
 
 # Restore configuration from a backup (use 'latest' for most recent)
-restore TIMESTAMP:
+restore TIMESTAMP: preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
 	if [ "{{TIMESTAMP}}" = "latest" ]; then
@@ -438,8 +450,8 @@ restore TIMESTAMP:
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		root@homeassistant.local:/config/ "${safety_backup}/"
+		-e {{quote(ha_ssh_command)}} \
+		root@hass.home.arpa:/config/ "${safety_backup}/"
 	# Restore the backup
 	rsync -av \
 		--delete \
@@ -464,12 +476,12 @@ restore TIMESTAMP:
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e "{{ha_ssh_command}}" \
-		"${backup_path}/" root@homeassistant.local:/config/
+		-e {{quote(ha_ssh_command)}} \
+		"${backup_path}/" root@hass.home.arpa:/config/
 	# Validate and restart
-	if {{ha_ssh_command}} root@homeassistant.local "ha core check"; then
+	if {{ha_ssh_command}} root@hass.home.arpa "ha core check"; then
 		echo "Configuration valid, restarting Home Assistant..."
-		{{ha_ssh_command}} root@homeassistant.local "ha core restart"
+		{{ha_ssh_command}} root@hass.home.arpa "ha core restart"
 		echo "Restore complete"
 	else
 		echo "Configuration validation failed!"
@@ -497,8 +509,8 @@ restore TIMESTAMP:
 			--exclude '*.pyc' \
 			--exclude '__pycache__/' \
 			--exclude '*' \
-			-e "{{ha_ssh_command}}" \
-			"${safety_backup}/" root@homeassistant.local:/config/
+			-e {{quote(ha_ssh_command)}} \
+			"${safety_backup}/" root@hass.home.arpa:/config/
 		echo "Safety backup restored"
 		exit 1
 	fi

@@ -1,18 +1,19 @@
 from pathlib import Path
 
 
-def test_setup_ssh_uses_only_the_repository_home_assistant_identity() -> None:
+def test_setup_ssh_uses_shared_site_validation_and_dedicated_identity() -> None:
     script = (Path(__file__).parents[1] / "setup_dev_env.sh").read_text()
+    section = script.split("# 5.", 1)[1].split("# 6.", 1)[0]
 
-    assert 'id_ed25519_codex_smarthome' in script
-    assert '-i "$HA_IDENTITY"' in script
-    assert '-o IdentitiesOnly=yes' in script
+    assert 'source "$REPO_ROOT/new-hass-configs/sync-tools/ha-ssh.sh"' in section
+    assert 'ssh "${HA_SSH_ARGS[@]}" -o ConnectTimeout=5 "$HASS_CONFIG_REMOTE"' in section
+    assert 'if [ "${SITE:-newark}" = lehigh ]; then' in section
+    assert "Skipping HA SSH: Lehigh is not commissioned" in section
+    assert section.index("SITE:-newark") < section.index("source ") < section.index("HA_SSH_ERROR=$(ssh")
+    assert "validation failed; no connection attempted" in section
     assert "~/.ssh/id_rsa.pub" not in script
-    assert "HA_IDENTITY=\"$REPO_ROOT/.ssh/id_ed25519_codex_smarthome\"" in script
-    assert "git rev-parse --path-format=absolute --git-common-dir" in script
-    assert 'HA_SSH_ERROR=$(ssh -i "$HA_IDENTITY"' in script
-    assert "Could not resolve hostname" in script
-    assert "mDNS/network failure" in script
-    assert "Permission denied" in script
-    assert "ha-ssh-key-copy" in script
-    assert "do not try alternate credentials, hosts, or IP addresses" in script
+    assert "HA_IDENTITY=" not in section
+    assert "git rev-parse" not in section
+    assert "Permission denied" in section
+    assert "ha-ssh-key-copy" in section
+    assert "no alternate credentials, hosts, or IP addresses will be tried" in section

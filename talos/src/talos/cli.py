@@ -9,6 +9,7 @@ import click
 from . import addon_backup, addon_builder, addons_runner, dev as dev_mod, external_addon, hass_config, hooks, manage_ports
 from .paths import REPO_ROOT
 from .timing import DeployTimer
+from .site_context import require_newark
 
 DEFAULT_JOBS = min(4, max(1, os.cpu_count() or 1))
 DEFAULT_DEPLOY_METRICS = str(REPO_ROOT / "build" / "deploy-metrics" / "latest.json")
@@ -25,7 +26,7 @@ def backup() -> None:
 
 
 @backup.command("addon-state")
-@click.option("--ha-host", envvar="HA_HOST", default="homeassistant.local", show_default=True)
+@click.option("--ha-host", envvar="HA_HOST", default="hass.home.arpa", show_default=True)
 @click.option("--ha-port", envvar="HA_PORT", default=22, type=int, show_default=True)
 @click.option("--ha-user", envvar="HA_USER", default="root", show_default=True)
 @click.option(
@@ -41,6 +42,7 @@ def backup_addon_state(
     output_root: Path | None,
 ) -> None:
     """Back up every repository add-on and /share using Supervisor."""
+    require_newark(ha_host)
     destination = addon_backup.create_addon_state_backup(
         ha_host=ha_host,
         ha_port=ha_port,
@@ -74,13 +76,14 @@ def addon_build(addon: str) -> None:
 
 @addon.command("deploy")
 @click.argument("addon")
-@click.option("--ha-host", envvar="HA_HOST", default="homeassistant.local", show_default=True)
+@click.option("--ha-host", envvar="HA_HOST", default="hass.home.arpa", show_default=True)
 @click.option("--ha-port", envvar="HA_PORT", default=22, type=int, show_default=True)
 @click.option("--ha-user", envvar="HA_USER", default="root", show_default=True)
 @click.option("--dry-run", is_flag=True, help="Print commands without executing.")
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed output.")
 def addon_deploy(addon: str, ha_host: str, ha_port: int, ha_user: str, dry_run: bool, verbose: bool) -> None:
     """Deploy a single add-on with enhanced error handling."""
+    require_newark(ha_host)
     try:
         addon_builder.deploy_addon(addon, ha_host=ha_host, ha_port=ha_port, ha_user=ha_user, dry_run=dry_run, verbose=verbose)
     except addon_builder.DeploymentError as e:
@@ -103,7 +106,7 @@ def addon_package_external(app_dir: str, addon_dir: str, output_dir: str | None,
 @click.option("--app-dir", default=".", type=click.Path(file_okay=False, dir_okay=True), show_default=True, help="External app repository root.")
 @click.option("--addon-dir", default="ha-addon", type=click.Path(file_okay=False, dir_okay=True), show_default=True, help="Directory containing config.yaml, Dockerfile, and run.sh.")
 @click.option("--output-dir", default=None, type=click.Path(file_okay=False, dir_okay=True), help="Directory for the packaged tarball.")
-@click.option("--ha-host", envvar="HA_HOST", default="homeassistant.local", show_default=True)
+@click.option("--ha-host", envvar="HA_HOST", default="hass.home.arpa", show_default=True)
 @click.option("--ha-port", envvar="HA_PORT", default=22, type=int, show_default=True)
 @click.option("--ha-user", envvar="HA_USER", default="root", show_default=True)
 @click.option("--dry-run", is_flag=True, help="Print operations without executing.")
@@ -119,6 +122,7 @@ def addon_deploy_external(
     verbose: bool,
 ) -> None:
     """Deploy an external app repository as a Home Assistant local add-on."""
+    require_newark(ha_host)
     try:
         external_addon.deploy_external_addon(
             app_dir,
@@ -166,12 +170,14 @@ def addons() -> None:
 @click.argument("recipe")
 @click.argument("addons", nargs=-1)
 def addons_run(recipe: str, addons: tuple[str, ...]) -> None:
+    if recipe not in {"test", "container-test", "ha-addon", "build"}:
+        require_newark()
     addons_runner.run_recipes(recipe, addons)
 
 
 @addons.command("deploy")
 @click.argument("addons", nargs=-1)
-@click.option("--ha-host", envvar="HA_HOST", default="homeassistant.local", show_default=True)
+@click.option("--ha-host", envvar="HA_HOST", default="hass.home.arpa", show_default=True)
 @click.option("--ha-port", envvar="HA_PORT", default=22, type=int, show_default=True)
 @click.option("--ha-user", envvar="HA_USER", default="root", show_default=True)
 @click.option("--dry-run", is_flag=True, help="Print commands without executing.")
@@ -200,6 +206,7 @@ def addons_deploy(
     no_timings: bool
 ) -> None:
     """Deploy multiple add-ons with enhanced error handling and progress tracking."""
+    require_newark(ha_host)
     timer = DeployTimer(addons_runner.console, enabled=not no_timings)
     addons_runner.run_enhanced_deployment(addons, ha_host, ha_port, ha_user, dry_run, verbose, jobs=jobs, verify=verify, timer=timer)
     timer.print_summary()
@@ -209,6 +216,7 @@ def addons_deploy(
 @app.group(name="config")
 def config_cmd() -> None:
     """Home Assistant config deploy helpers."""
+    require_newark()
 
 
 @config_cmd.command("precheck")
@@ -231,7 +239,7 @@ def config_apply(verbose: bool) -> None:
 
 @app.command("deploy")
 @click.argument("addons", nargs=-1)
-@click.option("--ha-host", envvar="HA_HOST", default="homeassistant.local", show_default=True)
+@click.option("--ha-host", envvar="HA_HOST", default="hass.home.arpa", show_default=True)
 @click.option("--ha-port", envvar="HA_PORT", default=22, type=int, show_default=True)
 @click.option("--ha-user", envvar="HA_USER", default="root", show_default=True)
 @click.option("--dry-run", is_flag=True, help="Print operations without executing.")
@@ -262,6 +270,7 @@ def deploy_cmd(
     no_timings: bool,
 ) -> None:
     """Deploy Home Assistant configs and add-ons."""
+    require_newark(ha_host)
     timer = DeployTimer(addons_runner.console, enabled=not no_timings)
     deploy_started = time.perf_counter()
     deploy_status = "ok"

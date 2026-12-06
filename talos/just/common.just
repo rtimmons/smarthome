@@ -25,7 +25,10 @@ talos_bin := repo_root + "/talos/build/bin/talos"
 build_dir := repo_root + "/build"
 
 # Home Assistant connection settings
-ha_host := env_var_or_default("HA_HOST", "homeassistant.local")
+export SITE := env_var_or_default("SITE", "newark")
+# The existing add-on pipeline owns Newark configuration. Lehigh is guarded
+# before deployment; generic HA reads use the site registry instead.
+ha_host := env_var_or_default("HA_HOST", "hass.home.arpa")
 ha_port := env_var_or_default("HA_PORT", "22")
 ha_user := env_var_or_default("HA_USER", "root")
 

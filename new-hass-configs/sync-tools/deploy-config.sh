@@ -3,9 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-source "${SCRIPT_DIR}/ha-ssh.sh"
 TMP_DIR="${HASS_CONFIG_TMP_DIR:-/tmp/new-hass-configs}"
-REMOTE="${HASS_CONFIG_REMOTE:-root@homeassistant.local}"
+REMOTE="${HASS_CONFIG_REMOTE:-root@hass.home.arpa}"
 REMOTE_CONFIG="${HASS_CONFIG_REMOTE_DIR:-/config}"
 
 RSYNC_PROTECT_FILTERS=(
@@ -119,10 +118,21 @@ compare_config() (
   comparison_dir="$(mktemp -d)"
   trap 'rm -rf "$comparison_dir"' EXIT
   rsync_config -a . "$comparison_dir/"
-  rsync_config -anic --delete -e "${HA_RSYNC_SHELL}" "$comparison_dir/" "$1"
+  if [[ "$1" == *:* ]]; then
+    source "${SCRIPT_DIR}/ha-ssh.sh"
+    [[ "$1" == "${HASS_CONFIG_REMOTE}:"* ]] || {
+      echo 'Configuration comparison target conflicts with SITE=newark' >&2
+      exit 1
+    }
+    rsync_config -anic --delete -e "${HA_RSYNC_SHELL}" "$comparison_dir/" "$1"
+  else
+    # Local comparisons are also used by offline checkout recovery tests.
+    rsync_config -anic --delete "$comparison_dir/" "$1"
+  fi
 )
 
 needed() {
+  source "${SCRIPT_DIR}/ha-ssh.sh"
   cd "$CONFIG_DIR"
   local raw_changes
   raw_changes="$(run_metric "config.rsync_dry_run" \
@@ -136,6 +146,7 @@ needed() {
 }
 
 apply_config() {
+  source "${SCRIPT_DIR}/ha-ssh.sh"
   cd "$CONFIG_DIR"
   local remote_rsync_args
   printf -v remote_rsync_args '%q ' "${RSYNC_PROTECT_FILTERS[@]}" "${DEPLOY_FILTERS[@]}"
@@ -172,6 +183,7 @@ deploy() {
 }
 
 main() {
+  source "${SCRIPT_DIR}/ha-ssh.sh"
   # The outermost deployment prepares and publishes documentation exactly once.
   if [[ -z "${SMARTHOME_WIKI_DEPLOY_ACTIVE:-}" && ( "${1:-}" == deploy || "${1:-}" == apply ) ]]; then
     exec "${CONFIG_DIR}/../wiki/run" with-deployment --scope home-assistant-config -- "$0" "$@"

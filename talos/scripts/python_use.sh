@@ -41,7 +41,7 @@ if ! command -v pyenv >/dev/null 2>&1; then
 fi
 
 PYENV_HAS_INSTALL=0
-if pyenv commands 2>/dev/null | grep -qx install; then
+if pyenv commands 2>/dev/null | grep -x install >/dev/null; then
   PYENV_HAS_INSTALL=1
 fi
 
@@ -52,7 +52,7 @@ fi
 
 version_dir="$pyenv_root/versions/$PY_VERSION"
 needs_install=0
-if ! pyenv versions --bare 2>/dev/null | grep -qx "$PY_VERSION"; then
+if ! pyenv versions --bare 2>/dev/null | grep -x "$PY_VERSION" >/dev/null; then
   needs_install=1
 fi
 if [ ! -x "$version_dir/bin/python" ]; then

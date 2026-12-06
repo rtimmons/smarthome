@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import shutil
+import shlex
 
 
 LAUNCHER = Path(__file__).with_name("run.sh")
@@ -17,10 +19,20 @@ class LauncherTests(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.TemporaryDirectory()
         self.addCleanup(self.scratch.cleanup)
+        self.state = tempfile.TemporaryDirectory()
+        self.addCleanup(self.state.cleanup)
         self.root = Path(self.scratch.name).resolve()
         launcher_dir = self.root / "network-infra/unifi-mcp"
         launcher_dir.mkdir(parents=True)
         (self.root / ".python-version").write_text("3.14.6\n")
+        source_root = LAUNCHER.resolve().parents[2]
+        (self.root / "tools/sites").mkdir(parents=True)
+        (self.root / "sites").mkdir()
+        shutil.copyfile(source_root / "tools/sites/config.py", self.root / "tools/sites/config.py")
+        shutil.copyfile(source_root / "sites/registry.json", self.root / "sites/registry.json")
+        # Use the running test interpreter instead of bootstrapping runtimes.
+        (self.root / "tools/sites/run").write_text(
+            'exec ' + shlex.quote(sys.executable) + ' -B ' + shlex.quote(str(self.root / 'tools/sites/config.py')) + ' "$@"\n')
         self.started = self.root / "uvx-started"
         self.uvx = self.root / "uvx"
         self.write_program(self.uvx, """
@@ -28,9 +40,10 @@ import json, os, pathlib, sys
 pathlib.Path(os.environ['FIXTURE_STARTED']).touch()
 print(json.dumps({
     'key_matches': os.environ.get('UNIFI_API_KEY') == os.environ['FIXTURE_EXPECTED'],
-    'duplicate_absent': 'UBIQUITI_API_KEY' not in os.environ,
+    'duplicate_absent': 'UBIQUITI_API_KEY' not in os.environ and 'UBIQUITI_LEHIGH_API_KEY' not in os.environ,
     'debug_absent': 'DEBUG' not in os.environ,
     'database_absent': 'DATABASE_URL' not in os.environ,
+    'audit_path': os.environ.get('UNIFI_AUDIT_LOG_PATH'),
     'settings': {k: os.environ.get(k) for k in (
         'UNIFI_API_TYPE', 'UNIFI_LOCAL_HOST', 'UNIFI_PROFILE', 'UNIFI_READ_ONLY',
         'UNIFI_DRY_RUN', 'UNIFI_STDIO_ROLE', 'MCP_SERVER_TRANSPORT',
@@ -50,6 +63,7 @@ print(json.dumps({
             "PATH": os.environ["PATH"],
             "FIXTURE_STARTED": str(self.started),
             "FIXTURE_EXPECTED": SYNTHETIC_KEY,
+            "SMARTHOME_STATE_DIR": self.state.name,
         }
 
     @staticmethod
@@ -86,6 +100,7 @@ print(json.dumps({
         self.assertTrue(value["duplicate_absent"])
         self.assertTrue(value["debug_absent"])
         self.assertTrue(value["database_absent"])
+        self.assertEqual(value["audit_path"], str(Path(self.state.name).resolve() / "tree/sites/newark/unifi/audit.jsonl"))
         self.assertEqual(value["settings"] | {
             "UV_CACHE_DIR": "cache", "UV_TOOL_DIR": "tools", "UV_TOOL_BIN_DIR": "bin",
         }, {
@@ -115,6 +130,30 @@ print(json.dumps({
         self.assertTrue(value["key_matches"])
         self.assertEqual(value["args"][:-2], json.loads(server.stdout)["args"][:-2])
         self.assertEqual(value["args"][-2:], ["python", str(self.launcher.parent / "check.py")])
+
+    def test_lehigh_selects_its_own_credential_and_read_only_controller(self):
+        result = self.run_launcher(SITE="lehigh", UBIQUITI_LEHIGH_API_KEY=SYNTHETIC_KEY,
+                                   UBIQUITI_API_KEY="synthetic-unrelated-value")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        value = json.loads(result.stdout)
+        self.assertTrue(value["key_matches"])
+        self.assertTrue(value["duplicate_absent"])
+        self.assertEqual(value["settings"]["UNIFI_LOCAL_HOST"], "192.168.8.1")
+        self.assertEqual(value["settings"]["UNIFI_READ_ONLY"], "true")
+        self.assertEqual(value["settings"]["UNIFI_DRY_RUN"], "true")
+        self.assertEqual(value["settings"]["UNIFI_STDIO_ROLE"], "viewer")
+        self.assertEqual(value["audit_path"], str(Path(self.state.name).resolve() / "tree/sites/lehigh/unifi/audit.jsonl"))
+
+    def test_lehigh_does_not_reuse_newark_key(self):
+        result = self.run_launcher(SITE="lehigh", UBIQUITI_API_KEY=SYNTHETIC_KEY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.started.exists())
+        self.assertIn("UBIQUITI_LEHIGH_API_KEY", result.stderr)
+
+    def test_invalid_site_never_starts_server(self):
+        result = self.run_launcher(SITE="unknown", UBIQUITI_API_KEY=SYNTHETIC_KEY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.started.exists())
 
     def test_invalid_arguments_do_not_access_credentials_or_start_server(self):
         result = self.run_launcher(arguments=("--unknown",))

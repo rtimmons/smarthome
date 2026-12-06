@@ -189,8 +189,8 @@ interface SceneExerciseResult {
 
 function parseArgs(argv: string[]): Options {
   const options: Options = {
-    host: "root@homeassistant.local",
-    server: "http://homeassistant.local:8123",
+    host: "root@hass.home.arpa",
+    server: "http://hass.home.arpa:8123",
     sceneIds: [],
     logLines: 2000,
     settleTimeoutMs: 30000,
@@ -1600,6 +1600,7 @@ async function verifyInstantRamps(options: Options) {
 }
 
 async function main() {
+  require("../../../../tools/sites/home-assistant.cjs").requireNewark();
   const [command, ...args] = process.argv.slice(2);
   if (!command) {
     throw new Error(

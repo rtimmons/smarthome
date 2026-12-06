@@ -1,5 +1,9 @@
 # Lighting and automation
 
+This lighting model describes 300 Newark. Its scene and Z-Wave maintenance
+commands are Newark-only. The cabin has a separate
+[site configuration](../../docs/operations/sites.md) and no imported scenes.
+
 Room controls select desired lighting states. The repository’s TypeScript model generates Home Assistant scenes, automation triggers, and the scripts that apply them.
 
 ## Everyday use

@@ -1,3 +1,4 @@
+import { requireNewarkSite } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -5,6 +6,7 @@ import { homeModelRoot, loadPlacements, loadRooms, planPlacements } from '../new
 import { callHomeAssistantWs, DEFAULT_HASS_HOST, DEFAULT_HASS_SERVER, getAccessToken, runSsh } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 
 async function main() {
+  requireNewarkSite();
   const apply = process.argv.includes('--apply');
   const verify = process.argv.includes('--record-verification');
   const options = { host: DEFAULT_HASS_HOST, server: DEFAULT_HASS_SERVER };

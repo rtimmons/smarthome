@@ -1,12 +1,26 @@
 """Synthetic policy boundary checks; never access a controller."""
 
 import unittest
+from unittest.mock import patch
 from policy import guard, load_policy
 
 
 class PolicyTests(unittest.TestCase):
     def setUp(self):
-        self.policy = load_policy()
+        with patch.dict("os.environ", {"SITE": "newark"}):
+            self.policy = load_policy()
+
+    def test_lehigh_policy_never_exposes_or_accepts_writes(self):
+        with patch.dict("os.environ", {"SITE": "lehigh"}):
+            policy = load_policy()
+        self.assertEqual(policy["write_tools"], [])
+        self.assertEqual(guard("health_check", {}, policy), {})
+        with self.assertRaises(ValueError):
+            guard("update_network", {"site_id": "default", "confirm": True, "dry_run": False}, policy)
+
+    def test_unknown_site_fails_closed(self):
+        with patch.dict("os.environ", {"SITE": "typo"}), self.assertRaises(ValueError):
+            load_policy()
 
     def test_every_write_defaults_to_preview(self):
         for name in self.policy["write_tools"]:

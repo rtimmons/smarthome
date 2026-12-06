@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "sites": {
+    "newark": {
+      "name": "300 Newark",
+      "lan": "192.168.1.0/24",
+      "gateway": "192.168.1.1",
+      "home_assistant": {
+        "hostname": "hass.home.arpa",
+        "address": "192.168.1.163",
+        "config_root": "new-hass-configs",
+        "ssh_identity": ".ssh/id_ed25519_codex_smarthome",
+        "commissioned": true
+      },
+      "unifi": {
+        "host": "192.168.1.1",
+        "site_id": "default",
+        "credential_env": "UBIQUITI_API_KEY"
+      }
+    },
+    "lehigh": {
+      "name": "Cabin / Lehigh",
+      "lan": "192.168.8.0/24",
+      "gateway": "192.168.8.1",
+      "home_assistant": {
+        "hostname": null,
+        "address": null,
+        "config_root": "sites/lehigh/home-assistant",
+        "ssh_identity": "sites/lehigh/ssh/id_ed25519",
+        "commissioned": false
+      },
+      "unifi": {
+        "host": "192.168.8.1",
+        "site_id": "default",
+        "credential_env": "UBIQUITI_LEHIGH_API_KEY"
+      }
+    }
+  }
+}

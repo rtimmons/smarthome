@@ -1,12 +1,22 @@
 import { parseArgs } from "./home-assistant";
 import {
   DEFAULT_HASS_SSH_IDENTITY,
+  DEFAULT_INVENTORY_ROOT,
+  DEFAULT_HASS_HOST,
+  DEFAULT_HASS_SERVER,
   getSshOptions,
   runCommand,
   selectOwnerRefreshToken,
 } from "./home-assistant-client";
 
 describe("Home Assistant CLI", () => {
+  it("replaces inherited mDNS defaults with the selected site endpoint", () => {
+    expect(parseArgs(["state", "switch.synthetic"], {
+      HASS_HOST: "root@homeassistant.local", HASS_SERVER: "http://homeassistant.local:8123",
+    })).toMatchObject({host: DEFAULT_HASS_HOST, server: DEFAULT_HASS_SERVER});
+    expect(DEFAULT_HASS_HOST).toBe("root@hass.home.arpa");
+    expect(DEFAULT_HASS_SERVER).toBe("http://hass.home.arpa:8123");
+  });
   it("parses state commands and connection overrides", () => {
     expect(
       parseArgs(
@@ -50,8 +60,8 @@ describe("Home Assistant CLI", () => {
   it("uses repository-friendly inventory output defaults", () => {
     expect(parseArgs(["inventory"], {})).toMatchObject({
       command: "inventory",
-      deviceOutput: "device_inventory.json",
-      entityOutput: "entity_inventory.json",
+      deviceOutput: `${DEFAULT_INVENTORY_ROOT}/device_inventory.json`,
+      entityOutput: `${DEFAULT_INVENTORY_ROOT}/entity_inventory.json`,
     });
   });
 

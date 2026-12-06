@@ -7,8 +7,9 @@ functions that don't exist.
 
 import subprocess
 
+import click
 import pytest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 from talos import addon_builder
 from talos.addon_builder import DeploymentError
 
@@ -50,9 +51,9 @@ class TestDeploymentError:
 class TestDeploymentValidation:
     """Test deployment validation functionality."""
     
-    def test_validate_deployment_prerequisites_success(self, monkeypatch):
+    def test_validate_deployment_prerequisites_success(self, monkeypatch, canonical_ha):
         """Test successful prerequisite validation."""
-        identity = "/tmp/test-home-assistant-key"
+        identity = str(canonical_ha.identity)
         monkeypatch.setenv("HASS_SSH_IDENTITY", identity)
         # Mock successful SSH and HA core checks
         mock_run = Mock(side_effect=[
@@ -63,14 +64,15 @@ class TestDeploymentValidation:
         monkeypatch.setattr("subprocess.run", mock_run)
         
         # Should not raise an exception
-        addon_builder.validate_deployment_prerequisites("homeassistant.local", 22, "root")
+        addon_builder.validate_deployment_prerequisites(canonical_ha.host, 22, "root")
 
         first_command = mock_run.call_args_list[0].args[0]
         assert first_command[:2] == ["ssh", "-i"]
         assert identity in first_command
         assert "IdentitiesOnly=yes" in first_command
+        assert "IdentityAgent=none" in first_command
     
-    def test_validate_deployment_prerequisites_auth_failure_requires_key_copy(self, monkeypatch):
+    def test_validate_deployment_prerequisites_auth_failure_requires_key_copy(self, monkeypatch, canonical_ha):
         """Authentication failures stop and point to the dedicated-key setup."""
         mock_run = Mock(
             side_effect=subprocess.CalledProcessError(
@@ -82,26 +84,27 @@ class TestDeploymentValidation:
         monkeypatch.setattr("subprocess.run", mock_run)
         
         with pytest.raises(DeploymentError) as exc_info:
-            addon_builder.validate_deployment_prerequisites("homeassistant.local", 22, "root")
+            addon_builder.validate_deployment_prerequisites(canonical_ha.host, 22, "root")
 
         error = exc_info.value
         assert error.error_type == "SSH_AUTHENTICATION_FAILED"
         assert any("just ha-ssh-key-copy" in step for step in error.troubleshooting_steps)
         assert not any("unlock 1Password" in step for step in error.troubleshooting_steps)
+        assert mock_run.call_count == 1
 
-    def test_validate_deployment_prerequisites_dns_failure_is_not_auth(self, monkeypatch):
-        """mDNS failures preserve the hostname and do not blame 1Password."""
+    def test_validate_deployment_prerequisites_dns_failure_is_not_auth(self, monkeypatch, canonical_ha):
+        """An SSH DNS failure after preflight preserves the selected hostname."""
         mock_run = Mock(
             side_effect=subprocess.CalledProcessError(
                 255,
                 ["ssh"],
-                stderr="ssh: Could not resolve hostname homeassistant.local",
+                stderr=f"ssh: Could not resolve hostname {canonical_ha.host}",
             )
         )
         monkeypatch.setattr("subprocess.run", mock_run)
 
         with pytest.raises(DeploymentError) as exc_info:
-            addon_builder.validate_deployment_prerequisites("homeassistant.local", 22, "root")
+            addon_builder.validate_deployment_prerequisites(canonical_ha.host, 22, "root")
 
         error = exc_info.value
         assert error.error_type == "SSH_HOSTNAME_RESOLUTION_FAILED"
@@ -109,34 +112,44 @@ class TestDeploymentValidation:
         assert any("Do not substitute an IP" in step for step in error.troubleshooting_steps)
         assert any("id_ed25519_codex_smarthome" in step for step in error.troubleshooting_steps)
         assert not any("unlock 1Password" in step for step in error.troubleshooting_steps)
+        assert mock_run.call_count == 1
 
-    def test_home_assistant_transport_supports_identity_override(self, monkeypatch):
-        monkeypatch.setenv("HASS_SSH_IDENTITY", "/tmp/test-home-assistant-key")
+    def test_home_assistant_transport_accepts_canonical_identity_override(self, monkeypatch, canonical_ha):
+        monkeypatch.setenv("HASS_SSH_IDENTITY", str(canonical_ha.identity))
 
-        assert addon_builder.ssh_transport_args(2222) == [
-            "-i", "/tmp/test-home-assistant-key",
+        assert addon_builder.ssh_transport_args(22) == [
+            "-i", str(canonical_ha.identity),
             "-o", "IdentitiesOnly=yes",
-            "-p", "2222",
+            "-o", "IdentityAgent=none",
+            "-p", "22",
         ]
-        assert addon_builder.scp_transport_args(2222) == [
-            "-i", "/tmp/test-home-assistant-key",
+        assert addon_builder.scp_transport_args(22) == [
+            "-i", str(canonical_ha.identity),
             "-o", "IdentitiesOnly=yes",
-            "-P", "2222",
+            "-o", "IdentityAgent=none",
+            "-P", "22",
         ]
 
-    def test_home_assistant_transport_uses_primary_worktree_identity(
-        self, monkeypatch, tmp_path
+    def test_home_assistant_transport_accepts_link_to_external_identity(
+        self, monkeypatch, tmp_path, canonical_ha
     ):
         current = tmp_path / "linked" / ".ssh" / "id_ed25519_codex_smarthome"
-        primary = tmp_path / "primary" / ".ssh" / "id_ed25519_codex_smarthome"
-        primary.parent.mkdir(parents=True)
-        primary.write_text("synthetic", encoding="utf-8")
-        monkeypatch.delenv("HASS_SSH_IDENTITY", raising=False)
-        monkeypatch.setattr(addon_builder, "DEFAULT_HA_SSH_IDENTITY", current)
-        monkeypatch.setattr("talos.addon_backup.DEFAULT_HA_SSH_IDENTITY", current)
-        monkeypatch.setattr("talos.addon_backup._common_repository_identity", lambda: primary)
+        current.parent.mkdir(parents=True)
+        current.symlink_to(canonical_ha.identity)
+        monkeypatch.setenv("HASS_SSH_IDENTITY", str(current))
 
-        assert addon_builder.ssh_transport_args(22)[:2] == ["-i", str(primary)]
+        assert addon_builder.ssh_transport_args(22)[:2] == ["-i", str(canonical_ha.identity)]
+
+    @pytest.mark.parametrize("helper", [addon_builder.ssh_transport_args, addon_builder.scp_transport_args])
+    def test_home_assistant_transport_rejects_foreign_identity(
+        self, monkeypatch, tmp_path, canonical_ha, helper
+    ):
+        foreign = tmp_path / "foreign-key"
+        foreign.write_text("synthetic")
+        monkeypatch.setenv("HASS_SSH_IDENTITY", str(foreign))
+
+        with pytest.raises(click.ClickException, match="identity override does not match"):
+            helper(22)
 
     @pytest.mark.parametrize(
         ("stderr", "expected"),
@@ -248,9 +261,8 @@ class TestBasicFunctionality:
 
 
 @pytest.mark.parametrize("failure", ["scp", "ssh"])
-def test_artifact_failure_stops_and_reports_phase(monkeypatch, tmp_path, failure):
+def test_artifact_failure_stops_and_reports_phase(monkeypatch, tmp_path, failure, canonical_ha):
     calls = []
-    monkeypatch.setenv("HASS_SSH_IDENTITY", "/tmp/fixture-ha-key")
     def run(argv, **kwargs):
         calls.append(argv[0])
         if argv[0] == failure:
@@ -260,24 +272,23 @@ def test_artifact_failure_stops_and_reports_phase(monkeypatch, tmp_path, failure
     monkeypatch.setattr(addon_builder, "run_cmd", run)
     monkeypatch.setattr(addon_builder, "get_addon_logs", logs)
     with pytest.raises(DeploymentError) as error:
-        addon_builder.deploy_artifact(tmp_path / "fixture.tar.gz", "fixture", "fixture.local", 22, "root")
+        addon_builder.deploy_artifact(tmp_path / "fixture.tar.gz", "fixture", canonical_ha.host, 22, "root")
     assert error.value.error_type == ("UPLOAD_FAILED" if failure == "scp" else "REMOTE_DEPLOYMENT_FAILED")
     assert calls == (["scp"] if failure == "scp" else ["scp", "ssh"])
     assert logs.call_count == (0 if failure == "scp" else 1)
 
 
-def test_internal_deploy_carries_manifest_policy_into_shared_engine(monkeypatch, tmp_path):
+def test_internal_deploy_carries_manifest_policy_into_shared_engine(monkeypatch, tmp_path, canonical_ha):
     monkeypatch.setattr(addon_builder, "load_manifest", lambda: {})
     monkeypatch.setattr(addon_builder, "build_context", lambda *a: {
         "addon": {"slug": "fixture", "port": 3000, "deploy_health_path": "/ready", "disabled": True},
         "paths": {"remote_home": "/root", "remote_addons": "/addons"},
     })
     monkeypatch.setattr(addon_builder, "build_addon", lambda *a, **k: tmp_path / "fixture.tar.gz")
-    monkeypatch.setenv("HASS_SSH_IDENTITY", "/tmp/fixture-ha-key")
     run = Mock(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
     monkeypatch.setattr(addon_builder, "run_cmd", run)
-    addon_builder.deploy_addon("fixture", "fixture.local", 22, "root", False, validate_prereqs=False)
-    assert run.call_args_list[0].args[0][-1] == "root@fixture.local:/root/fixture.tar.gz"
+    addon_builder.deploy_addon("fixture", canonical_ha.host, 22, "root", False, validate_prereqs=False)
+    assert run.call_args_list[0].args[0][-1] == f"root@{canonical_ha.host}:/root/fixture.tar.gz"
     script = run.call_args_list[1].args[0][-1]
     assert "HEALTH_PORT=3000" in script and "HEALTH_PATH=/ready" in script
     assert "DISABLED=true" in script

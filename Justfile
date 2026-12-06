@@ -20,9 +20,32 @@ hass_configs_dir := "new-hass-configs"
 module_run := quote(repo_root / "tools/workspace/modules.sh") + " run"
 controller_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen python"
 
-# Repository-local Home Assistant SSH identity (ignored by Git)
-ha_ssh_key := ".ssh/id_ed25519_codex_smarthome"
-ha_ssh_target := "root@homeassistant.local"
+# Resolve site targets and dedicated credentials from the shared registry.
+site_run := "bash " + quote(repo_root / "tools/sites/run")
+
+# Inspect the selected site without opening a network connection.
+[group: 'sites']
+site-info:
+	@{{site_run}} show
+
+# Read local interfaces, gateway and DNS; never changes SITE automatically.
+[group: 'sites']
+site-network:
+	@{{site_run}} network
+
+[group: 'test']
+sites-test:
+	@{{site_run}} check
+	@source talos/scripts/python_use.sh && "$TALOS_PYTHON_BIN" -B -m unittest discover -s tools/sites -p 'test_*.py' -v
+	@{{nvm_use}} && node --test tools/sites/*.test.cjs
+
+[private]
+_site-newark:
+	@{{site_run}} require-newark
+
+[private]
+_site-ha-ready:
+	@{{site_run}} require-ha
 
 # ============================================================================
 # SETUP AND VALIDATION
@@ -30,11 +53,11 @@ ha_ssh_target := "root@homeassistant.local"
 
 # Create the repository-local Home Assistant SSH keypair
 [group: 'setup']
-ha-ssh-key-create:
+ha-ssh-key-create: _site-ha-ready
 	#!/usr/bin/env bash
 	set -euo pipefail
 	REPO_ROOT="$(git rev-parse --show-toplevel)"
-	KEY_PATH="${REPO_ROOT}/{{ha_ssh_key}}"
+	KEY_PATH="$(bash "$REPO_ROOT/tools/sites/run" value ha_ssh_identity)"
 	KEY_DIR="$(dirname "${KEY_PATH}")"
 	umask 077
 	mkdir -p "${KEY_DIR}"
@@ -50,7 +73,7 @@ ha-ssh-key-create:
 		echo "Home Assistant SSH keypair already exists at ${KEY_PATH}."
 		exit 0
 	fi
-	ssh-keygen -q -t ed25519 -N "" -C "codex-smarthome@homeassistant.local" -f "${KEY_PATH}"
+	ssh-keygen -q -t ed25519 -N "" -C "codex-smarthome-${SITE:-newark}" -f "${KEY_PATH}"
 	chmod 600 "${KEY_PATH}"
 	chmod 644 "${KEY_PATH}.pub"
 	echo "Created Home Assistant SSH keypair at ${KEY_PATH}."
@@ -61,10 +84,12 @@ ha-ssh-key-copy: ha-ssh-key-create
 	#!/usr/bin/env bash
 	set -euo pipefail
 	REPO_ROOT="$(git rev-parse --show-toplevel)"
-	KEY_PATH="${REPO_ROOT}/{{ha_ssh_key}}"
-	ssh-copy-id -i "${KEY_PATH}.pub" -o IdentitiesOnly=no "{{ha_ssh_target}}"
-	ssh -i "${KEY_PATH}" -o IdentitiesOnly=yes -o BatchMode=yes "{{ha_ssh_target}}" exit
-	echo "Verified repository-local SSH authentication to {{ha_ssh_target}}."
+	KEY_PATH="$(bash "$REPO_ROOT/tools/sites/run" value ha_ssh_identity)"
+	TARGET="$(bash "$REPO_ROOT/tools/sites/run" value ha_host)"
+	bash "$REPO_ROOT/tools/sites/run" verify-ha-dns
+	ssh-copy-id -i "${KEY_PATH}.pub" -o IdentitiesOnly=no "$TARGET"
+	ssh -i "${KEY_PATH}" -o IdentitiesOnly=yes -o BatchMode=yes "$TARGET" exit
+	echo "Verified dedicated SSH authentication to $TARGET."
 
 # Recreate compatibility links from owner-only state outside the checkout.
 [group: 'setup']
@@ -193,7 +218,7 @@ print file:
 
 # Create and verify a native Supervisor backup of all repository add-on state
 [group: 'backup']
-addon-state-backup *args="": talos-build
+addon-state-backup *args="": _site-newark talos-build
 	@"{{talos_bin}}" backup addon-state \
 		--ha-host "{{ha_host}}" \
 		--ha-port "{{ha_port}}" \
@@ -211,7 +236,7 @@ ha-addon addon="all": modules-check talos-build
 	fi
 
 [private]
-talos-deploy mode addon *args:
+talos-deploy mode addon *args: _site-newark
 	@set -e; \
 	REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"; \
 	export NVM_DIR="$$REPO_ROOT/build/nvm"; \
@@ -229,7 +254,7 @@ talos-deploy mode addon *args:
 
 # Deploy addons and Home Assistant configs
 [group: 'deploy']
-deploy addon="all" *args="": checkout-prepare
+deploy addon="all" *args="": _site-newark checkout-prepare
 	@just deploy-preflight >/dev/null 2>&1
 	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
 	@./wiki/run with-deployment --scope home-assistant -- just talos-deploy normal "{{addon}}" {{args}}
@@ -237,7 +262,7 @@ deploy addon="all" *args="": checkout-prepare
 
 # Deploy with verbose output for troubleshooting
 [group: 'deploy']
-deploy-verbose addon="all" *args="": checkout-prepare
+deploy-verbose addon="all" *args="": _site-newark checkout-prepare
 	@just deploy-preflight >/dev/null 2>&1
 	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
 	@./wiki/run with-deployment --scope home-assistant -- just talos-deploy verbose "{{addon}}" {{args}}
@@ -245,7 +270,7 @@ deploy-verbose addon="all" *args="": checkout-prepare
 
 # Dry run deployment to see what would be deployed
 [group: 'deploy']
-deploy-dry-run addon="all": checkout-prepare
+deploy-dry-run addon="all": _site-newark checkout-prepare
 	@just deploy-preflight >/dev/null 2>&1
 	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
 	@echo "🔍 Dry run deployment preview..."
@@ -254,7 +279,7 @@ deploy-dry-run addon="all": checkout-prepare
 
 # Detailed dry run with verbose output for troubleshooting
 [group: 'deploy']
-deploy-dry-run-verbose addon="all": checkout-prepare
+deploy-dry-run-verbose addon="all": _site-newark checkout-prepare
 	@just deploy-preflight >/dev/null 2>&1
 	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
 	@echo "🔍 Detailed dry run deployment preview..."
@@ -272,6 +297,7 @@ identity-test:
 
 [group: 'test']
 test addon="all": modules-check
+		@just sites-test
 		@just wiki-check
 		@just checkout-test
 		@just identity-test
@@ -329,7 +355,7 @@ test-slow:
 
 # Diagnose Z-Wave-heavy scene slowness using live cache/log data
 [group: 'info']
-zwave-diagnose *args="":
+zwave-diagnose *args="": _site-newark
 	@cd new-hass-configs && just zwave-diagnose {{args}}
 
 # Regenerate the shared dashboard/Sonos room definitions
@@ -344,85 +370,85 @@ rooms-check:
 
 # Compare speaker-reported Sonos names with HA names and physical areas
 [group: 'info']
-rooms-verify *args="":
+rooms-verify *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/verify-speaker-names.ts {{args}}
 
 # Inspect room names, fixed-speaker assignments and legacy area references
 [group: 'info']
-rooms-audit:
+rooms-audit: _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-areas.ts
 
 # Align known area names; optionally remove audited, empty legacy areas
 [group: 'deploy']
-rooms-apply *args="":
+rooms-apply *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-areas.ts --apply {{args}}
 
 # Compare reviewed device/entity locations with live Home Assistant registries
 [group: 'info']
-areas-audit *args="":
+areas-audit *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-placements.ts {{args}}
 
 # Apply reviewed area metadata only; save private before/after recovery evidence
 [group: 'deploy']
-areas-apply *args="":
+areas-apply *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-placements.ts --apply {{args}}
 
 # Audit the existing paired HomeKit bridge and public scene wrappers
 [group: 'info']
-homekit-audit *args="":
+homekit-audit *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-homekit.ts {{args}}
 
 # Reconcile the existing bridge in place; never reset, unpair, or create a bridge
 [group: 'deploy']
-homekit-apply *args="": checkout-prepare
+homekit-apply *args="": _site-newark checkout-prepare
 	@./wiki/run with-deployment --scope homekit-bridge -- just _homekit-apply {{args}}
 
 [private]
-_homekit-apply *args="":
+_homekit-apply *args="": _site-newark
 	@{{nvm_use}} && grid-dashboard/ExpressServer/node_modules/.bin/tsx home-model/reconcile-homekit.ts --apply {{args}}
 
 # Capture the live Home Assistant device and entity registries
 [group: 'info']
-ha-inventory *args="":
-	@cd new-hass-configs && just inventory {{args}}
+ha-inventory *args="": _site-ha-ready
+	@{{nvm_use}} && cd new-hass-configs && just inventory {{args}}
 
 # Read one live Home Assistant entity state
 [group: 'info']
-ha-state entity_id *args="":
-	@cd new-hass-configs && just ha-state "{{entity_id}}" {{args}}
+ha-state entity_id *args="": _site-ha-ready
+	@{{nvm_use}} && cd new-hass-configs && just ha-state "{{entity_id}}" {{args}}
 
 # Call a live Home Assistant service for one entity
 [group: 'deploy']
-ha-call service entity_id *args="":
-	@cd new-hass-configs && just ha-call "{{service}}" "{{entity_id}}" {{args}}
+ha-call service entity_id *args="": _site-ha-ready
+	@{{nvm_use}} && cd new-hass-configs && just ha-call "{{service}}" "{{entity_id}}" {{args}}
 
 # Capture a timestamped live Z-Wave scene inventory snapshot
 [group: 'info']
-zwave-inventory *args="":
+zwave-inventory *args="": _site-newark
 	@cd new-hass-configs && just zwave-inventory {{args}}
 
 # Apply instant/fast ramp settings across the live Z-Wave network
 [group: 'deploy']
-zwave-apply-instant-ramps *args="":
+zwave-apply-instant-ramps *args="": _site-newark
 	@cd new-hass-configs && just zwave-apply-instant-ramps {{args}}
 
 # Verify that instant/fast ramp settings are in effect
 [group: 'validation']
-zwave-verify-instant-ramps *args="":
+zwave-verify-instant-ramps *args="": _site-newark
 	@cd new-hass-configs && just zwave-verify-instant-ramps {{args}}
 
 # Install repo-owned priority device configs and restart only Z-Wave JS
 [group: 'deploy']
-zwave-deploy-device-configs:
+zwave-deploy-device-configs: _site-newark
 	@cd new-hass-configs && just zwave-deploy-device-configs
 
 # Install/remove the version-guarded Transport Service correction and restart Z-Wave JS
 [group: 'deploy']
-zwave-driver-hotfix action="install":
+zwave-driver-hotfix action="install": _site-newark
 	@{{nvm_use}} && cd new-hass-configs && just zwave-driver-hotfix "{{action}}"
 
 [group: 'deploy']
-zwave-routes action="check":
+zwave-routes action="check": _site-newark
 	@{{nvm_use}} && cd new-hass-configs && just zwave-routes "{{action}}"
 
 # List all available addons
@@ -464,22 +490,22 @@ dev: modules-check
 
 # Fetch live Home Assistant configuration changes into repository
 [group: 'config']
-fetch-config *args="":
+fetch-config *args="": _site-newark
 	@cd new-hass-configs && just fetch-config {{args}}
 
 # Detect configuration drift between repository and live system
 [group: 'config']
-detect-changes:
+detect-changes: _site-newark
 	@cd new-hass-configs && just detect-changes
 
 # Show diff and reconciliation options for a config file
 [group: 'config']
-reconcile FILE:
+reconcile FILE: _site-newark
 	@cd new-hass-configs && just reconcile {{FILE}}
 
 # Force deploy with optional backup (skips sync checks)
 [group: 'deploy']
-deploy-force *args="":
+deploy-force *args="": _site-newark
 	@cd new-hass-configs && just deploy-force {{args}}
 
 # ============================================================================
@@ -493,7 +519,7 @@ git-host action='status':
 
 # Run a controller command with the existing NAS connection configuration.
 [group: 'infra']
-nas-run command *args:
+nas-run command *args: _site-newark
 	#!/usr/bin/env bash
 	set -euo pipefail
 	state="${SMARTHOME_STATE_DIR:-$HOME/.local/share/smarthome}"
@@ -674,11 +700,11 @@ wiki-preview: modules-check
 	@./wiki/run preview
 
 [group: 'wiki']
-wiki-deploy: modules-check
+wiki-deploy: _site-newark modules-check
 	@./wiki/run deploy
 
 [group: 'wiki']
-wiki-rollback: modules-check
+wiki-rollback: _site-newark modules-check
 	@./wiki/run rollback
 
 [group: 'wiki']
@@ -853,13 +879,13 @@ dns-rollback-primary snapshot:
 # Device-free Core API/script scheduler measurements for the isolated Plex trial.
 [group: 'diagnostics']
 [positional-arguments]
-plex-ha-probe phase output seconds="120":
+plex-ha-probe phase output seconds="120": _site-newark
     @{{nvm_use}} && cd new-hass-configs/config-generator && npm run build
     @{{nvm_use}} && node tools/plex-ha-trial.cjs "$1" "$2" "$3"
 
 [group: 'diagnostics']
 [positional-arguments]
-plex-secondary action token_file:
+plex-secondary action token_file: _site-newark
     @{{nvm_use}} && node tools/plex-secondary.cjs "$1" "$2"
 
 [group: 'diagnostics']
@@ -868,7 +894,7 @@ plex-secondary-test:
 
 # Controller-side Home Assistant integration for the media recovery notification.
 [group: 'infra']
-usenet-notification-install config:
+usenet-notification-install config: _site-newark
     #!/usr/bin/env bash
     set -euo pipefail
     export NVM_DIR="{{repo_root}}/build/nvm"

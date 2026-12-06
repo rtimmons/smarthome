@@ -34,10 +34,17 @@ Home Assistant generally recommends omitting `/share` and media from routine bac
 
 ## Output and retention
 
-Each successful run publishes atomically under a UTC timestamp:
+This operation belongs to `SITE=newark`; Lehigh is refused because the add-on
+catalog is Newark-specific. New archives publish under the external controller
+state's `tree/sites/newark/backups/addon-state` directory. Historical archives
+under the checkout's `backups/addon-state` link remain untouched. See
+[multiple sites](sites.md) for recovery and site selection.
+
+Each successful run publishes atomically under a UTC timestamp (relative to
+`SMARTHOME_STATE_DIR`, normally `~/.local/share/smarthome`):
 
 ```text
-backups/addon-state/20260805T123456Z/
+tree/sites/newark/backups/addon-state/20260805T123456Z/
 ├── smarthome_addon_state_20260805T123456Z.tar
 ├── manifest.json
 └── SHA256SUMS

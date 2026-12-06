@@ -454,36 +454,28 @@ fi
 
 echo ""
 
-# 5. Verify SSH access to Home Assistant host (needed for deploy)
-HA_HOST=${HA_HOST:-homeassistant.local}
-HA_PORT=${HA_PORT:-22}
-HA_USER=${HA_USER:-root}
-HA_IDENTITY="$REPO_ROOT/.ssh/id_ed25519_codex_smarthome"
-if [ ! -f "$HA_IDENTITY" ]; then
-    COMMON_GIT_DIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
-    if [ -n "$COMMON_GIT_DIR" ] && [ -f "$(dirname "$COMMON_GIT_DIR")/.ssh/id_ed25519_codex_smarthome" ]; then
-        HA_IDENTITY="$(dirname "$COMMON_GIT_DIR")/.ssh/id_ed25519_codex_smarthome"
-    fi
-fi
-info "Checking SSH access to Home Assistant (${HA_USER}@${HA_HOST}:${HA_PORT})..."
-if [ ! -f "$HA_IDENTITY" ]; then
-    warn "Repository Home Assistant SSH key is missing. Run 'just ha-ssh-key-create', then ask Ryan to run the human-only 'just ha-ssh-key-copy'."
+# 5. Verify the registered Newark host using only its dedicated identity.
+# Cabin setup can install local tools before its HA host is commissioned.
+if [ "${SITE:-newark}" = lehigh ]; then
+    info "Skipping HA SSH: Lehigh is not commissioned. See just SITE=lehigh site-info."
+elif ! source "$REPO_ROOT/new-hass-configs/sync-tools/ha-ssh.sh"; then
+    warn "Home Assistant site, DNS or dedicated-key validation failed; no connection attempted."
     ERRORS=$((ERRORS + 1))
-elif HA_SSH_ERROR=$(ssh -i "$HA_IDENTITY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -p "$HA_PORT" "$HA_USER@$HA_HOST" "exit 0" 2>&1 >/dev/null); then
-    success "SSH to Home Assistant is reachable"
 else
-    case "$HA_SSH_ERROR" in
-        *"Could not resolve hostname"*|*"Name or service not known"*|*"nodename nor servname provided"*|*"Temporary failure in name resolution"*)
-            warn "Could not resolve ${HA_HOST}; this is an mDNS/network failure. Retry the same hostname once outside the sandbox and do not substitute an IP address."
-            ;;
-        *"Permission denied"*|*"Too many authentication failures"*|*"No such identity"*|*"sign_and_send_pubkey"*)
-            warn "Dedicated repository-key authentication to ${HA_USER}@${HA_HOST}:${HA_PORT} failed. Ask Ryan to rerun the human-only 'just ha-ssh-key-copy'."
-            ;;
-        *)
-            warn "Could not connect to ${HA_USER}@${HA_HOST}:${HA_PORT} with the dedicated repository key; do not try alternate credentials, hosts, or IP addresses."
-            ;;
-    esac
-    ERRORS=$((ERRORS + 1))
+    info "Checking SSH access to Home Assistant (${HASS_CONFIG_REMOTE})..."
+    if HA_SSH_ERROR=$(ssh "${HA_SSH_ARGS[@]}" -o ConnectTimeout=5 "$HASS_CONFIG_REMOTE" "exit 0" 2>&1 >/dev/null); then
+        success "SSH to Home Assistant is reachable"
+    else
+        case "$HA_SSH_ERROR" in
+            *"Permission denied"*|*"Too many authentication failures"*|*"No such identity"*|*"sign_and_send_pubkey"*)
+                warn "Dedicated-key authentication failed. Ask Ryan to rerun the human-only 'just ha-ssh-key-copy'."
+                ;;
+            *)
+                warn "Could not connect to the registered HA host; no alternate credentials, hosts, or IP addresses will be tried."
+                ;;
+        esac
+        ERRORS=$((ERRORS + 1))
+    fi
 fi
 
 echo ""

@@ -2,7 +2,14 @@
 
 // Only the secondary server is writable. Never emit tokens or media metadata.
 const fs = require('node:fs');
-const BASE = 'http://homeassistant.local:32400';
+const site = require('./sites/home-assistant.cjs');
+
+function verifySite() {
+  site.requireNewark();
+  const ctx = site.context();
+  site.verify({host: ctx.ha_host, server: ctx.ha_server});
+}
+const BASE = 'http://hass.home.arpa:32400';
 const LIBRARIES = [
   { name: 'Movies (hass) (Remote)', type: 'movie', agent: 'tv.plex.agents.movie',
     scanner: 'Plex Movie', roots: ['/media/FromDrobo/Remote/files/library/Movies', '/media/FromDrobo/Remote/files/objects/video'] },
@@ -20,7 +27,7 @@ const SETTINGS = {
   autoEmptyTrash: 0, allowMediaDeletion: 0,
   PublishServerOnPlexOnlineKey: 0,
   LanNetworksBandwidth: '192.168.1.0/255.255.255.0',
-  customConnections: 'http://192.168.1.163:32400,http://homeassistant.local:32400',
+  customConnections: 'http://192.168.1.163:32400,http://hass.home.arpa:32400',
   GenerateBIFBehavior: 'never', GenerateIntroMarkerBehavior: 'never',
   GenerateCreditsMarkerBehavior: 'never', GenerateAdMarkerBehavior: 'never',
   GenerateVADBehavior: 'never', GenerateChapterThumbBehavior: 'never',
@@ -38,6 +45,7 @@ const LIBRARY_SETTINGS = {
 };
 
 function connection(token) {
+  verifySite();
   if (!token || /[\r\n]/.test(token)) throw Error('A valid private Plex token is required');
   return async function request(route, params = {}, method = 'GET') {
     const url = new URL(route, BASE);
@@ -116,6 +124,7 @@ module.exports = { run, connection, LIBRARIES, SETTINGS, verifyLibrary };
 if (require.main === module) {
   const [action, tokenFile] = process.argv.slice(2);
   if (!tokenFile) throw Error('Usage: plex-secondary.cjs <configure|libraries|status> <private-token-file>');
+  verifySite();
   run(action, fs.readFileSync(tokenFile, 'utf8').trim()).then(x => console.log(JSON.stringify(x, null, 2)))
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }

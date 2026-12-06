@@ -72,8 +72,8 @@ test_script_permissions() {
 
 # Test 2: Check SSH connectivity
 test_ssh_connectivity() {
-    if ! ssh "${HA_SSH_ARGS[@]}" -o ConnectTimeout=5 root@homeassistant.local "echo 'SSH OK'" >/dev/null 2>&1; then
-        error "Cannot connect to homeassistant.local via SSH"
+    if ! ssh "${HA_SSH_ARGS[@]}" -o ConnectTimeout=5 "$HASS_CONFIG_REMOTE" "echo 'SSH OK'" >/dev/null 2>&1; then
+        error "Cannot connect to the selected Newark host via SSH"
         return 1
     fi
     return 0

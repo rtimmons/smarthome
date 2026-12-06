@@ -1,12 +1,16 @@
 """Fail-closed UniFi call policy; no controller access."""
 
 import json
+import os
 from pathlib import Path
 
 DIRECTORY = Path(__file__).resolve().parent
 
 
 def load_policy():
+    site = os.environ.get("SITE", "newark")
+    if site not in {"newark", "lehigh"}:
+        raise ValueError("Unknown SITE")
     policy = json.loads((DIRECTORY / "policy.json").read_text())
     if (policy["schema"] != 1 or policy["approval"] != "explicit_user_approval"
             or policy["controller"] != "default" or policy["site_id"] != "default"):
@@ -16,6 +20,9 @@ def load_policy():
             raise ValueError("Invalid UniFi tool allowlist")
     if set(policy["read_tools"]) & set(policy["write_tools"]):
         raise ValueError("Ambiguous UniFi tool policy")
+    # No write authority is added for the uncommissioned cabin controller.
+    if site == "lehigh":
+        policy["write_tools"] = []
     return policy
 
 

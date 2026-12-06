@@ -9,8 +9,12 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
+import sys
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / 'tools/sites'))
+from config import SiteError, context, require_newark, verify_ha_ssh
+
 KEY = 'usenet_recovery_webhook_id'
 
 
@@ -25,11 +29,10 @@ def command(argv, data=None, timeout=120):
 
 
 def ssh(script, data=None):
-    identity = REPO / '.ssh/id_ed25519_codex_smarthome'
-    if not identity.is_file():
-        raise RuntimeError('Dedicated HA SSH key is missing; follow just ha-ssh-key-create and human-only copy setup')
-    return command(['ssh', '-i', str(identity), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes',
-                    '-o', 'ConnectTimeout=10', 'root@homeassistant.local', script], data, 180)
+    ctx = context()
+    identity = verify_ha_ssh(ctx)
+    return command(['ssh', '-i', str(identity), '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none', '-o', 'BatchMode=yes',
+                    '-o', 'ConnectTimeout=10', ctx['ha_host'], script], data, 180)
 
 
 def existing_secret(content):
@@ -41,6 +44,7 @@ def existing_secret(content):
 
 
 def install(host, private):
+    require_newark(context())
     address = ipaddress.ip_address(host)
     if address not in ipaddress.ip_network('192.168.1.0/24'):
         raise RuntimeError('HA notification host must be on the private LAN')
@@ -107,4 +111,4 @@ if __name__ == '__main__':
     try:
         install(args.host, args.config)
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
-        raise SystemExit(str(error) if isinstance(error, RuntimeError) else 'Recovery notification setup failed')
+        raise SystemExit(str(error) if isinstance(error, (RuntimeError, SiteError)) else 'Recovery notification setup failed')

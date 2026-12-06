@@ -19,6 +19,11 @@ case "${1-}" in
         done < "$workspace/workspace-modules"
         ;;
     run)
+        # These existing modules own Newark/NAS infrastructure, not cabin state.
+        if [[ "${SITE:-newark}" != newark ]]; then
+            echo 'Private workspace modules currently support SITE=newark only.' >&2
+            exit 1
+        fi
         shift
         requested=$1
         shift

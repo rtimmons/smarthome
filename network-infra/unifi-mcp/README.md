@@ -1,5 +1,17 @@
 # UniFi MCP on the Mac
 
+`SITE=newark` is the default. `SITE=lehigh` selects `192.168.8.1` and requires
+`UBIQUITI_LEHIGH_API_KEY`; it never consumes the existing Newark credential.
+Lehigh exposes only the existing read allowlist, with upstream read-only mode
+and viewer role. Both controllers use a local site ID of `default`, so keep two
+distinct MCP registrations with explicit SITE values. Shell environment changes
+do not retarget an existing connector process. No Lehigh key or registration is
+created by this source change. See [multiple sites](../../docs/operations/sites.md).
+
+New audit records use `tree/sites/<site>/unifi/audit.jsonl` in the external
+controller state. Historical Newark records under `build/unifi-mcp` are retained.
+The Newark-specific acceptance below remains dated evidence.
+
 The launcher uses [enuno/unifi-mcp-server 0.6.1](https://github.com/enuno/unifi-mcp-server/releases/tag/v0.6.1)
 through Homebrew `uvx`, pinned to Git commit
 `12b4c6e964f920806e2604ab8554e98a4b92536f`. Release `0.6.1` is available on

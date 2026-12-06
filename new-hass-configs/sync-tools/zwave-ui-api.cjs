@@ -3,7 +3,7 @@
 const client = require('../config-generator/dist/cli/home-assistant-client.js');
 
 module.exports = async function callZWaveUI(command) {
-  const options = { host: 'root@homeassistant.local', server: 'http://homeassistant.local:8123' };
+  const options = { host: 'root@hass.home.arpa', server: 'http://hass.home.arpa:8123' };
   const token = client.getAccessToken(options);
   const supervisor = (endpoint, method) => client.callHomeAssistantWs(options, token,
     { type: 'supervisor/api', endpoint, method }, 30000);

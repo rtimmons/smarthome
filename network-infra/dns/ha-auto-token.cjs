@@ -1,6 +1,6 @@
 // Called only when provisioning the private NAS discovery credential.
 const c = require('../../new-hass-configs/config-generator/dist/cli/home-assistant-client.js');
-const options = {host: 'root@homeassistant.local', server: 'http://homeassistant.local:8123'};
+const options = {host: 'root@hass.home.arpa', server: 'http://hass.home.arpa:8123'};
 (async () => {
   const access = c.getAccessToken(options);
   const token = await c.callHomeAssistantWs(options, access, {

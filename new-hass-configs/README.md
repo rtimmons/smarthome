@@ -1,5 +1,8 @@
 # Home Assistant Configuration Management
 
+These configuration and scene workflows belong to `SITE=newark` (the default).
+Use the [site runbook](../docs/operations/sites.md) for cabin context and generic HA operations.
+
 Modern TypeScript-based configuration management system for Home Assistant with safe deployment workflows.
 
 ## Table of Contents
@@ -26,7 +29,7 @@ This directory manages Home Assistant configuration using a modern TypeScript-ba
 
 ### Current Status
 
-- **Production**: Home Assistant at `homeassistant.local` (SSH port 22)
+- **Production**: Home Assistant at `hass.home.arpa` (SSH port 22)
 - **Source of truth**: TypeScript generator + manual overrides
 - **Deployment flow**: `just generate`, `just check`, `just deploy`
 
@@ -78,7 +81,7 @@ new-hass-configs/
 
 ### Prerequisites
 
-- Passwordless SSH access to `homeassistant.local` on port 22
+- Passwordless SSH access to `hass.home.arpa` on port 22
 - `just` command runner installed
 - Node.js 18+ (for TypeScript generator)
 
@@ -256,9 +259,9 @@ ls inventory_snapshots/2025*/  # view captured device/entity snapshots
 Requirements:
 - The ignored repository-local SSH key at `.ssh/id_ed25519_codex_smarthome`; create it with `just ha-ssh-key-create` and ask Ryan to run the human-only `just ha-ssh-key-copy` if it is not installed
 - `HASS_TOKEN` may be configured as the repository client's normal credential, but must not be introduced as a fallback after an SSH authentication failure
-- A reachable Home Assistant API at `homeassistant.local`
+- A reachable Home Assistant API at `hass.home.arpa`
 
-Automated clients explicitly select the dedicated key and set `IdentitiesOnly=yes`; set `HASS_SSH_IDENTITY` only when intentionally testing another repository-local key path. If authentication fails, stop and ask Ryan to rerun `just ha-ssh-key-copy`. A sandbox-only `homeassistant.local` resolution error is different: retry the exact hostname command with the same key once outside the sandbox, never substitute an IP, and report an mDNS/network failure if it still cannot resolve.
+Automated clients explicitly select the dedicated key and set `IdentitiesOnly=yes`; set `HASS_SSH_IDENTITY` only when intentionally testing another repository-local key path. If authentication fails, stop and ask Ryan to rerun `just ha-ssh-key-copy`. A sandbox-only `hass.home.arpa` resolution error is different: retry the exact hostname command with the same key once outside the sandbox, never substitute an IP, and report an mDNS/network failure if it still cannot resolve.
 
 The repository client is built automatically from `config-generator` and avoids the external Python-based `hass-cli` package:
 
@@ -545,7 +548,7 @@ just restore 20250118-143022 --check
 
 If Home Assistant fails to start after `just deploy`:
 
-1. From the repository root, SSH into Home Assistant: `ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@homeassistant.local`
+1. From the repository root, SSH into Home Assistant: `ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@hass.home.arpa`
 2. Check logs: `ha core logs`
 3. Restore from remote backup: `rsync -a /tmp/hass-config-backup/ /config/`
 4. Restart: `ha core restart`
@@ -652,7 +655,7 @@ just zwave-exercise-scene --scene office_high --scene office_off
 
 ### SSH connection fails
 
-1. If `homeassistant.local` does not resolve inside the Codex sandbox, retry the exact dedicated-key command once outside the sandbox. Do not change to an IP address or diagnose credentials for a pre-authentication DNS failure.
+1. If `hass.home.arpa` does not resolve inside the Codex sandbox, retry the exact dedicated-key command once outside the sandbox. Do not change to an IP address or diagnose credentials for a pre-authentication DNS failure.
 2. If the hostname still does not resolve, stop and report the mDNS/network failure.
 3. If the host is reached but the dedicated key fails, stop and ask Ryan to rerun the human-only `just ha-ssh-key-copy`. Retry only after he confirms; do not fall back to 1Password or alternate credentials.
 

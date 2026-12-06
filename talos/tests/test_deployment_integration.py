@@ -9,31 +9,18 @@ from __future__ import annotations
 
 import subprocess
 import os
-import socket
 import pytest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 
-def _ha_host_reachable() -> bool:
-    host = os.getenv("HA_HOST", "homeassistant.local")
-    port_value = os.getenv("HA_PORT", "22")
-    try:
-        port = int(port_value)
-    except ValueError:
-        port = 22
-    try:
-        with socket.create_connection((host, port), timeout=0.5):
-            return True
-    except OSError:
-        return False
+# Collection must never open a socket, including when pytest excludes slow tests.
+# Explicit live runs retain the same site/identity/DNS checks as deployment.
+if os.environ.get("SMARTHOME_LIVE_TESTS") != "1":
+    pytest.skip("Live deployment tests require SMARTHOME_LIVE_TESTS=1", allow_module_level=True)
 
-
-if not _ha_host_reachable():
-    pytest.skip(
-        "Skipping deployment integration tests; Home Assistant host is unreachable.",
-        allow_module_level=True,
-    )
+from talos.site_context import verify_ha_transport
+verify_ha_transport(os.environ.get("HA_HOST", "hass.home.arpa"))
 
 
 @pytest.mark.integration

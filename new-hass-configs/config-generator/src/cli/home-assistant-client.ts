@@ -1,6 +1,9 @@
 import { execFileSync } from "child_process";
 import * as path from "path";
 
+const siteContext = require(path.resolve(__dirname, "../../../../tools/sites/home-assistant.cjs"));
+const selectedSite = siteContext.context();
+
 export type JsonObject = Record<string, any>;
 
 export interface HomeAssistantConnectionOptions {
@@ -8,12 +11,15 @@ export interface HomeAssistantConnectionOptions {
   server: string;
 }
 
-export const DEFAULT_HASS_HOST = "root@homeassistant.local";
-export const DEFAULT_HASS_SERVER = "http://homeassistant.local:8123";
-export const DEFAULT_HASS_SSH_IDENTITY = path.resolve(
-  __dirname,
-  "../../../../.ssh/id_ed25519_codex_smarthome"
-);
+export const DEFAULT_HASS_HOST: string = selectedSite.ha_host ?? "";
+export const DEFAULT_HASS_SERVER: string = selectedSite.ha_server ?? "";
+export const DEFAULT_HASS_SSH_IDENTITY: string = selectedSite.ha_ssh_identity;
+export const DEFAULT_INVENTORY_ROOT: string = selectedSite.inventory_root;
+export const requireNewarkSite: () => void = siteContext.requireNewark;
+
+function verifyConnection(options: HomeAssistantConnectionOptions): void {
+  siteContext.verify(options);
+}
 
 export function getSshOptions(
   env: NodeJS.ProcessEnv = process.env
@@ -23,6 +29,8 @@ export function getSshOptions(
     env.HASS_SSH_IDENTITY ?? DEFAULT_HASS_SSH_IDENTITY,
     "-o",
     "IdentitiesOnly=yes",
+    "-o",
+    "IdentityAgent=none",
     "-o",
     "BatchMode=yes",
     "-o",
@@ -69,6 +77,7 @@ export function runCommand(
 }
 
 export function runSsh(host: string, remoteCommand: string): string {
+  verifyConnection({host, server: DEFAULT_HASS_SERVER});
   return runCommand("ssh", [...getSshOptions(), host, remoteCommand]);
 }
 
@@ -101,6 +110,7 @@ export function selectOwnerRefreshToken(
 }
 
 export function getAccessToken(options: HomeAssistantConnectionOptions): string {
+  verifyConnection(options);
   if (process.env.HASS_TOKEN) {
     return process.env.HASS_TOKEN;
   }
@@ -173,6 +183,7 @@ export function callHomeAssistantWs<T>(
   payload: Record<string, any>,
   timeoutMs = 10000
 ): Promise<T> {
+  verifyConnection(options);
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(websocketUrl(options.server));
     let settled = false;
@@ -246,6 +257,7 @@ export function fetchStates(
   options: HomeAssistantConnectionOptions,
   accessToken: string
 ): JsonObject[] {
+  verifyConnection(options);
   return JSON.parse(
     runCommand(
       "curl",
@@ -268,6 +280,7 @@ export function fetchState(
   accessToken: string,
   entityId: string
 ): JsonObject | null {
+  verifyConnection(options);
   const response = runCommand(
     "curl",
     [
@@ -307,6 +320,7 @@ export function callService(
   service: string,
   data: Record<string, any>
 ): JsonObject[] {
+  verifyConnection(options);
   // Blocking scene wrappers can outlast Zigbee's response/retry window.
   // A ten-second HTTP deadline reports failure while Core is still running
   // the accepted service call (observed: Bathroom Off completed in 31 seconds).

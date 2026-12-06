@@ -3,7 +3,8 @@ set -euo pipefail
 action="${1:-install}"
 case "$action" in install|remove) ;; *) echo 'Usage: deploy-zwave-driver-hotfix.sh [install|remove]' >&2; exit 2;; esac
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
-ssh_args=(-i "$repo_root/.ssh/id_ed25519_codex_smarthome" -o IdentitiesOnly=yes root@homeassistant.local)
+source "$repo_root/new-hass-configs/sync-tools/ha-ssh.sh"
+ssh_args=("${HA_SSH_ARGS[@]}" "$HASS_CONFIG_REMOTE")
 config_root="$(ssh "${ssh_args[@]}" 'if [ -d /app_configs/core_zwave_js ]; then echo /app_configs/core_zwave_js; elif [ -d /addon_configs/core_zwave_js ]; then echo /addon_configs/core_zwave_js; else exit 1; fi')"
 case "$config_root" in /app_configs/core_zwave_js|/addon_configs/core_zwave_js) ;; *) exit 1;; esac
 if [ "$action" = install ]; then

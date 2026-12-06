@@ -308,6 +308,12 @@ Discovery was resumed; neither resolver was restarted for these updates.
 
 ## Cabin / Lehigh coverage — pending acceptance
 
+Repository targets are now selected with `SITE=newark` (default) or
+`SITE=lehigh`; see [multiple sites](sites.md). This selects controller context,
+not DNS configuration. `hass.home.arpa` still names Newark, and
+`homeassistant.local` must not be used to identify cabin HA. No cabin HA DNS
+record is provisioned by the site profiles.
+
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
 On October 24, a Newark-side probe reached Lehigh's gateway `192.168.8.1`
 and a DNS query directed to that address returned `wiki.home.arpa` as

@@ -5,9 +5,9 @@
     "reviewed_at": "2026-11-11"
   },
   "dashboard": {
-    "fingerprint": "b17a0abe8430730bdc03f62d7d42f306eb533415609b6d4b5d0b65f2abf8b238",
-    "reason": "Keep the original emoji dashboard at the default route and /ui; place the reviewed generated-icon dashboard at /2 with action-specific controls, supported-capability gating, and shared service routes. Retain the documented animation brightness acknowledgements, revision guards, and Living Room scene levels.",
-    "reviewed_at": "2026-11-20"
+    "fingerprint": "36793a7382bea080efb352afbb1e0a29455a39e9cbe546b22cd0d676bf921cb6",
+    "reason": "Reviewed explicit Newark ownership of room, area and HomeKit reconciliation; catalog behavior and existing accessories are retained.",
+    "reviewed_at": "2026-12-06"
   },
   "home": {
     "fingerprint": "849087d74f029f602ea4196fd1c39de75b6f3c27b64ca71e002caf70e9959e02",
@@ -15,19 +15,19 @@
     "reviewed_at": "2026-11-14"
   },
   "integrations": {
-    "fingerprint": "da92469c66339cd18bbc10b30af925558a03be18898bc6802312b4ac04e74990",
-    "reason": "Restrict all four Nest schedules to the 08:00 and 22:00 time triggers, preserve manual edits and pause state, explain next-change dashboard controls and native Nest programs, and record the November 28 deployment hold.",
-    "reviewed_at": "2026-11-28"
+    "fingerprint": "03062549754be38137ab2834ea41a18025864bc28ff68c1224e18e117bd8affe",
+    "reason": "Reviewed Newark-only dashboard entrypoint and canonical site-selected HA client; existing integration behavior remains unchanged.",
+    "reviewed_at": "2026-12-06"
   },
   "lighting": {
-    "fingerprint": "61d4de409fc5b3c88773c45ce3544eac78cc3bef0b9c58928e076ace112ac313",
-    "reason": "Reviewed the added offline Nest schedule regression test under the shared generator source watch. Lighting source and household lighting behavior are unchanged; the new test checks only climate schedule triggers and existing Heat/Eco guards.",
-    "reviewed_at": "2026-11-28"
+    "fingerprint": "0b85af710f53a8e84fc6f124fd7057a3dd02c0b6c7d163c6637e91129e1f0cb4",
+    "reason": "Reviewed selected-site HA client, isolated inventory outputs, canonical hostname and key checks, Newark-only Z-Wave commands and offline transport coverage.",
+    "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "cedf24b7d18f093fa53c96c7b36559a0e4c06841ec50619430d4e8ca9c161265",
-    "reason": "Reviewed the existing HomeKit audit/apply recipes, private recovery and pairing checks, HomeKit runbook ownership, and maintenance guidance. Verified all other maintenance sources match the already-reviewed HEAD fingerprint.",
-    "reviewed_at": "2026-11-20"
+    "fingerprint": "b029ad5bc9d36c3de2721cfb47064cece8a25aa54b9b4a2fd513961118bea935",
+    "reason": "Reviewed shared site registry, direct transport guards, selector precedence and key quoting, backup paths, setup behavior, validation record and offline tests; retained existing separately staged backup schedule documentation.",
+    "reviewed_at": "2026-12-06"
   },
   "media": {
     "fingerprint": "08b8c79511dd10430001cb07ddf82f3993f52e32bcada154a877ac2e8e4317ba",
@@ -35,9 +35,9 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "957494c6438d889dc778dd0dc962dc06fcfca8fb727b4c4e81eecd60e9402c42",
-    "reason": "Reviewed the living-room AP move to switch port 21 and the verified Cloudflare DNS-over-HTTPS repair on both AdGuards, including public, private, and Active Directory DNS checks.",
-    "reviewed_at": "2026-11-29"
+    "fingerprint": "1a7cae31c6c36c2363c3c9a6b3372b26f77838ee5ae63cfd8f89c40a9adc90c2",
+    "reason": "Reviewed distinct UniFi controller credentials and audits, read-only cabin profile with inert launcher path assertions, DNS command site guards and unchanged live approval requirements.",
+    "reviewed_at": "2026-12-06"
   },
   "printing": {
     "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",

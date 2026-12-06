@@ -8,6 +8,7 @@ import {
   callService,
   DEFAULT_HASS_HOST,
   DEFAULT_HASS_SERVER,
+  DEFAULT_INVENTORY_ROOT,
   fetchState,
   getAccessToken,
   HomeAssistantConnectionOptions,
@@ -46,10 +47,10 @@ export function parseArgs(
 
   const options: CliOptions = {
     command: rawCommand as Command,
-    host: env.HASS_HOST ?? DEFAULT_HASS_HOST,
-    server: env.HASS_SERVER ?? DEFAULT_HASS_SERVER,
-    deviceOutput: "device_inventory.json",
-    entityOutput: "entity_inventory.json",
+    host: !env.HASS_HOST || env.HASS_HOST === "root@homeassistant.local" ? DEFAULT_HASS_HOST : env.HASS_HOST,
+    server: !env.HASS_SERVER || env.HASS_SERVER === "http://homeassistant.local:8123" ? DEFAULT_HASS_SERVER : env.HASS_SERVER,
+    deviceOutput: path.join(DEFAULT_INVENTORY_ROOT, "device_inventory.json"),
+    entityOutput: path.join(DEFAULT_INVENTORY_ROOT, "entity_inventory.json"),
     data: {},
   };
   const positional: string[] = [];
@@ -120,8 +121,8 @@ function printJson(value: unknown) {
 
 function writeJson(filePath: string, value: unknown) {
   const resolved = path.resolve(filePath);
-  fs.mkdirSync(path.dirname(resolved), { recursive: true });
-  fs.writeFileSync(resolved, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  fs.mkdirSync(path.dirname(resolved), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(resolved, `${JSON.stringify(value, null, 2)}\n`, {encoding: "utf8", mode: 0o600});
 }
 
 export async function main(argv: string[] = process.argv.slice(2)) {

@@ -1,3 +1,4 @@
+import { requireNewarkSite } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -12,6 +13,7 @@ const canonical = (value: any): string => JSON.stringify(value, (_key, v) =>
 const digest = (value: any) => createHash('sha256').update(canonical(value)).digest('hex');
 
 async function main() {
+  requireNewarkSite();
   const args = process.argv.slice(2);
   if (args.some(a => !['--apply', '--fixtures-only'].includes(a))) throw new Error('Usage: homekit-audit/homekit-apply [--fixtures-only]');
   const apply = args.includes('--apply');

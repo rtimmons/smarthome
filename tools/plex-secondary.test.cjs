@@ -1,6 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { connection, verifyLibrary, LIBRARIES } = require('./plex-secondary.cjs');
+const site = require('./sites/home-assistant.cjs');
+
+// Request tests use inert HTTP; site/credential/DNS rejection is exercised by
+// the separate direct-entry fixture before any credential file is read.
+function mockSite(t) {
+  t.mock.method(site, 'requireNewark', () => {});
+  t.mock.method(site, 'context', () => ({ha_host: 'root@hass.home.arpa', ha_server: 'http://hass.home.arpa:8123'}));
+  t.mock.method(site, 'verify', () => {});
+}
 
 test('existing library validation refuses broader, private, duplicate and incomplete roots', () => {
   const wanted = LIBRARIES[0];
@@ -14,11 +23,13 @@ test('existing library validation refuses broader, private, duplicate and incomp
   assert.throws(() => verifyLibrary({ ...actual, agent: 'unexpected-agent' }, wanted));
 });
 
-test('secondary API rejects another origin before sending credentials', async () => {
+test('secondary API rejects another origin before sending credentials', async t => {
+  mockSite(t);
   await assert.rejects(connection('fixture-token')('http://example.invalid/library/sections'), /origin required/);
 });
 
 test('unexpected response content never escapes in errors and redirects are refused', async t => {
+  mockSite(t);
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(options.redirect, 'error');
     return new Response('Sensitive Fixture Title / fixture-token', { status: 200 });

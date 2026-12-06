@@ -2,6 +2,13 @@
 
 ## Work from the repository
 
+Commands default to `SITE=newark`. Use `SITE=lehigh just site-info` to inspect
+the cabin profile and `site-network` for local network observations. Existing
+deployment, HomeKit reconciliation and infrastructure modules own Newark data
+and reject Lehigh. Generic HA reads use the selected site's verified endpoint;
+inventories and new backups have separate site directories. Follow the
+[multi-site runbook](../../docs/operations/sites.md) before cabin commissioning.
+
 Use `just setup` for the pinned runtimes and `just dev` for local development. Validate the affected component with `just test <addon>` and use the documented deployment recipes. A backup of source does not replace backups of application state.
 
 Clone `printer`, `usenet-infra`, and `identity-infra` inside each Smarthome

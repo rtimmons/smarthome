@@ -1,5 +1,11 @@
 # Network and local names
 
+The repository distinguishes `SITE=newark` (the default) from `SITE=lehigh`
+(the cabin). Site selection binds a controller to its own credential; the
+Lehigh UniFi launcher is read-only until a separately approved write rollout.
+It does not change DNS, Site Magic or an already running MCP connector.
+See [multiple sites](../../docs/operations/sites.md).
+
 The [HTTPS wiki](https://wiki.home.rytim.com/) uses Ryan’s Authelia MFA. The HTTP entrances below remain available for LAN compatibility and recovery. These retained paths mean browser SSO is not universal network enforcement.
 
 The Cloud Gateway Max at `192.168.1.1` provides routing and UniFi management.

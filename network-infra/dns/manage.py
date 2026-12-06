@@ -16,6 +16,7 @@ import re
 import secrets
 import shlex
 import subprocess
+import sys
 import tarfile
 import time
 from urllib.request import Request, urlopen
@@ -24,6 +25,9 @@ import yaml
 from discovery import owns_negative_name
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/sites'))
+from config import context, require_newark
+
 HERE = Path(__file__).resolve().parent
 PRIVATE = ROOT / 'build/wiki-private'
 NAS_ROOT = '/share/Container/usenet/dns'
@@ -75,6 +79,7 @@ compose() { "$docker" compose --ansi never --file "$root/runtime/compose.yaml" -
 
 
 def remote(script, payload=None, transcript=None):
+    require_newark(context())
     args = ['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
             '-o', 'IdentitiesOnly=yes', '-o', 'IdentityAgent=none', '-o', 'ConnectTimeout=8',
             '-i', os.environ['QNAP_SSH_KEY'], '-o', 'UserKnownHostsFile=' + os.environ['QNAP_SSH_KNOWN_HOSTS'],
@@ -92,13 +97,14 @@ def remote(script, payload=None, transcript=None):
 
 class Primary:
     def __init__(self):
+        require_newark(context())
         result = subprocess.run(['bash', '-c',
             'source talos/scripts/nvm_use.sh; node network-infra/dns/ha-session.cjs'],
             cwd=ROOT, capture_output=True, text=True, check=True)
         self.auth = json.loads(result.stdout)
 
     def api(self, path, data=None):
-        request = Request('http://homeassistant.local:8123' + self.auth['prefix'].rstrip('/') + '/control/' + path,
+        request = Request('http://hass.home.arpa:8123' + self.auth['prefix'].rstrip('/') + '/control/' + path,
                           headers={'Cookie': 'ingress_session=' + self.auth['session'], 'Content-Type': 'application/json'},
                           data=json.dumps(data).encode() if data is not None else None)
         with urlopen(request, timeout=30) as response:
@@ -495,6 +501,7 @@ def main():
     p.add_argument('--previous-policy', type=Path, help='Reviewed previous policy whose exact custom rules may be replaced')
     p.add_argument('--resolver', action='append', help='Check this resolver instead of the configured pair; repeatable')
     args = p.parse_args()
+    require_newark(context())
     if args.apply and args.action != 'discover': p.error('--apply is only supported for discover')
     if args.resolver and args.action != 'check': p.error('--resolver is only supported for check')
     if args.previous_policy and args.action != 'deploy': p.error('--previous-policy is only supported for deploy')

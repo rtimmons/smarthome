@@ -1,3 +1,4 @@
+import { requireNewarkSite } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -10,6 +11,7 @@ const xmlText = (text: string) => text.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-
     ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" } as Record<string, string>)[entity]);
 
 async function main() {
+  requireNewarkSite();
   const options = { host: DEFAULT_HASS_HOST, server: DEFAULT_HASS_SERVER };
   runSsh(options.host, 'true');
   const token = getAccessToken(options);

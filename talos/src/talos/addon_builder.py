@@ -23,6 +23,7 @@ from .addon_backup import DEFAULT_HA_SSH_IDENTITY, ha_ssh_identity
 from .paths import ADDON_BUILD_ROOT, REPO_ROOT, TEMPLATE_DIR
 from .addon_manifest import discover_addons
 from .timing import DeployTimer
+from .site_context import verify_ha_transport
 
 console = Console()
 
@@ -30,6 +31,7 @@ def ssh_transport_args(port: int) -> list[str]:
     return [
         "-i", str(ha_ssh_identity()),
         "-o", "IdentitiesOnly=yes",
+        "-o", "IdentityAgent=none",
         "-p", str(port),
     ]
 
@@ -38,6 +40,7 @@ def scp_transport_args(port: int) -> list[str]:
     return [
         "-i", str(ha_ssh_identity()),
         "-o", "IdentitiesOnly=yes",
+        "-o", "IdentityAgent=none",
         "-P", str(port),
     ]
 
@@ -87,6 +90,7 @@ class DeploymentError(Exception):
 
 def get_addon_logs(ha_host: str, ha_port: int, ha_user: str, addon_id: str, lines: int = 10) -> str:
     """Get the last N lines of logs for an add-on."""
+    verify_ha_transport(ha_host, ha_port, ha_user)
     try:
         result = run_cmd([
             "ssh", *ssh_transport_args(ha_port), f"{ha_user}@{ha_host}",
@@ -99,6 +103,7 @@ def get_addon_logs(ha_host: str, ha_port: int, ha_user: str, addon_id: str, line
 
 def check_ha_core_status(ha_host: str, ha_port: int, ha_user: str) -> dict:
     """Check Home Assistant core status and return detailed information."""
+    verify_ha_transport(ha_host, ha_port, ha_user)
     try:
         result = run_cmd([
             "ssh", *ssh_transport_args(ha_port), f"{ha_user}@{ha_host}",
@@ -240,6 +245,8 @@ def validate_deployment_prerequisites(
                 "Verify SSH user permissions"
             ]
         )
+
+    verify_ha_transport(ha_host, ha_port, ha_user)
 
     # Test SSH connectivity with enhanced error handling
     if verbose:
@@ -1124,6 +1131,7 @@ def deploy_artifact(
     show_success: bool = True, timer: DeployTimer | None = None,
 ) -> None:
     """Upload and deploy either kind of packaged HA add-on through one engine."""
+    verify_ha_transport(ha_host, ha_port, ha_user)
     addon_key = addon_key or slug
     timer = timer or DeployTimer(console, enabled=False)
     remote_tar = f"{remote_home}/{slug}.tar.gz"
@@ -1193,6 +1201,13 @@ def deploy_artifact(
             console.print(f"  ✅ [green]{addon_key} deployed successfully[/green]")
     except subprocess.CalledProcessError as e:
         _record_remote_metrics(e.stdout or "", addon_key, timer)
+        failure = classify_ssh_failure(e.stderr or "")
+        if failure in {"SSH_AUTHENTICATION_FAILED", "SSH_HOSTNAME_RESOLUTION_FAILED"}:
+            raise DeploymentError(
+                "Dedicated HA transport failed; no further connections attempted",
+                error_type=failure,
+                troubleshooting_steps=ssh_failure_troubleshooting(failure, ha_host, ha_port, ha_user),
+            ) from e
         # Capture logs for troubleshooting
         with timer.phase("addon.fetch_logs", addon=addon_key):
             addon_logs = get_addon_logs(ha_host, ha_port, ha_user, f"local_{slug}", lines=20)

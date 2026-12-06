@@ -1,5 +1,9 @@
 # Dashboard and controls
 
+This dashboard and its device catalog belong to 300 Newark. The cabin has a
+separate [site configuration](../../docs/operations/sites.md); Newark's area
+and HomeKit maintenance tools reject that site.
+
 Use [the HTTPS dashboard](https://grid-dashboard.home.rytim.com/) for browser access with Ryan’s Authelia MFA. Existing LAN URLs and HA ingress remain for kiosks. Printer shortcuts from this HTTPS page use the protected printer entrance.
 
 The default route keeps the original emoji dashboard and artwork background. The

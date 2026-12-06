@@ -81,23 +81,22 @@ def test_package_external_cli(tmp_path: Path):
 
 
 
-def test_external_deploy_uses_shared_transport_and_preserves_watchdog(tmp_path, monkeypatch):
+def test_external_deploy_uses_shared_transport_and_preserves_watchdog(tmp_path, monkeypatch, canonical_ha):
     import subprocess
     from talos import addon_builder, external_addon
 
     _write_minimal_app(tmp_path)
     calls = []
-    monkeypatch.setenv("HASS_SSH_IDENTITY", "/tmp/fixture-ha-key")
     monkeypatch.setattr(external_addon, "validate_deployment_prerequisites", lambda *a, **k: None)
     def run(argv, **kwargs):
         calls.append(argv)
         return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
     monkeypatch.setattr(addon_builder, "run_cmd", run)
-    external_addon.deploy_external_addon(tmp_path, tmp_path / "ha-addon", "fixture.local", 2222, "root")
+    external_addon.deploy_external_addon(tmp_path, tmp_path / "ha-addon", canonical_ha.host, 22, "root")
     assert [c[0] for c in calls] == ["scp", "ssh"]
     for command in calls:
-        assert command[1:5] == ["-i", "/tmp/fixture-ha-key", "-o", "IdentitiesOnly=yes"]
-        assert "2222" in command
+        assert command[1:7] == ["-i", str(canonical_ha.identity), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none"]
+        assert "22" in command
     script = calls[-1][-1]
     assert 'resolve_addons_dir' in script and 'wait_for_started' in script
     # Execute only the option-update section: external deployments must not enable watchdog.
