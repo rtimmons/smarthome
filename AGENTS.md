@@ -15,6 +15,13 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
 - Runtimes are pinned by `.nvmrc` (Node) and `.python-version` (Python); use the self-contained nvm/pyenv installed by `just setup`.
 - “Prepare to commit” means: stage your changes (with permission), run `just test`, and drop the proposed commit message in `./msg` without staging that file.
 
+## Beads workflow
+
+- Use the local Beads tracker for durable repository tasks, blockers, and handoffs. Follow the [Beads workflow](.beads/WORKFLOW.md). Keep canonical runbooks and configuration in their existing locations. Use `bd remember` for a small amount of reusable working context, and date any operational observation.
+- Run `just beads-init` on first use or after cleaning or restoring a checkout. Reuse hook-loaded context, or run `bd prime` if it is missing or stale. The local Dolt store is authoritative and private. Keep its issues, memories, exports, and backups out of Git and off remotes. The tracker covers this workspace. Independent modules retain their own issue and Git policies.
+- Use an ordinary scoped request for one meaningful increment. `start` enables [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative. `resume` or `keep going` continues that initiative, and `stop` reconciles it for handoff. These commands leave the Git lock approval, signing, module sequencing, and live-operation authorization rules in force.
+- Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
+
 ## Paired printer repository and private infrastructure modules
 - `workspace-modules` lists the independent private repositories and Forgejo
   origins for `printer/`, `usenet-infra/`, and `identity-infra/`. Clone each at

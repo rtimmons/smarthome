@@ -1,6 +1,7 @@
 # Development
 
 - [Local development](local-development.md) — Orchestrated services and daily workflow
+- [Beads](../../.beads/README.md) — Local task tracking, setup, and session commands
 - [Configuration sync](configuration-sync.md) — Home Assistant configuration reconciliation
 - [Environment architecture](development-environment-summary.md) — Implementation details
 

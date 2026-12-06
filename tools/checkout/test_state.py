@@ -61,6 +61,27 @@ class StateTests(unittest.TestCase):
         self.assertIn(str(destination/'tree/private/key'),(destination/'tree/usenet-infra/.env').read_text())
         with self.assertRaises(s.StateError):s.restore(archive,self.key,destination,self.age)
 
+    def test_beads_backup_preserves_store_without_checkout_redirect(self):
+        checkout_beads = self.repo / '.beads'
+        checkout_beads.mkdir()
+        (checkout_beads / '.gitignore').write_text('/redirect\n')
+        store = self.state / 'tree/.beads'
+        database = store / 'embeddeddolt/fixture'
+        database.parent.mkdir(parents=True)
+        database.write_text('synthetic database data')
+        (checkout_beads / 'redirect').write_text(f'{store}\n')
+        (store / 'embeddeddolt.gate.lock').touch()
+
+        self.assertNotIn('.beads/redirect', s.plan())
+        archive = self.migrate()
+        restored = self.base / 'restore'
+        s.restore(archive, self.key, restored, self.age)
+
+        self.assertEqual((restored / 'tree/.beads/embeddeddolt/fixture').read_text(),
+                         'synthetic database data')
+        self.assertFalse((restored / 'tree/.beads/redirect').exists())
+        self.assertFalse((restored / 'tree/.beads/embeddeddolt.gate.lock').exists())
+
     def test_corrupt_ciphertext_leaves_no_destination(self):
         archive=self.migrate();bad=self.base/'bad.age'
         data=bytearray(archive.read_bytes());data[-1]^=1;bad.write_bytes(data)

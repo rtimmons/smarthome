@@ -40,6 +40,12 @@ checks them before relinking state, so it cannot create placeholder module direc
 on a fresh checkout. Publish source through each module's private origin and
 recover controller inputs through the encrypted workstation backup.
 
+The Beads issue tracker stores its embedded Dolt database in the external tree
+under `.beads`. Run `just beads-init` to initialize it or reconnect a cleaned
+checkout after a restore. Keep Beads idle during an encrypted backup so the
+snapshot captures a consistent database. Existing bundles predate any data
+written after they were created.
+
 ## Encryption and the 1Password handoff
 
 Current credential files also have a Git-tracked SOPS escrow at

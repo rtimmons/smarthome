@@ -30,7 +30,9 @@ CACHE_PREFIXES = ('build/nvm/', 'build/wiki/venv/', 'build/wiki/uv-cache/',
                   'talos/build/', 'new-hass-configs/generated/',
                   'new-hass-configs/config-generator/dist/', 'sonos-api/dist/',
                   'snapshot-service/dist/', 'tinyurl-service/dist/')
-GENERATED = {'build/wiki/model.json', 'new-hass-configs/scripts.yaml', 'new-hass-configs/scenes.yaml'}
+GENERATED = {'build/wiki/model.json', 'new-hass-configs/scripts.yaml', 'new-hass-configs/scenes.yaml',
+             '.beads/redirect', '.beads.gate.lock', '.beads/dolt.gate.lock',
+             '.beads/embeddeddolt.gate.lock'}
 
 class StateError(Exception): pass
 

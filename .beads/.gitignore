@@ -1,0 +1,8 @@
+# Explicitly allow only workflow source. The tracker and any exports are private.
+/*
+!/.gitignore
+!/AUTOPILOT.md
+!/PRIME.md
+!/README.md
+!/WORKFLOW.md
+!/config.yaml

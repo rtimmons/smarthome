@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "b029ad5bc9d36c3de2721cfb47064cece8a25aa54b9b4a2fd513961118bea935",
-    "reason": "Reviewed shared site registry, direct transport guards, selector precedence and key quoting, backup paths, setup behavior, validation record and offline tests; retained existing separately staged backup schedule documentation.",
+    "fingerprint": "3ab1311b7237287629ef5edd79e9f21390f91f29fb851c1c40b14cb28b217073",
+    "reason": "Reviewed shared site registry, direct transport guards, selector precedence and key quoting, backup paths, setup behavior, validation record and offline tests; retained existing separately staged backup schedule documentation. Verified local Beads setup, native hooks, clean-checkout reconnect, and the private tracker in encrypted recovery.",
     "reviewed_at": "2026-12-06"
   },
   "media": {

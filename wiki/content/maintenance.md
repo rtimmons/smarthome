@@ -74,6 +74,10 @@ the external state directory, separate age master for 1Password, authenticated
 restore drill and remaining controller prerequisites. The older SOPS recovery
 package stays unchanged. Preserve both recovery masters and their ciphertext.
 
+Run `just beads-init` on first use or after cleaning or restoring a checkout.
+The Beads tracker stays in the private workstation tree and is covered by new
+encrypted snapshots. Keep Beads idle while capturing a snapshot.
+
 The [household directory and SSO runbook](../../docs/operations/household-identity.md)
 adds separate AD, Authelia and ACME state. `just usenet identity backup` verifies
 an isolated directory restore before encrypting its archive off the NAS;

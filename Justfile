@@ -96,6 +96,11 @@ ha-ssh-key-copy: ha-ssh-key-create
 checkout-prepare: modules-check
 	@python3 tools/checkout/state.py prepare
 
+# Initialize or reconnect the private Beads tracker.
+[group: 'setup']
+beads-init:
+	@python3 -B tools/checkout/beads.py
+
 [group: 'setup']
 modules-check:
 	@./tools/workspace/modules.sh check
