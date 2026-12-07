@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "c957852f78ac1f832d98dd272188a184ec39dbc1617abfd490bff9479f5f1fce",
-    "reason": "Verified the Lehigh bootstrap and UI includes against the protected archive, checked the named package with Core 2026.10.4, and documented Newark and Lehigh file ownership.",
+    "fingerprint": "59fd7f11f7742ed14aaa4ceb5e775bc0dca222558dc89bd1e261febef7e441e9",
+    "reason": "Documented the scoped Lehigh SOPS restore and verified its use with the selected cabin endpoint.",
     "reviewed_at": "2026-12-07"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "07ebe23e16143f7f7ba2373b16b903871dbf9bdc660c9f85dcd2260ee1a3117f",
-    "reason": "Reviewed the established Site Magic boundary, Lehigh DNS answers, and corresponding operator guidance and links.",
+    "fingerprint": "42abef3221ce334e3cd106df1d7869cd27a8e5c0852dd2141261a3e2a70a8e40",
+    "reason": "Reviewed SOPS capture and isolated restoration of the dedicated Lehigh HA SSH pair alongside the preserved Newark credential inventory.",
     "reviewed_at": "2026-12-07"
   },
   "printing": {

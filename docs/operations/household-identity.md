@@ -569,6 +569,36 @@ existing key and CA, then restart only the directory app and run
 deployment command is blocked after migration. This remains an operator-run procedure;
 public web certificate renewal is handled by the HA ACME service.
 
+### Home Assistant credential recovery
+
+| Material | Newark recovery | Lehigh recovery |
+| --- | --- | --- |
+| Dedicated HA SSH identity | Restore the existing `.ssh/id_ed25519_codex_smarthome` pair from SOPS into the external controller tree. | Restore only the `sites/lehigh/ssh/id_ed25519` pair with `--site lehigh`. If the HA host was replaced, have Ryan re-enroll the corresponding public key on Lehigh. |
+| Controller YAML secrets and API clients | The private `new-hass-configs/secrets.yaml` and dedicated Pebble HA API token are in SOPS. Reconcile the files into the restored controller tree. Reissue any other client token that native restore or approved private custody cannot recover. | Deployment uses the dedicated SSH identity. `secrets.yaml` stays on Lehigh and is recoverable from its protected Home Assistant archive. The initial bootstrap has no `!secret` references. |
+| HA accounts and integrations | Recover host-owned authentication, UI config entries and pairing through an applicable native HA backup. Operator credentials and MFA remain in approved private custody. | Use the protected HA partial archive and its separate age password envelope for the cabin account database and UI config entries. Take a fresh protected backup after the pilot creates the Tuya Local entry and pairs the cabin HomeKit bridge. Verify recovery of those entries without displaying their values. |
+| Smart Life, Apple and UniFi operator access | The operator keeps provider login, MFA and UniFi access in existing private custody. | Smart Life onboarding and Apple Home pairing can require operator authorization on an intended client. UniFi uses separate operator credentials outside HA deployment. |
+| Native backup unlock | Recover the matching password or emergency kit from private custody for the selected Newark archive. | Open the matching age envelope in `tree/sites/lehigh/recovery/native-backup-keys` with the workstation recovery master. Follow the [Lehigh restore procedure](sites.md#lehigh-configuration-and-recovery). |
+
+```sh
+just credentials capture --site lehigh
+just credentials verify --site lehigh
+just credentials restore --site lehigh --destination /absolute/new-lehigh-restore
+```
+
+The Lehigh scope requires both existing key files. Scoped capture re-encrypts the
+vault while preserving every pre-existing entry. The default capture refreshes
+the controller's existing inputs and preserves the enrolled Lehigh pair.
+Run the scoped verification after a Lehigh key change. The recovery master is
+needed to open the vault. Ordinary SSH uses the restored identity directly.
+
+On December 6, 2026, authenticated SOPS readback matched the current Newark
+SSH pair, controller YAML secrets and app-specific HA token. An isolated
+Lehigh restore verified both files byte for byte and applied mode `0600` to
+the private key. That key authenticated to Lehigh and read Core 2026.10.4.
+The [Lehigh recovery drill](sites-validation.md#lehigh-recovery-drill)
+authenticated the protected archive with its separate password envelope and
+checked the bootstrap, runtime YAML and configuration registries.
+
 ## Migration acceptance
 
 QNAP migration must preserve local emergency administration and service users.

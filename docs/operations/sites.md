@@ -109,10 +109,10 @@ The legacy YAML config-backup recipes still use their existing Newark-only
 
 The new private directories are created only when their operation needs them.
 `checkout-state backup` includes them because it captures the external `tree`.
-The existing encrypted workstation recovery master is unchanged. This does not
-extend the private module's separately allowlisted SOPS credential escrow;
-enroll new cabin credentials there in a later reviewed recovery checkpoint.
-See [workstation recovery](../setup/disposable-checkout.md).
+The dedicated Lehigh SSH pair also has a site-scoped restore from the private
+SOPS vault. Ordinary SSH uses the recovered identity directly. See
+[Home Assistant credential recovery](household-identity.md#home-assistant-credential-recovery)
+and [workstation recovery](../setup/disposable-checkout.md).
 
 `SITE=<site> just ha-ssh-key-create` uses that site's key after its endpoint is
 commissioned. The matching `ha-ssh-key-copy` remains human-only. A dedicated-key
@@ -179,7 +179,7 @@ for the observed configuration and historical copies.
    install with sufficient space and a compatible Core version. Test the
    restore before reconnecting it to the cabin network. App configurations,
    recorder history, and shared folders need separate backups if required.
-   Recover the Lehigh SSH identity from workstation state and have Ryan
+   Recover the Lehigh SSH identity from SOPS or workstation state and have Ryan
    re-enroll it if required. Verify the registered hostname, dedicated access,
    config entries, and approved cabin device and HomeKit behavior before
    resuming a wave.

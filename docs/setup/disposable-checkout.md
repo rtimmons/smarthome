@@ -54,6 +54,8 @@ Use `just credentials capture` after reviewed credential changes and
 `just credentials verify` to compare and independently restore them.
 `just credentials restore --destination /absolute/new-directory` creates a
 separate private recovery tree; it never overwrites deployed credentials.
+Use `just credentials restore --site lehigh --destination /absolute/new-directory`
+to recover the cabin SSH pair by itself.
 See [household identity](../operations/household-identity.md#git-tracked-sops-credential-escrow)
 for scope, the historical master's distinction, native database recovery, and
 the complete AD/Authelia/ACME architecture.
