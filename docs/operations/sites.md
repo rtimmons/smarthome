@@ -218,6 +218,9 @@ authenticated with that key and verified Home Assistant OS 18.4 on
 `generic-x86-64`. Any reservation or DNS change needs concrete approval under
 the UniFi policy.
 
+Geeni, iHome and Alexa serve Lehigh only.
+[December 6 cabin inventory and voice checks](sites-validation.md#lehigh-geeni-and-alexa-inventory)
+
 Continue the IH-OW103-101 pilot with only the new plug: verify supported LAN
 control, map both physical sockets, test each with plug-only Internet isolation,
 record onboarding cloud dependencies, create the separate cabin HomeKit bridge

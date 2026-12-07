@@ -142,10 +142,50 @@ The archive, hashes, dry-run procedure and receipt are under the external Lehigh
 The encrypted password is under Lehigh's separate `recovery/native-backup-keys`
 directory. Supervisor retains the native encrypted copy.
 
-### Release gates
+## Lehigh Geeni and Alexa inventory
 
-- Repeat the named, authenticated Newark HA read from the Newark trusted LAN.
-  Use Safari for UniFi reads while the Newark MCP credential is rejected.
+December 6, 2026. Ryan confirmed that Geeni, iHome and Alexa serve only Lehigh.
+The Geeni Cabin home showed 20 top-level entries, including 15 lights and five
+socket devices. The kitchen strip adds four AC channels and one USB channel.
+Alexa showed 43 app entries across its device filters, including the Geeni
+devices and strip channels, repeated speaker registrations and a phone
+endpoint. The inventory also captured six Alexa smart-home groups and one
+multi-room music group. To reconcile long lists in Alexa, filter by device type
+and compare overlapping results from both sort directions.
+
+- Geeni showed no usable automations or Tap-to-Run scenes. Both unavailable
+  sunrise and sunset rules referenced the same removed light. All five strip
+  channel schedules were empty. Confirm the physical sockets and loads before
+  re-pairing the strip. Keep the master control, the mini-fridge feed and the
+  channel labeled for speaker power out of aggregate control.
+- Alexa showed two enabled voice routines that switch the same Lights group on
+  and off. That group contains seven plug entries and one unresponsive light.
+  The 30-day activity view showed no routine runs. The alarm and timer screens
+  showed no configured alarms or active timers at capture. Preserve kitchen light
+  control and timers. Confirm which other routines, skills and music functions
+  Ryan uses before retiring them.
+- The latest Alexa Your Skills view showed 20 enabled entries, four flagged for
+  attention and zero Blueprints. The mirrored list repeatedly returned to the
+  top. Capture the rest of the enabled list directly on the iPhone and confirm
+  the music group’s speakers if it is in use.
+- Alexa identified two VeSync outlets, a Ring lighting group and a Ring
+  transformer. Confirm the physical models and loads and verify any required
+  local control before retiring their vendor controls. Resolve duplicate speaker
+  registrations and match the remaining lighting loads before planning a wave.
+
+The private crosswalk is at
+`sites/_shared/migration/geeni-alexa/crosswalk.md` under the external smarthome
+state directory. It links the source receipts and lists the outstanding
+confirmations. In a later read, both outlet entities for the outdoor pilot
+reported `unavailable` through the cloud integration. Authorize the Smart Life
+QR login in Lehigh’s Tuya Local setup and select only the pilot plug before
+testing local control.
+
+## Release gates
+
+- Repeat the named, authenticated Newark HA read from the Newark trusted LAN as
+  a separate site check. Use Safari for UniFi reads while the Newark MCP
+  credential is rejected.
 - Finish the cabin pilot, separate HomeKit and Siri checks, and site inventory
   before any existing-device wave. Review the actual package and include,
   verify a fresh backup for that wave, and validate the staged configuration

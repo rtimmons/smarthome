@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "10be2d95108f91c7a14e57224397c9d697c5cdca3ffa2ffa2c06307f1a567202",
-    "reason": "Reviewed the verified Lehigh access and recovery drill, the cabin deploy allowlist, and the pending Newark LAN check.",
+    "fingerprint": "6e1e7d11821e47d6b6932377cbc8cb32af97626f409ff7729c6095bbad2d2815",
+    "reason": "Documented the Lehigh-only legacy inventory, protected strip loads, and remaining Alexa and pilot acceptance checks.",
     "reviewed_at": "2026-12-07"
   },
   "media": {
