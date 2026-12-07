@@ -1,2 +1,15 @@
-# FlowDec6 configuration is added after both Tuya Local outlets are verified.
-{}
+homekit:
+  - name: Lehigh Cabin Bridge
+    mode: bridge
+    port: 21063
+    filter:
+      include_entities:
+        - switch.flowdec6_switch_1
+        - switch.flowdec6_switch_2
+    entity_config:
+      switch.flowdec6_switch_1:
+        name: FlowDec6 Socket 1
+        type: outlet
+      switch.flowdec6_switch_2:
+        name: FlowDec6 Socket 2
+        type: outlet

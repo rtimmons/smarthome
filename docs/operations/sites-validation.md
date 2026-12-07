@@ -103,6 +103,29 @@ returned with the Tuya Local setup flow available. The Smart Life login for
 that flow is pending. The local outlet tests, WAN-isolation test, Apple Home
 pairing and Siri checks remain open.
 
+### FlowDec6 local control and first package deployment
+
+December 7, 2026. Smart Life authorization let Tuya Local 2026.11.1 find
+FlowDec6 on the cabin LAN using protocol 3.3. The integration selected
+`simple_dual_switch_timer_v2`. A lamp test verified that
+`switch.flowdec6_switch_1` controls socket 1 and
+`switch.flowdec6_switch_2` controls socket 2. The lamp stayed dark
+when only the other socket's switch was on. Both switches returned to off.
+
+A protected Home Assistant-only backup excluded the database, apps and
+shared folders. The off-host copy matched Lehigh's SHA-256, the age envelope
+opened, and an isolated restore verified the live dependency hashes and the
+FlowDec6 Tuya Local entry with its credential. A matching Core 2026.10.4
+container accepted the candidate.
+
+The approved first deployment added the named package include and the
+**Lehigh Cabin Bridge**, which exports only the two Tuya Local switches as
+outlets. Supervisor accepted the on-host configuration check and Core
+returned after restart. Both local switches reported off, the authenticated
+Lehigh control read passed, and Home Assistant displayed the bridge's
+pairing notification. The next deployment preview found both managed
+files current.
+
 ## Site access and Lehigh recovery follow-up
 
 December 6, 2026. The Mac was on the Lehigh trusted LAN. The checkout matched
