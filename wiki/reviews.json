@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "95899b2744b9e0507dd52d8327e19538987a924be068b60acafe1905ed465297",
-    "reason": "Verified FlowDec6 physical control, protected recovery, and the first Lehigh HomeKit package deployment.",
+    "fingerprint": "af3273a6349389917232a8598c72b1f97f924f2996a90938a34d775032f4c7bf",
+    "reason": "Recorded the accepted Lehigh pilot, paired recovery, WAN testing, and offline Siri result.",
     "reviewed_at": "2026-12-07"
   },
   "media": {

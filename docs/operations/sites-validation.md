@@ -99,9 +99,8 @@ physical socket mapping remains open.
 
 Ryan approved installing Tuya Local 2026.11.1 on Lehigh. The Mac verified
 the staged component archive, the Lenovo passed `ha core check`, and Core
-returned with the Tuya Local setup flow available. The Smart Life login for
-that flow is pending. The local outlet tests, WAN-isolation test, Apple Home
-pairing and Siri checks remain open.
+returned with the Tuya Local setup flow available. Smart Life authorization
+and the local, Apple Home and Siri checks were pending at the end of December 6.
 
 ### FlowDec6 local control and first package deployment
 
@@ -125,6 +124,25 @@ returned after restart. Both local switches reported off, the authenticated
 Lehigh control read passed, and Home Assistant displayed the bridge's
 pairing notification. The next deployment preview found both managed
 files current.
+
+Ryan paired the bridge in the Lehigh Apple Home and confirmed normal Apple Home
+and Siri control of both outlets. After the plug was power-cycled, both local
+switches responded again. A repeat deployment found both managed files current
+and retained the pairing. A second protected backup and isolated restore
+verified the Tuya Local credential, HomeKit pairing and accessory identifiers.
+
+The approved plug-only firewall test logged blocked FlowDec6 egress. Both
+outlets responded through Home Assistant and to Apple Home taps with a test
+lamp. A separate approved test denied Internet to FlowDec6, Lehigh Home
+Assistant and the iPhone with cellular data disabled. The Lehigh home had
+no separate Home Hub. The cabin Mac retained Internet access. Direct public
+HTTPS from the Home Assistant host failed after the rule took effect, and
+iPhone Safari could not reach a public page. Home Assistant still controlled
+both outlets and Apple Home still worked. Siri failed to resolve the outlet
+names during that test. Ryan accepted the pilot with offline Siri unverified.
+Both temporary rules were removed, both outlets returned to off, and the
+Home Assistant host's Internet access recovered. The reversible migration
+sequence is in the private crosswalk under `smarthome-90w`.
 
 ## Site access and Lehigh recovery follow-up
 

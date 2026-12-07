@@ -282,12 +282,13 @@ the UniFi policy.
 Geeni, iHome and Alexa serve Lehigh only.
 [December 6 cabin inventory and voice checks](sites-validation.md#lehigh-geeni-and-alexa-inventory)
 
-Continue the IH-OW103-101 pilot with only the new plug: verify supported LAN
-control, map both physical sockets, test each with plug-only Internet isolation,
-record onboarding cloud dependencies, create the separate cabin HomeKit bridge
-and test Siri. Then write the existing-device migration sequence and stop
-before the first wave. The [Assist commissioning sequence](#lehigh-assist)
-covers the cabin voice replacement separately.
+The [outdoor plug pilot](sites-validation.md#flowdec6-local-control-and-first-package-deployment)
+verified both sockets over the LAN and through the separate cabin HomeKit
+bridge. Apple Home worked with the tested devices denied Internet. Siri worked
+on the normal connection, and offline Siri remains unverified. Follow the
+private crosswalk and `smarthome-90w` for the existing-device rollout. The
+[Assist commissioning sequence](#lehigh-assist) covers the cabin voice
+replacement separately.
 
 ### Lehigh Assist
 
