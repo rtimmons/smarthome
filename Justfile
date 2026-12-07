@@ -19,6 +19,7 @@ set dotenv-load
 hass_configs_dir := "new-hass-configs"
 module_run := quote(repo_root / "tools/workspace/modules.sh") + " run"
 controller_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen python"
+lehigh_deploy_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen --with securetar==2026.4.1 python"
 
 # Resolve site targets and dedicated credentials from the shared registry.
 site_run := "bash " + quote(repo_root / "tools/sites/run")
@@ -36,7 +37,7 @@ site-network:
 [group: 'test']
 sites-test:
 	@{{site_run}} check
-	@source talos/scripts/python_use.sh && "$TALOS_PYTHON_BIN" -B -m unittest discover -s tools/sites -p 'test_*.py' -v
+	@{{lehigh_deploy_python}} -B -m unittest discover -s tools/sites -p 'test_*.py' -v
 	@{{nvm_use}} && node --test tools/sites/*.test.cjs
 
 [private]
@@ -259,37 +260,66 @@ talos-deploy mode addon *args: _site-newark
 
 # Deploy addons and Home Assistant configs
 [group: 'deploy']
-deploy addon="all" *args="": _site-newark checkout-prepare
-	@just deploy-preflight >/dev/null 2>&1
-	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
-	@./wiki/run with-deployment --scope home-assistant -- just talos-deploy normal "{{addon}}" {{args}}
-	@echo "✅ Deployment completed successfully!"
+[positional-arguments]
+deploy addon="all" *args:
+	@just _deploy-site normal "$@"
 
 # Deploy with verbose output for troubleshooting
 [group: 'deploy']
-deploy-verbose addon="all" *args="": _site-newark checkout-prepare
-	@just deploy-preflight >/dev/null 2>&1
-	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
-	@./wiki/run with-deployment --scope home-assistant -- just talos-deploy verbose "{{addon}}" {{args}}
-	@echo "✅ Deployment completed successfully!"
+[positional-arguments]
+deploy-verbose addon="all" *args:
+	@just _deploy-site verbose "$@"
 
 # Dry run deployment to see what would be deployed
 [group: 'deploy']
-deploy-dry-run addon="all": _site-newark checkout-prepare
-	@just deploy-preflight >/dev/null 2>&1
-	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
-	@echo "🔍 Dry run deployment preview..."
-	@just talos-deploy dry-run "{{addon}}"
-	@echo "📋 This was a dry run - no changes were made"
+[positional-arguments]
+deploy-dry-run addon="all":
+	@just _deploy-site dry-run "$@"
 
 # Detailed dry run with verbose output for troubleshooting
 [group: 'deploy']
-deploy-dry-run-verbose addon="all": _site-newark checkout-prepare
-	@just deploy-preflight >/dev/null 2>&1
-	@if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
-	@echo "🔍 Detailed dry run deployment preview..."
-	@just talos-deploy dry-run-verbose "{{addon}}"
-	@echo "📋 This was a detailed dry run - no changes were made"
+[positional-arguments]
+deploy-dry-run-verbose addon="all":
+	@just _deploy-site dry-run-verbose "$@"
+
+# Authenticate the protected backup and validate the candidate before Lehigh activation.
+[group: 'deploy']
+lehigh-deploy-validate:
+	@{{lehigh_deploy_python}} -B tools/sites/lehigh_deploy.py validate
+
+[private]
+[positional-arguments]
+_deploy-site mode addon *args:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	selected="$({{site_run}} value site)"
+	if [[ "$selected" == lehigh ]]; then
+		if [[ "$2" != all || "$#" != 2 ]]; then
+			echo 'SITE=lehigh supports only the cabin package. Add-on and legacy deployment arguments are refused.' >&2
+			exit 1
+		fi
+		exec {{controller_python}} -B tools/sites/lehigh_deploy.py "$1"
+	fi
+	exec just _deploy-newark "$@"
+
+[private]
+[positional-arguments]
+_deploy-newark mode addon *args: _site-newark checkout-prepare
+	#!/usr/bin/env bash
+	set -euo pipefail
+	just deploy-preflight >/dev/null 2>&1
+	if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
+	case "$1" in
+		dry-run|dry-run-verbose)
+			echo '🔍 Dry run deployment preview...'
+			just talos-deploy "$@"
+			echo '📋 Dry run complete'
+			;;
+		*)
+			./wiki/run with-deployment --scope home-assistant -- just talos-deploy "$@"
+			echo '✅ Deployment completed successfully!'
+			;;
+	esac
 
 # ============================================================================
 # TESTING

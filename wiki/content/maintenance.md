@@ -3,11 +3,13 @@
 ## Work from the repository
 
 Commands default to `SITE=newark`. Use `SITE=lehigh just site-info` to inspect
-the cabin profile and `site-network` for local network observations. Existing
-deployment, HomeKit reconciliation and infrastructure modules own Newark data
-and reject Lehigh. Generic HA reads use the selected site's verified endpoint;
-inventories and new backups have separate site directories. Follow the
-[multi-site runbook](../../docs/operations/sites.md) before cabin commissioning.
+the cabin profile and `site-network` for local network observations. At Lehigh,
+`just deploy-dry-run` previews the cabin package and `just deploy` applies an
+approved candidate after protected backup validation. Add-on deployment,
+HomeKit reconciliation and private infrastructure modules require Newark.
+Generic HA reads use the selected site's verified endpoint. Follow the
+[multi-site runbook](../../docs/operations/sites.md#deploy-the-lehigh-package)
+for cabin deployment and rollback.
 
 Use `just setup` for the pinned runtimes and `just dev` for local development. Validate the affected component with `just test <addon>` and use the documented deployment recipes. A backup of source does not replace backups of application state.
 

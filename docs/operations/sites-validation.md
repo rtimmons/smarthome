@@ -166,6 +166,18 @@ private state tree, and root `scripts.yaml` and `scenes.yaml` are build outputs.
 The registered Newark hostname still failed to resolve from the cabin LAN.
 The live comparison remains a Newark trusted-LAN follow-up in `smarthome-22p`.
 
+### Guarded Lehigh deployment qualification
+
+December 6, 2026. Both Just site-selection forms produced a live read-only
+preview for the empty pilot package. Terminal & SSH 10.6.0 was protected and
+exposed `/config` as a link to its `/homeassistant` mount. Supervisor 2026.12.0
+checks the live `/config` tree. A restorable protected archive supplied the
+same candidate bootstrap and package to the official isolated Home Assistant
+Core 2026.10.4 image, which accepted it with networking disabled. The on-host
+health probe read successful Supervisor Core stats and received the expected
+401 from Core's HTTP API on port 80. Live package activation and retention of
+the HomeKit pairing are acceptance checks for the FlowDec6 pilot.
+
 ## Lehigh Geeni and Alexa inventory
 
 December 6, 2026. Ryan confirmed that Geeni, iHome and Alexa serve only Lehigh.

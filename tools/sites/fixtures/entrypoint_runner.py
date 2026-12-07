@@ -56,10 +56,11 @@ sys.addaudithook(audit)
 
 # DNS guards need no YAML operations. Keep this fixture independent of optional
 # packages while recording any attempt to progress into configuration handling.
-yaml = types.ModuleType("yaml")
-yaml.safe_load = refuse("yaml.safe_load")
-yaml.safe_dump = refuse("yaml.safe_dump")
-sys.modules["yaml"] = yaml
+if not any(Path(arg).name == "lehigh_deploy.py" for arg in sys.argv[1:]):
+    yaml = types.ModuleType("yaml")
+    yaml.safe_load = refuse("yaml.safe_load")
+    yaml.safe_dump = refuse("yaml.safe_dump")
+    sys.modules["yaml"] = yaml
 
 arguments = sys.argv[1:]
 while arguments and arguments[0] == "-B":

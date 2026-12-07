@@ -13,6 +13,9 @@ if tool == "git" and arguments == ["rev-parse", "--show-toplevel"]:
 with Path(os.environ["FIXTURE_EVENTS"]).open("a") as stream:
     stream.write(json.dumps({"tool": tool, "args": arguments}) + "\n")
 
+if os.environ.get("FIXTURE_NEWARK_ROUTE") == "1" and tool in {"modules", "checkout-prepare"}:
+    raise SystemExit(0)
+
 if tool in {"ssh", "scp", "rsync"} and os.environ.get("FIXTURE_ALLOW_TRANSPORT") == "1":
     if tool == "ssh":
         if os.environ.get("FIXTURE_SSH_AUTH_FAILURE") == "1":

@@ -75,16 +75,13 @@ Use the same token removal and `--no-dotenv` for Lehigh `ha-state` and
 selected site's private directory and preserves the legacy Newark generator
 input files and existing inventory snapshots.
 
-The existing deployment, config fetch/reconciliation, Z-Wave, area/catalog,
-HomeKit reconciliation, NAS/DNS and private module workflows own Newark data.
-They reject `SITE=lehigh` before running those workflows. Talos also rejects
-Lehigh deployment when called directly. `SITE=newark just deploy` retains the
-existing add-on/config deployment and wiki publication behavior, using the
-explicit Newark hostname. Connection overrides cannot retarget it to the cabin.
-
-Lehigh has no deployment driver. Its candidate allowlist and recovery procedure
-are below. Keep the Newark generator, repository add-ons, and `homekit-apply`
-with Newark. Define the cabin bridge and export catalog in Lehigh after the pilot.
+`SITE=newark just deploy` uses the Newark add-on and configuration deployment
+with wiki publication. Talos, config fetch/reconciliation, Z-Wave, area/catalog,
+HomeKit reconciliation, NAS/DNS and private-module workflows require Newark.
+Lehigh's `deploy` and `deploy-dry-run` recipes and their verbose variants use
+the cabin package driver. The driver accepts the dedicated cabin SSH identity
+and the registered hostname. Add-on arguments and legacy force workflows are
+refused at Lehigh.
 
 ## Credentials, private state and backups
 
@@ -145,8 +142,10 @@ If `homeassistant` or `packages` already exists as a mapping, add only the
 missing keys under it and preserve its other entries and comments. Treat the
 identical include as already present. A conflicting `smarthome` entry or a
 tagged, indirect or otherwise ambiguous parent needs a fresh preview and review.
-Preview the package and bootstrap edit together, reject symlinks and unrelated
-paths, and validate the staged candidate with Lehigh Core before activation.
+Preview the package and bootstrap edit together. The protected Terminal & SSH
+app mounts the directory at `/homeassistant` and exposes `/config` as its
+compatibility link. The driver recognizes that exact link and refuses linked
+managed files or a linked packages directory.
 The [configuration packages documentation](https://www.home-assistant.io/docs/configuration/packages/)
 describes Home Assistant's named includes and merge rules. See the
 [ownership check](sites-validation.md#home-assistant-configuration-ownership)
@@ -187,6 +186,49 @@ for the observed configuration and historical copies.
 The December 6 drill verified the encrypted configuration archive and restored
 files into a temporary directory. See the [drill record](sites-validation.md#site-access-and-lehigh-recovery-follow-up)
 and [Home Assistant backup documentation](https://www.home-assistant.io/common-tasks/general/backups/).
+
+### Deploy the Lehigh package
+
+From the trusted cabin LAN, preview the package and its named include together.
+The preview reads the bootstrapped paths and reports the candidate digest.
+It keeps configuration values off the terminal.
+
+```sh
+SITE=lehigh just deploy-dry-run-verbose
+```
+
+Review the repository package and the reported include. For a changed deployment,
+prepare the protected HA-only partial backup described above. Keep the host
+archive's filename when copying it to the Lehigh `backup_root` printed by
+`just SITE=lehigh site-info`. Put the matching password envelope under
+`recovery/native-backup-keys` with the same filename stem and an `.age` suffix.
+Validate the archive and candidate, then pass the approved preview digest to
+the deploy recipe.
+
+```sh
+SITE=lehigh LEHIGH_DEPLOY_BACKUP=/absolute/lehigh/backups/backup-name.tar \
+  just lehigh-deploy-validate
+SITE=lehigh LEHIGH_DEPLOY_APPROVAL='<reviewed-hex-digest>' just deploy
+```
+
+The driver matches the off-host archive checksum to the host and authenticates
+an isolated restore. YAML, custom integration files, themes and the three
+main configuration registries must match the starting snapshot. Podman or
+Docker runs the official matching Core version with networking disabled in
+the isolated copy. `lehigh-deploy-validate` opens the age password envelope and
+records the validated inputs in the external Lehigh `deployments` directory.
+`deploy` rechecks the receipt and archive checksum and uses the dedicated SSH
+key for activation.
+
+The target transaction rechecks the version and dependencies under its lock,
+stages the candidate, and runs Supervisor's `ha core check` before restarting.
+Supervisor checks its live `/config` tree, so the isolated Core validation
+precedes the file updates. The baseline checks Supervisor's Core stats and
+Core's authenticated HTTP boundary. A rejected check restores the managed
+files before restart. A failure during restart restores those files and
+attempts to recover the earlier Core configuration. A rollback conflict
+retains the recovery copy on the host. A repeat with identical files skips
+the backup, validation and restart. [Home Assistant configuration checker](https://www.home-assistant.io/docs/tools/check_config/)
 
 ## UniFi
 

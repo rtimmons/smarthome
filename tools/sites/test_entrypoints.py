@@ -6,6 +6,8 @@ and transports are inert sentinels. Even a missing guard cannot reach a device.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 from pathlib import Path
 import shlex
@@ -30,7 +32,10 @@ class EntrypointFixture(unittest.TestCase):
         "tools/sites/run",
         "tools/sites/config.py",
         "tools/sites/home-assistant.cjs",
+        "tools/sites/lehigh_deploy.py",
+        "tools/sites/lehigh-deploy-remote.sh",
         "sites/registry.json",
+        "sites/lehigh/home-assistant/packages/smarthome.yaml",
         "new-hass-configs/Justfile",
         "new-hass-configs/sync-tools/ha-ssh.sh",
         "new-hass-configs/sync-tools/deploy-config.sh",
@@ -78,6 +83,7 @@ class EntrypointFixture(unittest.TestCase):
         registry = json.loads(registry_path.read_text())
         self.ha = registry["sites"]["newark"]["home_assistant"]
         lehigh_ha = registry["sites"]["lehigh"]["home_assistant"]
+        self.lehigh_ha = lehigh_ha.copy()
         lehigh_ha.update(commissioned=False, hostname=None, address=None)
         registry_path.write_text(json.dumps(registry))
         self.identity = self.state / "tree" / self.ha["ssh_identity"]
@@ -208,7 +214,7 @@ class EntrypointFixture(unittest.TestCase):
 class EntrypointTests(EntrypointFixture):
     def test_root_newark_recipes_reject_before_any_downstream_work(self):
         recipes = (
-            ("deploy",),
+            ("talos-deploy", "normal", "all"),
             ("fetch-config",),
             ("homekit-apply",),
             ("addon-state-backup",),
@@ -224,7 +230,8 @@ class EntrypointTests(EntrypointFixture):
 
     def test_just_site_argument_reaches_root_and_child_guards(self):
         for child in (False, True):
-            for recipe in (("deploy",), ("fetch-config",), ("zwave-driver-hotfix", "install")):
+            deploy = ("deploy",) if child else ("talos-deploy", "normal", "all")
+            for recipe in (deploy, ("fetch-config",), ("zwave-driver-hotfix", "install")):
                 for site, message in (("lehigh", r"Newark.*only"),
                                       ("unknown", r"SITE must be newark or lehigh")):
                     with self.subTest(child=child, recipe=recipe[0], site=site):
@@ -259,6 +266,92 @@ class EntrypointTests(EntrypointFixture):
             for name, environment, message in self.rejection_cases():
                 with self.subTest(action=action, case=name):
                     self.assert_rejected(command, environment, message)
+
+
+class LehighDeployEntrypointTests(EntrypointFixture):
+    def setUp(self):
+        super().setUp()
+        registry_path = self.checkout / "sites/registry.json"
+        registry = json.loads(registry_path.read_text())
+        registry["sites"]["lehigh"]["home_assistant"] = self.lehigh_ha
+        registry_path.write_text(json.dumps(registry))
+        self.lehigh_identity.parent.mkdir(parents=True)
+        self.lehigh_identity.write_text("synthetic dedicated Lehigh identity\n")
+        self.lehigh_identity.chmod(0o600)
+        self.env.update(FIXTURE_HA_HOSTNAME=self.lehigh_ha["hostname"], FIXTURE_HA_ADDRESS=self.lehigh_ha["address"])
+        fixture_bootstrap = b"default_config:\n"
+        snapshot = self.base / "lehigh-snapshot.json"
+        snapshot.write_text(json.dumps({
+            "version": "2026.10.4", "dependencies": "0" * 64,
+            "bootstrap_hash": hashlib.sha256(fixture_bootstrap).hexdigest(),
+            "package_hash": "absent", "package": "",
+            "bootstrap": base64.b64encode(fixture_bootstrap).decode(),
+        }))
+        self.write_executable(self.bin / "uv", 'while [[ "$1" != python ]]; do shift; done\nshift\n'
+                              + 'exec ' + shlex.quote(str(self.python)) + ' "$@"\n')
+        self.write_executable(self.bin / "ssh", 'export FIXTURE_ALLOW_TRANSPORT=1\n'
+                              + 'export FIXTURE_EVENTS=' + shlex.quote(str(self.events)) + '\n'
+                              + shlex.join([sys.executable, "-B", str(self.base / "entrypoint_sentinel.py"), "ssh"])
+                              + ' "$@" || exit $?\ncat ' + shlex.quote(str(snapshot)) + '\n')
+
+    def test_real_just_selects_cabin_in_both_forms_and_previews_without_apply(self):
+        for selector, env in (((), {"SITE": "lehigh"}), (("SITE=lehigh",), {"SITE": "newark"})):
+            for recipe in ("deploy-dry-run", "deploy-dry-run-verbose"):
+                with self.subTest(selector=selector, recipe=recipe):
+                    result = self.run_command(self.just_command(*selector, recipe), env=env | {"HASS_TOKEN": "synthetic"})
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("Lehigh candidate", result.stdout)
+                    events = self.records(self.events)
+                    self.assertEqual([event["tool"] for event in events], ["ssh"])
+                    args = events[0]["args"]
+                    self.assertEqual(shlex.split(args[-1])[-1], "snapshot")
+                    self.assertIn("root@" + self.lehigh_ha["hostname"], args)
+                    self.assertEqual(args[args.index("-i") + 1], str(self.lehigh_identity))
+                    self.assertNotIn(self.lehigh_ha["address"], args)
+                    self.assertIn("IdentityAgent=none", args)
+
+    def test_default_newark_and_cabin_addon_refusal(self):
+        (self.bin / "just").unlink()
+        self.write_executable(self.bin / "just", 'if [[ "$*" == deploy-preflight ]]; then exit 0; fi\n'
+                              + 'exec ' + shlex.quote(self.just) + ' "$@"\n')
+        default = self.run_command(self.just_command("deploy", "printer", "--custom"),
+                                   env={"FIXTURE_NEWARK_ROUTE": "1"})
+        self.assertNotEqual(default.returncode, 0)
+        events = self.records(self.events)
+        self.assertEqual([event["tool"] for event in events], ["modules", "checkout-prepare", "wiki"])
+        self.assertEqual(events[-1]["args"], ["with-deployment", "--scope", "home-assistant", "--",
+                                              "just", "talos-deploy", "normal", "printer", "--custom"])
+        for recipe in ("deploy", "deploy-verbose", "deploy-dry-run", "deploy-dry-run-verbose"):
+            self.assert_rejected(self.just_command("SITE=lehigh", recipe, "printer"), {}, "Add-on and legacy")
+            self.assertEqual(self.records(self.dns_events), [])
+
+    def test_cabin_dns_identity_and_auth_fail_closed(self):
+        command = self.just_command("SITE=lehigh", "deploy-dry-run")
+        for mode in ("wrong", "mixed", "empty", "failed"):
+            self.assert_rejected(command, {"FIXTURE_DNS_MODE": mode}, "DNS does not match|hostname resolution failed")
+        self.assert_rejected(command, {"HASS_SSH_IDENTITY": str(self.identity)}, "identity override")
+        self.assert_rejected(command, {"HASS_CONFIG_REMOTE_DIR": "/other"}, "conflicts with SITE=lehigh")
+        self.assert_rejected(command, {"HASS_HOST": "root@foreign.invalid"}, "conflicts with SITE=lehigh")
+        self.lehigh_identity.unlink()
+        self.assert_rejected(command, {}, "Dedicated Lehigh key missing")
+        self.assertEqual(self.records(self.dns_events), [])
+        self.lehigh_identity.write_text("synthetic Lehigh identity\n")
+        self.lehigh_identity.chmod(0o600)
+        existing = (self.bin / "ssh").read_text()
+        (self.bin / "ssh").write_text(existing.replace("#!/bin/bash\n", "#!/bin/bash\nexport FIXTURE_SSH_AUTH_FAILURE=1\n"))
+        result = self.run_command(command)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("dedicated SSH authentication failed", result.stderr)
+        self.assertEqual([event["tool"] for event in self.records(self.events)], ["ssh"])
+
+    def test_apply_requires_an_explicit_reviewed_candidate(self):
+        package = self.checkout / "sites/lehigh/home-assistant/packages/smarthome.yaml"
+        package.write_text("input_boolean:\n  synthetic_pilot:\n    name: Pilot fixture\n")
+        for recipe in ("deploy", "deploy-verbose"):
+            result = self.run_command(self.just_command("SITE=lehigh", recipe))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("LEHIGH_DEPLOY_APPROVAL", result.stderr)
+            self.assertEqual([event["tool"] for event in self.records(self.events)], ["ssh"])
 
 
 class ShellTransportTests(EntrypointFixture):

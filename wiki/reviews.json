@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "59fd7f11f7742ed14aaa4ceb5e775bc0dca222558dc89bd1e261febef7e441e9",
-    "reason": "Documented the scoped Lehigh SOPS restore and verified its use with the selected cabin endpoint.",
+    "fingerprint": "11992d45e50b738207ec25406490891a1a140ad2c1b04bc5c93577488187293a",
+    "reason": "Documented the guarded Lehigh deployment, isolated matching-Core validation receipt and managed-file rollback.",
     "reviewed_at": "2026-12-07"
   },
   "media": {
