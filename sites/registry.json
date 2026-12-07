@@ -23,11 +23,12 @@
       "lan": "192.168.8.0/24",
       "gateway": "192.168.8.1",
       "home_assistant": {
-        "hostname": null,
-        "address": null,
+        "hostname": "homeassistant.cabindomain",
+        "address": "192.168.8.137",
+        "http_port": 80,
         "config_root": "sites/lehigh/home-assistant",
         "ssh_identity": "sites/lehigh/ssh/id_ed25519",
-        "commissioned": false
+        "commissioned": true
       },
       "unifi": {
         "host": "192.168.8.1",

@@ -17,7 +17,7 @@ failures; an interface match is not proof of HA identity or of a booted OS.
 | Selection | Place | LAN / gateway | Home Assistant | Configuration |
 | --- | --- | --- | --- | --- |
 | `newark` (default) | 300 Newark | `192.168.1.0/24` / `192.168.1.1` | `hass.home.arpa`, expected `192.168.1.163` | `new-hass-configs` |
-| `lehigh` | Cabin | `192.168.8.0/24` / `192.168.8.1` | Uncommissioned; address and hostname unset | `sites/lehigh/home-assistant` |
+| `lehigh` | Cabin | `192.168.8.0/24` / `192.168.8.1` | `http://homeassistant.cabindomain`, expected `192.168.8.137` | `sites/lehigh/home-assistant` |
 
 The Newark address is established inventory, not a fresh connectivity receipt.
 `hass.home.arpa` remains Newark's name from either LAN. `homeassistant.local`
@@ -27,7 +27,8 @@ controller setting is changed by choosing `SITE`.
 ## Home Assistant and deployment
 
 `ha-state`, `ha-call` and `ha-inventory` use the selected HA profile and its
-dedicated SSH key. Before authentication the shared API client checks that the
+dedicated SSH key. The registry defaults the HTTP port to 8123 and records
+port 80 for Lehigh. Before authentication the shared API client checks that the
 hostname resolves only to the registered address. A conflicting connection or
 identity override fails, and Lehigh cannot consume an ambient Newark
 `HASS_TOKEN`. An uncommissioned site fails before DNS or authentication.
@@ -42,13 +43,14 @@ used by legacy rsync recipes.
 
 ```sh
 SITE=newark just ha-state sensor.example
-SITE=lehigh just ha-inventory
+env -u HASS_TOKEN SITE=lehigh just --no-dotenv ha-inventory
 ```
 
-The second command is intentionally blocked until cabin commissioning records a
-verified HA endpoint. Inventory output belongs to the selected site's private
-directory; it no longer replaces the legacy Newark generator input files.
-Existing inventory snapshots remain in place.
+Use the same token removal and `--no-dotenv` for Lehigh `ha-state` and
+`ha-call` when the Mac has the Newark token in its environment or the root
+`.env`. Lehigh uses the dedicated SSH key. Inventory output belongs to the
+selected site's private directory and preserves the legacy Newark generator
+input files and existing inventory snapshots.
 
 The existing deployment, config fetch/reconciliation, Z-Wave, area/catalog,
 HomeKit reconciliation, NAS/DNS and private module workflows own Newark data.
@@ -120,16 +122,28 @@ does not install a connector, provision an API key or verify Lehigh API access.
 
 ## Cabin commissioning handoff
 
-December 6, 2026: this Mac's active `en0` reported `192.168.8.177/24`, matching
-Lehigh. The command sandbox denied the default-route and DHCP inspection and
-did not expose DNS configuration. Gateway/DNS behavior, Lenovo identity, booted
-OS and HA endpoint remain unverified. `checkout-prepare` was also denied access
-to update the external state directory; existing links were retained.
+Sign in to the Lehigh Home Assistant web interface as `smartcabin`. The
+dedicated SSH user is `root`.
 
-Next, verify the Mac's gateway and DNS, identify the Lenovo in the Lehigh
-controller and corroborate its hardware and booted OS locally. Only then record
-the cabin hostname/address in the registry and enable HA access. Any DNS or
-reservation change needs its concrete UniFi approval first.
+On December 6, 2026, the Mac verified `en0` on `192.168.8.0/24` and
+`192.168.8.1` as its default gateway, DHCP server and DNS resolver. Public
+DNS worked over UDP and TCP. The Lehigh resolver returned `NXDOMAIN` for
+`hass.home.arpa` and `wiki.home.arpa` over both transports, so the Newark HA
+profile stopped at hostname verification. No cross-site DNS repair was made.
+
+Safari reached the Lehigh client inventory through UniFi Site Manager. The
+cabin DNS name `homeassistant.cabindomain` points to a wired client on gateway
+LAN port 2 that UniFi labels `Hardkernel Odroid C2`. The Mac matched the
+client's Ethernet address and received its Home Assistant service advertisement
+on the cabin LAN. The Observer reported a connected, healthy, supported
+Supervisor, which identifies the supported Home Assistant OS installation.
+Ryan confirmed the Lenovo's Ethernet cable terminates at gateway LAN port 2.
+Home Assistant responded over the advertised HTTP port 80. The registry
+records the verified cabin endpoint. Ryan enrolled the dedicated Lehigh key
+in the official Terminal & SSH app and approved enabling TCP port 22. The Mac
+authenticated with that key and verified Home Assistant OS 18.4 on
+`generic-x86-64`. Any reservation or DNS change needs concrete approval under
+the UniFi policy.
 
 Continue the IH-OW103-101 pilot with only the new plug: verify supported LAN
 control, map both physical sockets, test each with plug-only Internet isolation,

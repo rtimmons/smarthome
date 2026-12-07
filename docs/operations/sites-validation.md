@@ -71,5 +71,34 @@ precedence. The cold code reviewer approved the revised code and independently p
 `just sites-test` (24 Python + 4 Node). The cold test reviewer accepted the
 revised offline plan and inspected results; overall release acceptance is
 withheld pending the remaining live and full-root checks.
-Live connectivity and the complete root release check remain required; the
-offline results must not be presented as satisfying those gates.
+Live connectivity and the complete root release check remained open at that
+checkpoint. The MacBook follow-up below records which checks closed.
+
+## MacBook follow-up — December 6, 2026
+
+| Check | Result |
+| --- | --- |
+| Checkout preparation | `just checkout-prepare` succeeded and preserved the existing external credentials. |
+| Site isolation | `just sites-test` passed all 24 Python and 4 Node tests. |
+| Root release checks | `just test` exited successfully, including the container build checks. Its Sonos discovery preflight reported unreachable multicast and broadcast from the cabin Mac. |
+| Lehigh client network | The Mac used `en0` at `192.168.8.177/24`. The default route, DHCP lease and system resolver each identified `192.168.8.1`. |
+| DNS from Lehigh | Public DNS resolved through the gateway over UDP and TCP. `hass.home.arpa` and `wiki.home.arpa` returned `NXDOMAIN` over both transports. The Newark HA preflight stopped at DNS, before authentication. |
+| Lehigh UniFi | The connected MCP registration lists Newark only. Read-only client inspection succeeded through Safari in UniFi Site Manager on the Lehigh console. |
+| Lenovo and booted OS | Ryan matched the physical Lenovo to Lehigh gateway LAN port 2, where UniFi reports the wired client for `homeassistant.cabindomain` at `192.168.8.137`. The Mac matched its Ethernet address. Home Assistant advertised and answered on port 80. The Observer reported a connected, healthy, supported Supervisor, consistent with Home Assistant OS. The registry records the verified endpoint. |
+| Lehigh SSH | Ryan enrolled the dedicated public key and approved enabling TCP port 22 in the official Terminal & SSH app. The Mac authenticated to the registered hostname with the dedicated key and read Home Assistant OS 18.4 on `generic-x86-64`. |
+| Outdoor plug and migration | The private Lehigh inventory succeeded with the Newark token excluded. It contained no match for the pilot plug, and read-only UniFi inspection did not identify it by model or brand. Pairing status, two-outlet LAN and WAN-isolation tests, and Apple Home and Siri acceptance remain pending. Write the existing-device migration plan after the pilot. |
+
+Later on December 6, Ryan paired the pilot plug in Geeni. A Tuya client first
+seen at pairing time appeared in the Lehigh controller, and both the Mac and
+the Lenovo reached its Tuya LAN port. After re-pairing in Smart Life, the
+pilot account linked one device to Home Assistant through a separate Tuya
+entry. Both outlet entities independently reported on and then returned to
+off through the cloud integration. The second outlet needed a longer
+acknowledgement window. Both sockets were empty during testing, so the
+physical socket mapping remains open.
+
+Ryan approved installing Tuya Local 2026.11.1 on Lehigh. The Mac verified
+the staged component archive, the Lenovo passed `ha core check`, and Core
+returned with the Tuya Local setup flow available. The Smart Life login for
+that flow is pending. The local outlet tests, WAN-isolation test, Apple Home
+pairing and Siri checks remain open.

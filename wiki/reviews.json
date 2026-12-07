@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "3ab1311b7237287629ef5edd79e9f21390f91f29fb851c1c40b14cb28b217073",
-    "reason": "Reviewed shared site registry, direct transport guards, selector precedence and key quoting, backup paths, setup behavior, validation record and offline tests; retained existing separately staged backup schedule documentation. Verified local Beads setup, native hooks, clean-checkout reconnect, and the private tracker in encrypted recovery.",
+    "fingerprint": "af3c0aa4bdbe0936c92418c46b2d2405f00d348704830184f4059f8f8ab0fbeb",
+    "reason": "Verify Lehigh\u2019s Lenovo by its physical gateway port and record its port 80 Home Assistant endpoint and pending SSH enrollment. Reviewed Beads setup, the disposable checkout redirect, and encrypted recovery coverage for the private tracker. Recorded the confirmed Lehigh web admin username and verified Terminal & SSH installation while human key enrollment remains pending. Verified the dedicated Lehigh SSH key, HAOS version, and private inventory with the Newark token excluded. Recorded the plug-only Geeni pairing and verified Lehigh-to-plug Tuya TCP reachability; Smart Life and local entity tests remain pending. Recorded independent cloud outlet checks and the approved Tuya Local installation and Lehigh Core restart.",
     "reviewed_at": "2026-12-06"
   },
   "media": {

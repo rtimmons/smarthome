@@ -14,6 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "sites/registry.json"
+DEFAULT_HA_HTTP_PORT = 8123
 
 
 class SiteError(ValueError):
@@ -47,6 +48,9 @@ def load_registry(path=REGISTRY):
         roots.add(ha["config_root"])
         if type(ha["commissioned"]) is not bool:
             raise SiteError(f"{name}: commissioned must be a boolean")
+        http_port = ha.get("http_port", DEFAULT_HA_HTTP_PORT)
+        if type(http_port) is not int or not 1 <= http_port <= 65535:
+            raise SiteError(f"{name}: invalid HA HTTP port")
         hostname, address = ha["hostname"], ha["address"]
         if hostname is not None and (
             not isinstance(hostname, str) or not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", hostname)
@@ -78,6 +82,8 @@ def context(site=None, *, env=None, registry=None, root=ROOT):
         raise SiteError("Controller state must remain outside the checkout")
     private = state / "tree/sites" / name
     ha = profile["home_assistant"]
+    http_port = ha.get("http_port", DEFAULT_HA_HTTP_PORT)
+    http_authority = ha["hostname"] if http_port == 80 else f"{ha['hostname']}:{http_port}"
     return {
         "site": name,
         "name": profile["name"],
@@ -87,7 +93,8 @@ def context(site=None, *, env=None, registry=None, root=ROOT):
         "ha_hostname": ha["hostname"],
         "ha_address": ha["address"],
         "ha_host": f"root@{ha['hostname']}" if ha["hostname"] else None,
-        "ha_server": f"http://{ha['hostname']}:8123" if ha["hostname"] else None,
+        "ha_http_port": http_port,
+        "ha_server": f"http://{http_authority}" if ha["hostname"] else None,
         "ha_config_root": str(root / ha["config_root"]),
         "ha_ssh_identity": str(state / "tree" / ha["ssh_identity"]),
         "private_root": str(private),
@@ -142,7 +149,8 @@ def require_ha(ctx, *, resolve=False):
         raise SiteError(f"{ctx['site']}: HA is uncommissioned. Verify the Lenovo, booted OS, hostname and address before enabling it in sites/registry.json.")
     if resolve:
         try:
-            addresses = {entry[4][0] for entry in socket.getaddrinfo(ctx["ha_hostname"], 8123, type=socket.SOCK_STREAM)}
+            answers = socket.getaddrinfo(ctx["ha_hostname"], ctx["ha_http_port"], type=socket.SOCK_STREAM)
+            addresses = {entry[4][0] for entry in answers}
         except OSError:
             raise SiteError(f"{ctx['site']}: HA hostname resolution failed; no credential or IP fallback.") from None
         if addresses != {ctx["ha_address"]}:

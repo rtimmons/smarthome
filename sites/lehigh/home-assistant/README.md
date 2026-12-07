@@ -1,7 +1,7 @@
 # Cabin Home Assistant configuration
 
-This directory belongs only to Lehigh. It deliberately contains no deployable
-configuration until the Lenovo and its booted OS have been verified.
+This directory belongs only to Lehigh. The site registry records the verified
+Lenovo endpoint. Deployable configuration follows the outdoor plug pilot.
 
 Do not copy Newark's `new-hass-configs`, device catalog, scenes, add-ons or paired
 HomeKit bridge here. Commission the two outlets of the new outdoor plug first,

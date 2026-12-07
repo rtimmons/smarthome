@@ -2,6 +2,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -27,6 +28,7 @@ class SiteTests(unittest.TestCase):
     def test_default_is_newark_even_when_lan_is_unknown(self):
         self.assertEqual(context(env=self.env)["site"], "newark")
         self.assertEqual(self.ctx()["ha_host"], "root@hass.home.arpa")
+        self.assertEqual(self.ctx()["ha_server"], "http://hass.home.arpa:8123")
 
     def test_invalid_site_has_no_default_or_path_fallback(self):
         for name in ("", "cabin", "LEHIGH", "../newark", "unknown"):
@@ -41,9 +43,29 @@ class SiteTests(unittest.TestCase):
         self.assertIn("/tree/sites/lehigh/ssh/", b["ha_ssh_identity"])
 
     def test_uncommissioned_lehigh_cannot_contact_ha(self):
+        self.registry["lehigh"]["home_assistant"].update(commissioned=False, hostname=None, address=None)
         with patch("config.socket.getaddrinfo") as dns, self.assertRaisesRegex(SiteError, "uncommissioned"):
             require_ha(self.ctx("lehigh"), resolve=True)
         dns.assert_not_called()
+
+    def test_cabin_http_port_controls_url_and_dns_preflight(self):
+        ha = self.registry["lehigh"]["home_assistant"]
+        ha.update(commissioned=True, hostname="cabin.example.invalid", address="192.168.8.50")
+        for port, authority in ((80, ha["hostname"]), (8080, f"{ha['hostname']}:8080")):
+            with self.subTest(port=port):
+                ha["http_port"] = port
+                ctx = self.ctx("lehigh")
+                self.assertEqual(ctx["ha_server"], f"http://{authority}")
+                answer = (socket.AF_INET, socket.SOCK_STREAM, 6, "", (ha["address"], port))
+                with patch("config.socket.getaddrinfo", return_value=[answer]) as dns:
+                    require_ha(ctx, resolve=True)
+                dns.assert_called_once_with(ha["hostname"], port, type=socket.SOCK_STREAM)
+
+    def test_invalid_http_port_is_rejected(self):
+        for port in (0, 65536, True, "80", None):
+            self.registry["lehigh"]["home_assistant"]["http_port"] = port
+            with self.subTest(port=port), self.assertRaisesRegex(SiteError, "invalid HA HTTP port"):
+                self.validate(self.registry)
 
     def test_site_subnets_and_keys_cannot_overlap(self):
         for mutation in ("lan", "key", "config", "credential", "address", "mdns"):

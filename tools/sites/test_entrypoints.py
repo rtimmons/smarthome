@@ -74,10 +74,14 @@ class EntrypointFixture(unittest.TestCase):
             if source.is_file():
                 shutil.copy2(source, self.base / source.name)
 
-        registry = json.loads((self.checkout / "sites/registry.json").read_text())
+        registry_path = self.checkout / "sites/registry.json"
+        registry = json.loads(registry_path.read_text())
         self.ha = registry["sites"]["newark"]["home_assistant"]
+        lehigh_ha = registry["sites"]["lehigh"]["home_assistant"]
+        lehigh_ha.update(commissioned=False, hostname=None, address=None)
+        registry_path.write_text(json.dumps(registry))
         self.identity = self.state / "tree" / self.ha["ssh_identity"]
-        self.lehigh_identity = self.state / "tree" / registry["sites"]["lehigh"]["home_assistant"]["ssh_identity"]
+        self.lehigh_identity = self.state / "tree" / lehigh_ha["ssh_identity"]
         self.identity.parent.mkdir(parents=True)
         self.identity.write_text("synthetic dedicated key; never valid for authentication\n")
         self.identity.with_suffix(".pub").write_text("synthetic public key\n")
