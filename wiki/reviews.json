@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "8be9415b3cb991b19018f3b7137402618584a0c2a34ec6a66ae7c98c96796f77",
-    "reason": "Reviewed the four added Lehigh HomeKit accessories, the Kitchen Countertop allowlist, and Smart Life fallback for the three legacy outlets.",
+    "fingerprint": "a1b63061f1a6e218fbf56309e68fb3d175e9ced024efae236e86ed62bd7e4300",
+    "reason": "Document the Lehigh legacy Tuya restart check, phone app contention and the Kitchen Foo power baseline",
     "reviewed_at": "2026-12-07"
   },
   "media": {

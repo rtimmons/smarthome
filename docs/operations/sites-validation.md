@@ -287,6 +287,16 @@ reported `unavailable` through the cloud integration. Authorize the Smart Life
 QR login in Lehigh’s Tuya Local setup and select only the pilot plug before
 testing local control.
 
+### Lehigh legacy outlet reconnect test
+
+December 7, 2026. With the three Tuya Local entries disabled, Kitchen Fancy,
+Cabin Light and Kitchen Foo reset new LAN sessions before receiving a request.
+After Smart Life and Geeni were closed on the iPhone, the same devices answered
+direct status reads using their existing protocol 3.1 settings. The retained
+Tuya Local entries then returned after a Home Assistant Core 2026.10.4 restart.
+The local Kitchen Foo diagnostics showed channels 1, 2, 3, 4 and 7 on before
+and after Core restarted. The strip stayed powered throughout.
+
 ### Lehigh Assist commissioning
 
 December 6, 2026. Over the verified Lehigh LAN connection, the built-in Home

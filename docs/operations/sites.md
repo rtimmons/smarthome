@@ -135,10 +135,15 @@ dimmable light with white-temperature control. Cabin Light, Kitchen Fancy
 and Kitchen Countertop have individual outlet controls. Kitchen Countertop
 uses channel 3 of the Kitchen Foo strip. The other strip controls are
 disabled in Home Assistant, and the strip remains available in Smart Life.
-The three migrated outlet controls currently use the existing Smart Life
-cloud integration. Their Tuya Local entries are retained and disabled after
-the older devices failed to reconnect following a Core restart. Dining Nook
-runs through Tuya Local.
+The three outlets use Tuya Local 3.1. Their Smart Life cloud entities are
+retained and disabled in Home Assistant. Dining Nook also uses Tuya Local.
+
+Close Smart Life and Geeni on phones connected to the cabin LAN before a
+Core restart. If the outlets show unavailable afterward, close the apps and
+reload the affected Tuya Local entries. A phone app can occupy a device's
+local connection. Check Kitchen Foo's local channel states before and after
+maintenance, and use only Kitchen Countertop for switch tests.
+
 On the December 6 cabin bootstrap, the one-time include adds the following
 mapping. The existing frontend themes, `automations.yaml`,
 `scripts.yaml` and `scenes.yaml` includes stay in place.
