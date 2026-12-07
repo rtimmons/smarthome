@@ -332,6 +332,7 @@
         "git-host/README.md",
         "docs/setup/disposable-checkout.md",
         "docs/operations/sites.md",
+        "docs/operations/lehigh-device-setup.md",
         "docs/operations/sites-validation.md"
       ]
     }

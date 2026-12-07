@@ -24,6 +24,9 @@ identifies Newark. Select the cabin with `SITE=lehigh` and its registered
 hostname. Choosing `SITE` changes only the tools' destination. Keep
 `homeassistant.local` out of site selection.
 
+Use [Lehigh device setup](lehigh-device-setup.md) to pair and test a new
+compatible iHome, Geeni or Merkury device from the cabin network.
+
 ## Access paths
 
 Use the trusted LAN at each site for direct HA administration, SSH, and
@@ -130,13 +133,14 @@ key, API token, host or browser session.
 The Lehigh package defines Kitchen Lights as a native light group for the 14
 Tuya Local kitchen fixtures, with group brightness and color control. The cabin
 HomeKit bridge exports Kitchen Lights as one accessory alongside the two
-physically verified FlowDec6 Tuya Local outlets. Dining Nook is a separate
-dimmable light with white-temperature control. Cabin Light, Kitchen Fancy
-and Kitchen Countertop have individual outlet controls. Kitchen Countertop
-uses channel 3 of the Kitchen Foo strip. The other strip controls are
-disabled in Home Assistant, and the strip remains available in Smart Life.
-The three outlets use Tuya Local 3.1. Their Smart Life cloud entities are
-retained and disabled in Home Assistant. Dining Nook also uses Tuya Local.
+physically verified FlowDec6 Tuya Local outlets. Their bridge entries remain
+in place while the plug is out of use. Dining Nook is a separate dimmable
+Tuya Local light with white-temperature control. Cabin Light, Kitchen Fancy
+and Kitchen Countertop have individual Tuya Local 3.1 outlet controls, with
+their matching cloud entities disabled. Kitchen Countertop and Kitchen
+Seating use Kitchen Foo channels 3 and 4 respectively. Both are enabled in
+Home Assistant. Only Countertop is on the bridge. The other strip controls
+are disabled in Home Assistant.
 Kitchen Under Cabinet uses a Merkury MI-WW102 outlet through Tuya Local 3.1.
 Spiral Lamp uses a Merkury BW904 bulb through Tuya Local 3.3. The bridge
 exports each separately.
@@ -303,10 +307,12 @@ Geeni, iHome and Alexa serve Lehigh only.
 The [outdoor plug pilot](sites-validation.md#flowdec6-local-control-and-first-package-deployment)
 verified both sockets over the LAN and through the separate cabin HomeKit
 bridge. Apple Home worked with the tested devices denied Internet. Siri worked
-on the normal connection, and offline Siri remains unverified. Follow the
-private crosswalk and `smarthome-90w` for the existing-device rollout. The
-[Assist commissioning sequence](#lehigh-assist) covers the cabin voice
-replacement separately.
+online and failed to resolve the outlet names during the offline test.
+`smarthome-02t` tracks the offline Siri follow-up. For existing-device
+migration, see `smarthome-90w` and the private crosswalk at
+`sites/_shared/migration/geeni-alexa/crosswalk.md` in the external smarthome
+state tree. The [Assist commissioning sequence](#lehigh-assist) covers local
+voice and timer tests.
 
 ### Lehigh Assist
 

@@ -6,7 +6,8 @@ Use this guide to understand the house, find the right application, and decide w
 
 | I want to… | Start here |
 | --- | --- |
-| Find a device's room or confirm its mapping | [Rooms and device locations](rooms.md), then the [room catalog](wiki-reference:rooms) |
+| Find a Newark device's room or confirm its mapping | [Rooms and device locations](rooms.md), then the [Newark room catalog](wiki-reference:rooms) |
+| Pair a cabin device (iHome, Geeni or Merkury) | [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) |
 | Change a room’s lighting | [Dashboard and controls](dashboard.md), then [lighting](lighting.md) |
 | Play music or change speaker groups | [Audio](audio.md) |
 | Check temperature or heat-pump fans | [Climate and fans](integrations.md) |
@@ -21,14 +22,15 @@ Use this guide to understand the house, find the right application, and decide w
 | --- | --- | --- |
 | Wiki name fails | Try [numeric access](http://192.168.1.66/) on the home network | [Network](network.md) |
 | Dashboard fails | Open Home Assistant; check whether the whole app or one control fails | [Dashboard](dashboard.md) |
-| One light misses a scene | Check the [configured exclusions](wiki-reference:devices) before retrying | [Lighting](lighting.md) |
+| A Newark light misses a scene | Check the [Newark device catalog and exclusions](wiki-reference:devices) before retrying | [Lighting](lighting.md) |
 | Music plays in the wrong room | Inspect the selected room and group before another grouping request | [Audio](audio.md) |
 | Download, import or copy stalls | Identify the stuck step and preserve its current state | [Media troubleshooting](media/usenet.md#troubleshooting) |
 | A label may have printed | Check the physical printer before resubmitting | [Printing](printing.md) |
 
 ## Open the right application
 
-- [Home Assistant](http://192.168.1.163:8123/) — use its sidebar for the dashboard and installed apps.
+- [Newark Home Assistant](http://192.168.1.163:8123/) — use its sidebar for the dashboard and installed apps.
+- [Lehigh Home Assistant](http://homeassistant.cabindomain/) — open from the cabin network.
 - [Seerr](http://seerr.home.arpa/) — explicit movie and TV requests, using Plex sign-in.
 - [Plex](http://plex.home.arpa/web/) — choose the appropriate NAS or Remote library.
 - [NAS copies](https://catalog.home.rytim.com/) — selectively copy canonical media to local storage.

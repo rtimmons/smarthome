@@ -10,6 +10,8 @@ HomeKit reconciliation and private infrastructure modules require Newark.
 Generic HA reads use the selected site's verified endpoint. Follow the
 [multi-site runbook](../../docs/operations/sites.md#deploy-the-lehigh-package)
 for cabin deployment and rollback.
+Use [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) for
+cabin pairing, local control and device-level recovery.
 
 Use `just setup` for the pinned runtimes and `just dev` for local development. Validate the affected component with `just test <addon>` and use the documented deployment recipes. A backup of source does not replace backups of application state.
 

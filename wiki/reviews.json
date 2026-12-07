@@ -10,9 +10,9 @@
     "reviewed_at": "2026-12-06"
   },
   "home": {
-    "fingerprint": "849087d74f029f602ea4196fd1c39de75b6f3c27b64ca71e002caf70e9959e02",
-    "reason": "Documented the three private checkout requirements and the workspace setup entry point",
-    "reviewed_at": "2026-11-14"
+    "fingerprint": "35ebcf7102f1e572f008db0db7464d800090b0f8a39d75597e90c64484df9076",
+    "reason": "Added the cabin device pairing entry and labeled the separate Home Assistant sites and Newark device catalog.",
+    "reviewed_at": "2026-12-07"
   },
   "integrations": {
     "fingerprint": "03062549754be38137ab2834ea41a18025864bc28ff68c1224e18e117bd8affe",
@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-06"
   },
   "lighting": {
-    "fingerprint": "0b85af710f53a8e84fc6f124fd7057a3dd02c0b6c7d163c6637e91129e1f0cb4",
-    "reason": "Reviewed selected-site HA client, isolated inventory outputs, canonical hostname and key checks, Newark-only Z-Wave commands and offline transport coverage.",
-    "reviewed_at": "2026-12-06"
+    "fingerprint": "99f0ad28dc972dda174ffae30578ce920dc86acd86a8469f786c7e3d81f0cbfe",
+    "reason": "Pointed cabin lighting to its own device setup guide and scoped the existing device catalog and scene commands to Newark.",
+    "reviewed_at": "2026-12-07"
   },
   "maintenance": {
-    "fingerprint": "7acccd6f476669425bc3062688fd4266f3f7420be17a412ef89fd144c0af0ec7",
-    "reason": "Review the two new Lehigh Tuya Local controls, model profiles and separate HomeKit accessories",
+    "fingerprint": "346ee22d9754f30a015e0a601e274412b257462e986eb3fde5fd71441812bd29",
+    "reason": "Verified the cabin setup against Tuya Local and the rapid and slow pairing receipts, linked guarded HomeKit recovery, and scoped the generated Newark references.",
     "reviewed_at": "2026-12-07"
   },
   "media": {

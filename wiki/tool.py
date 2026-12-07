@@ -190,8 +190,9 @@ def table(headers, rows):
 
 
 REFERENCE_PAGES = {
-    "Overview": "index.md", "Services": "services.md", "Rooms and areas": "rooms.md", "Devices": "devices.md",
-    "Scenes": "scenes.md", "Controls and automations": "controls.md", "DNS policy": "network.md",
+    "Overview": "index.md", "Services": "services.md", "Rooms and areas": "rooms.md",
+    "Newark devices": "devices.md", "Newark scenes": "scenes.md",
+    "Newark controls and automations": "controls.md", "DNS policy": "network.md",
     "Documentation coverage": "coverage.md", "Deployment evidence": "deployments.md",
 }
 
@@ -246,7 +247,7 @@ def export_reference(stage, data, revision):
               table(["Service", "Source directory", "Desired status", "HA sidebar", "Network", "Ports", "Dependencies"], services))
     generated("rooms.md", "Rooms and device areas", ["home-model/rooms.json", "home-model/device-catalog.json", "home-model/area-verification.json", "home-model/speaker-name-verification.json"], render_rooms(model, table))
     area_names = {a["id"]: a["name"] for a in model.get("rooms", {}).get("areas", [])}
-    generated("devices.md", "Lighting device catalog", ["new-hass-configs/config-generator/src/devices.ts", "new-hass-configs/config-generator/src/scenes.ts", "docs/operations/zwave-product-catalog.json"],
+    generated("devices.md", "Newark lighting device catalog", ["new-hass-configs/config-generator/src/devices.ts", "new-hass-configs/config-generator/src/scenes.ts", "docs/operations/zwave-product-catalog.json"],
               "[Browse all devices by physical room](rooms.md), including speakers, climate, sensors and unconfirmed locations. "
               "This table lists the logical lighting targets and wall-switch aliases. Physical area never expands a scene's target list.\n\n" +
               "Logical names can alias the same entity. All-off membership below comes from the actual scene generator, "
@@ -259,7 +260,7 @@ def export_reference(stage, data, revision):
               table(["Manufacturer / product", "Entity", "Physical area"],
                     [[p["manufacturer"] + " / " + p["label"], r["entityId"], area_names.get(r["areaId"], "Unassigned")]
                      for p in model.get("products", []) for r in p["references"]]))
-    scene_body = "Use these fast-scene scripts for operation. Targets and desired states use the same generator as deployment, "
+    scene_body = "Use these fast-scene scripts at Newark. Targets and desired states use the same generator as deployment, "
     scene_body += "after static exclusions and entity deduplication, before live health/mismatch filtering. Brightness is 0–255.\n\n"
     scene_body += "\n".join(f"- [{s['name']}](#{s['id'].replace('_', '-')})" for s in model["scenes"]) + "\n\n"
     for scene in model["scenes"]:
@@ -269,8 +270,8 @@ def export_reference(stage, data, revision):
         if scene["omitted"]:
             scene_body += "\nDeclared names omitted by exclusion or entity deduplication: " + ", ".join(f"`{s}`" for s in scene["omitted"]) + ".\n"
         scene_body += "\n"
-    generated("scenes.md", "Scenes and rooms", ["new-hass-configs/config-generator/src/scenes.ts", "new-hass-configs/config-generator/src/scene-generation.ts"], scene_body)
-    generated("controls.md", "Controls and automations", ["new-hass-configs/config-generator/src/automations.ts", "new-hass-configs/config-generator/src/automation-generation.ts"],
+    generated("scenes.md", "Newark scenes and rooms", ["new-hass-configs/config-generator/src/scenes.ts", "new-hass-configs/config-generator/src/scene-generation.ts"], scene_body)
+    generated("controls.md", "Newark controls and automations", ["new-hass-configs/config-generator/src/automations.ts", "new-hass-configs/config-generator/src/automation-generation.ts"],
               "This table covers the TypeScript registry. Webhook identifiers and action payloads are deliberately omitted. "
               "Mode is the generated mode: interactive scene callers use restart even when a definition says single. "
               "Manual YAML, package and UI-owned automations are outside this table; see the climate and maintenance guides.\n\n" +

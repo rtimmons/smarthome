@@ -88,6 +88,9 @@ checkpoint. The MacBook follow-up below records which checks closed.
 | Lehigh SSH | Ryan enrolled the dedicated public key and approved enabling TCP port 22 in the official Terminal & SSH app. The Mac authenticated to the registered hostname with the dedicated key and read Home Assistant OS 18.4 on `generic-x86-64`. |
 | Outdoor plug and migration | The private Lehigh inventory succeeded with the Newark token excluded. It contained no match for the pilot plug, and read-only UniFi inspection did not identify it by model or brand. Pairing status, two-outlet LAN and WAN-isolation tests, and Apple Home and Siri acceptance remain pending. Write the existing-device migration plan after the pilot. |
 
+Follow [Lehigh device setup](lehigh-device-setup.md) for current pairing steps.
+The following records describe the December 6 and 7 pilot and migration.
+
 Later on December 6, Ryan paired the pilot plug in Geeni. A Tuya client first
 seen at pairing time appeared in the Lehigh controller, and both the Mac and
 the Lenovo reached its Tuya LAN port. After re-pairing in Smart Life, the
@@ -282,15 +285,32 @@ and compare overlapping results from both sort directions.
 The private crosswalk is at
 `sites/_shared/migration/geeni-alexa/crosswalk.md` under the external smarthome
 state directory. It links the source receipts and lists the outstanding
-confirmations. In a later read, both outlet entities for the outdoor pilot
-reported `unavailable` through the cloud integration. Authorize the Smart Life
-QR login in Lehigh’s Tuya Local setup and select only the pilot plug before
-testing local control.
+confirmations. Before the December 7 local-control test, both outdoor pilot
+outlets reported `unavailable` through the cloud integration. The
+[FlowDec6 local-control record](#flowdec6-local-control-and-first-package-deployment)
+documents the subsequent test. Use [Lehigh device setup](lehigh-device-setup.md)
+for current onboarding.
+
+### Lehigh kitchen light pairing
+
+December 7, 2026. Thirteen of the fourteen shared-switch fixtures enrolled
+on the first Smart Life pass. The missing fixture still fast-flashed after
+an ordinary power cycle. Manual rapid-blink Wi-Fi setup recovered that one
+without resetting the shared switch again. All fourteen fixtures accepted
+local on/off in Tuya Local. The Lehigh Cabin Bridge exported one Kitchen
+Lights group and retained the two pilot accessories. The signed package
+baseline was `b7445966`. The device-only WAN check remains in
+`smarthome-90w.10`.
 
 ### Lehigh legacy outlet reconnect test
 
-December 7, 2026. With the three Tuya Local entries disabled, Kitchen Fancy,
-Cabin Light and Kitchen Foo reset new LAN sessions before receiving a request.
+December 7, 2026. Kitchen Foo joined Smart Life through the model's
+slow-blink hotspot after rapid-blink pairing timed out. This was a
+coordinated migration of an installed strip with protected loads.
+
+During the reconnect test, with the three Tuya Local entries disabled,
+Kitchen Fancy, Cabin Light and Kitchen Foo reset new LAN sessions before
+receiving a request.
 After Smart Life and Geeni were closed on the iPhone, the same devices answered
 direct status reads using their existing protocol 3.1 settings. The retained
 Tuya Local entries then returned after a Home Assistant Core 2026.10.4 restart.

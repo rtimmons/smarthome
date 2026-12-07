@@ -1,8 +1,9 @@
 # Lighting and automation
 
-This lighting model describes 300 Newark. Its scene and Z-Wave maintenance
-commands are Newark-only. The cabin has a separate
-[site configuration](../../docs/operations/sites.md) and no imported scenes.
+The lighting model, [device catalog](wiki-reference:devices), scene commands
+and Z-Wave maintenance in this guide apply to 300 Newark. At the cabin, follow
+[Lehigh device setup](../../docs/operations/lehigh-device-setup.md) to pair
+and test a light or outlet.
 
 Room controls select desired lighting states. The repository’s TypeScript model generates Home Assistant scenes, automation triggers, and the scripts that apply them.
 
