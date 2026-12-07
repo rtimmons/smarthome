@@ -162,16 +162,16 @@ and compare overlapping results from both sort directions.
   and off. That group contains seven plug entries and one unresponsive light.
   The 30-day activity view showed no routine runs. The alarm and timer screens
   showed no configured alarms or active timers at capture. Preserve kitchen light
-  control and timers. Confirm which other routines, skills and music functions
-  Ryan uses before retiring them.
+  control and timers in Home Assistant. Review the two routine phrases and
+  their intended lighting loads before recreating them.
 - The latest Alexa Your Skills view showed 20 enabled entries, four flagged for
-  attention and zero Blueprints. The mirrored list repeatedly returned to the
-  top. Capture the rest of the enabled list directly on the iPhone and confirm
-  the music group’s speakers if it is in use.
+  attention and zero Blueprints. Ryan confirmed that Alexa will be retired in
+  favor of Home Assistant and no skills need to carry forward. The partial
+  skills capture remains as historical evidence.
 - Alexa identified two VeSync outlets, a Ring lighting group and a Ring
-  transformer. Confirm the physical models and loads and verify any required
-  local control before retiring their vendor controls. Resolve duplicate speaker
-  registrations and match the remaining lighting loads before planning a wave.
+  transformer. During each device wave, confirm the physical models and loads
+  and verify any required local control before changing pairings or retiring
+  vendor controls.
 
 The private crosswalk is at
 `sites/_shared/migration/geeni-alexa/crosswalk.md` under the external smarthome
@@ -180,6 +180,18 @@ confirmations. In a later read, both outlet entities for the outdoor pilot
 reported `unavailable` through the cloud integration. Authorize the Smart Life
 QR login in Lehigh’s Tuya Local setup and select only the pilot plug before
 testing local control.
+
+### Lehigh Assist preflight
+
+December 6, 2026. Over the verified Lehigh LAN connection, the built-in Home
+Assistant conversation agent answered a text request for the current time.
+Core 2026.10.4 on the Lenovo had one Assist pipeline with no speech-to-text
+or text-to-speech engine, no installed voice apps, and no registered lights or
+Assist satellites. The app store lists Speech-to-Phrase, Piper and Whisper as
+available. The Lenovo has a Bluetooth adapter and an enabled Bluetooth
+integration. Both outdoor pilot cloud outlet entities still reported
+`unavailable`. Follow the [Assist commissioning sequence](sites.md#lehigh-assist)
+for speech, the first verified kitchen load and audible timer acceptance.
 
 ## Release gates
 

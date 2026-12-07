@@ -224,10 +224,47 @@ Geeni, iHome and Alexa serve Lehigh only.
 Continue the IH-OW103-101 pilot with only the new plug: verify supported LAN
 control, map both physical sockets, test each with plug-only Internet isolation,
 record onboarding cloud dependencies, create the separate cabin HomeKit bridge
-and test Siri. Then write the existing-device migration sequence and stop.
-That plan must distinguish Siri from a separately tested local voice path for
-lights and timers. Neither plug commissioning nor existing-device migration is
-part of this repository preparation.
+and test Siri. Then write the existing-device migration sequence and stop
+before the first wave. The [Assist commissioning sequence](#lehigh-assist)
+covers the cabin voice replacement separately.
+
+### Lehigh Assist
+
+Retire Alexa after Home Assistant takes over cabin light control and kitchen
+timers. Alexa skills have no replacement requirement. Use the built-in Home
+Assistant conversation agent, local Speech-to-Phrase and Piper for the initial
+English pipeline. Evaluate local Whisper if named timers or required phrases
+fail with Speech-to-Phrase. The cabin's Core 2026.10.4 supports voice timers on
+a compatible satellite. The dashboard timer list in Core 2026.12 is optional.
+[Local Assist setup](https://www.home-assistant.io/voice_control/voice_remote_local_assistant/) ·
+[Voice timer commands](https://www.home-assistant.io/voice_control/builtin_sentences/#timers) ·
+[Core 2026.12 timer changes](https://www.home-assistant.io/blog/2026/12/02/release-202612/#your-voice-timers-now-in-home-assistant)
+
+1. On the Lehigh Lenovo, use a fresh configuration backup before installing
+   the speech apps. Add both Wyoming services and create a dedicated Assist
+   pipeline. Assign a timer-capable voice satellite to the Kitchen and select
+   that pipeline. Start with one satellite. Home Assistant Voice Preview
+   Edition can be onboarded from a browser over the Lenovo's Bluetooth
+   adapter. Use text Assist to check intent handling while preparing the audio
+   path. [Satellite onboarding](https://voice-pe.home-assistant.io/)
+2. Review Assist's automatic exposure setting and current exposures before
+   adding the first verified lighting load. Expose reviewed lights and scripts
+   individually. Exclude the strip master, non-lighting outlets, appliance and
+   speaker power feeds, smart-bulb power feeds and duplicate cloud entities.
+   Review the two legacy routine phrases and their intended light targets
+   before creating any replacement automation.
+   [Assist entity exposure](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/)
+3. From the Kitchen satellite, turn one verified light on and off, then check
+   the reviewed Kitchen group after its members are migrated. Start a short
+   timer, ask for its status and verify the audible expiry. Start another and
+   cancel it. Repeat with WAN unavailable for the tested path and the cabin
+   LAN intact. Record the physical light and timer results before retiring
+   Alexa. Test Apple Home and Siri against the separate cabin bridge.
+4. Keep Alexa available through the acceptance window. If the voice trial
+   fails, restore the previous Assist exposure settings and remove only the
+   trial pipeline and any apps or satellite added solely for it. Follow the
+   [Lehigh recovery procedure](#lehigh-configuration-and-recovery) if a
+   configuration restore is needed.
 
 ## Offline verification
 
