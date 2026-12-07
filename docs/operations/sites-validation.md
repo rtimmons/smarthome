@@ -181,7 +181,7 @@ reported `unavailable` through the cloud integration. Authorize the Smart Life
 QR login in Lehigh’s Tuya Local setup and select only the pilot plug before
 testing local control.
 
-### Lehigh Assist preflight
+### Lehigh Assist commissioning
 
 December 6, 2026. Over the verified Lehigh LAN connection, the built-in Home
 Assistant conversation agent answered a text request for the current time.
@@ -190,8 +190,22 @@ or text-to-speech engine, no installed voice apps, and no registered lights or
 Assist satellites. The app store lists Speech-to-Phrase, Piper and Whisper as
 available. The Lenovo has a Bluetooth adapter and an enabled Bluetooth
 integration. Both outdoor pilot cloud outlet entities still reported
-`unavailable`. Follow the [Assist commissioning sequence](sites.md#lehigh-assist)
-for speech, the first verified kitchen load and audible timer acceptance.
+`unavailable`.
+
+Later that evening, a new protected Supervisor partial backup passed the
+off-device SHA-256 and dry-run restore checks. The Lenovo then started
+Speech-to-Phrase 1.4.5 and Piper 2.5.5 with automatic startup. Both Wyoming
+integrations loaded. **Lehigh Local** uses those engines and the built-in
+Home Assistant conversation agent. The existing preferred assistant stayed
+selected. An audio test sent a generated time question through **Lehigh Local**.
+Speech-to-Phrase transcribed the question, Home Assistant returned the time,
+and Piper produced a playable audio response on the LAN.
+
+The archive and test receipt are under the external Lehigh
+`backups/lehigh-before-assist-20261207T023233Z` directory. The kitchen
+satellite, the first verified kitchen light, audible timer tests, and WAN-loss
+acceptance remain open in the
+[Assist commissioning sequence](sites.md#lehigh-assist).
 
 ## Release gates
 

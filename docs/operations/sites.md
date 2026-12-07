@@ -240,13 +240,13 @@ a compatible satellite. The dashboard timer list in Core 2026.12 is optional.
 [Voice timer commands](https://www.home-assistant.io/voice_control/builtin_sentences/#timers) ·
 [Core 2026.12 timer changes](https://www.home-assistant.io/blog/2026/12/02/release-202612/#your-voice-timers-now-in-home-assistant)
 
-1. On the Lehigh Lenovo, use a fresh configuration backup before installing
-   the speech apps. Add both Wyoming services and create a dedicated Assist
-   pipeline. Assign a timer-capable voice satellite to the Kitchen and select
-   that pipeline. Start with one satellite. Home Assistant Voice Preview
-   Edition can be onboarded from a browser over the Lenovo's Bluetooth
-   adapter. Use text Assist to check intent handling while preparing the audio
-   path. [Satellite onboarding](https://voice-pe.home-assistant.io/)
+1. Assign one timer-capable voice satellite to the Kitchen and select
+   **Lehigh Local**. Home Assistant Voice Preview Edition can be onboarded
+   from a browser over the Lenovo's Bluetooth adapter. If rebuilding the
+   pipeline, take a fresh configuration backup, start the Speech-to-Phrase
+   and Piper apps, add both Wyoming integrations, and select them in a
+   dedicated pipeline with the built-in Home Assistant conversation agent.
+   [Satellite onboarding](https://voice-pe.home-assistant.io/)
 2. Review Assist's automatic exposure setting and current exposures before
    adding the first verified lighting load. Expose reviewed lights and scripts
    individually. Exclude the strip master, non-lighting outlets, appliance and
@@ -261,8 +261,9 @@ a compatible satellite. The dashboard timer list in Core 2026.12 is optional.
    LAN intact. Record the physical light and timer results before retiring
    Alexa. Test Apple Home and Siri against the separate cabin bridge.
 4. Keep Alexa available through the acceptance window. If the voice trial
-   fails, restore the previous Assist exposure settings and remove only the
-   trial pipeline and any apps or satellite added solely for it. Follow the
+   fails, restore the previous Assist exposure settings and remove the
+   **Lehigh Local** pipeline and any integrations, apps or satellite added
+   solely for it. Follow the
    [Lehigh recovery procedure](#lehigh-configuration-and-recovery) if a
    configuration restore is needed.
 

@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "d4954ec1438b9af47f2cf0e5033146728244dec27d0e8838114d727ecbbcb4dd",
-    "reason": "Record the Lehigh Alexa retirement scope and verified Assist preflight, with local speech and timer acceptance steps.",
+    "fingerprint": "bd798bf19bb7c3e4a90850ce1ebe917366abf7703668a4b9b94171e43ccfa09b",
+    "reason": "Record the verified Lehigh Local speech pipeline, recovery backup and remaining kitchen acceptance checks.",
     "reviewed_at": "2026-12-07"
   },
   "media": {
