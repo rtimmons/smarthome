@@ -10,16 +10,27 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   Preserve the separate master `~/.config/smarthome/recovery.agekey`; see
   `docs/setup/disposable-checkout.md`. Never clean the external state directory.
 - Default to `just` recipes and the provided env wrappers (`.venv`, `nvm`) instead of ad-hoc commands.
-- You start in a sandbox; ask before taking the git lock (`git add`, etc.).
+- You start in a sandbox. Authorized Beads-tracked work carries standing
+  permission to stage its scoped changes and create signed commits, including
+  the Git locks those operations take. Ask before taking a Git lock outside
+  that scope. Use the applicable sandbox mechanism for Git writes.
 - Agent commits must use the dedicated, Git-ignored SSH signing key `.ssh/id_ed25519_codex_git_signing`, never Ryan's personal signing identity or SSH agent. From the repository root, use `git -c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.signingkey="$PWD/.ssh/id_ed25519_codex_git_signing" -c commit.gpgsign=true commit ...` (apply the same overrides to other operations that create signed commits). Preserve the user's normal Git configuration and author metadata. If this key is missing, create a dedicated Ed25519 signing key there; never fall back to a personal key or reuse infrastructure access keys. Keep its private key untracked.
 - Runtimes are pinned by `.nvmrc` (Node) and `.python-version` (Python); use the self-contained nvm/pyenv installed by `just setup`.
-- “Prepare to commit” means: stage your changes (with permission), run `just test`, and drop the proposed commit message in `./msg` without staging that file.
+- “Prepare to commit” means stage the scoped changes, run `just test`, and drop the proposed commit message in `./msg` without staging that file.
 
 ## Beads workflow
 
-- Use the local Beads tracker for durable repository tasks, blockers, and handoffs. Follow the [Beads workflow](.beads/WORKFLOW.md). Keep canonical runbooks and configuration in their existing locations. Use `bd remember` for a small amount of reusable working context, and date any operational observation.
+- Track all repository work in local Beads. Start each meaningful increment
+  with an existing or new bead, and record blockers and handoffs there. Follow
+  the [Beads workflow](.beads/WORKFLOW.md). Keep canonical runbooks and
+  configuration in their existing locations. Use `bd remember` for a small
+  amount of reusable working context, and date any operational observation.
+- Commit completed, validated repository changes before closing a bead or
+  handing off a finished increment on an open bead. Record the signed commit
+  SHA and validation in the bead. For work with no Git changes, close the bead
+  with its verified result.
 - Run `just beads-init` on first use or after cleaning or restoring a checkout. Reuse hook-loaded context, or run `bd prime` if it is missing or stale. The local Dolt store is authoritative and private. Keep its issues, memories, exports, and backups out of Git and off remotes. The tracker covers this workspace. Independent modules retain their own issue and Git policies.
-- Use an ordinary scoped request for one meaningful increment. `start` enables [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative. `resume` or `keep going` continues that initiative, and `stop` reconciles it for handoff. These commands leave the Git lock approval, signing, module sequencing, and live-operation authorization rules in force.
+- Use an ordinary scoped request for one meaningful increment. `start` enables [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative. `resume` or `keep going` continues that initiative, and `stop` reconciles it for handoff. Follow the same Git scope, signing, module sequencing, and live-operation authorization rules for each command.
 - Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
 
 ## Paired printer repository and private infrastructure modules
@@ -33,10 +44,11 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   its Justfile. `directory` is the Home Assistant add-on path and symlinks to the
   complete add-on inside `identity-infra`.
 - For shared changes, validate the combined working trees with `just test` and
-  the affected module's checks. Ask before writing Git indexes. Stage explicit
-  paths and review the complete diff, filenames and proposed message in each
-  repo for credentials and media identifiers. When preparing messages, preserve
-  any existing untracked `msg`.
+  the affected module's checks. The standing staging and commit permission
+  covers scoped private-module changes tracked in a workspace bead. Stage
+  explicit paths and review the complete diff, filenames and proposed message
+  in each repo for credentials and media identifiers. When preparing messages,
+  preserve any existing untracked `msg`.
 - When commits are authorized, sign each with the repository-local agent key
   described above. For modules use `git -C <module>` and the same absolute
   signing-key path. Commit affected private modules first and reference their

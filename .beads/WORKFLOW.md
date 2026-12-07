@@ -1,6 +1,6 @@
 # Beads workflow
 
-[Repository policy](../AGENTS.md) defines authority, verification, and live-operation rules. Use Beads for durable task state and reuse hook-loaded context. Run `bd prime` when that context is missing or stale, and `bd where` to confirm which tracker is active.
+[Repository policy](../AGENTS.md) defines authority, verification, and live-operation rules. Track all repository work in Beads and reuse hook-loaded context. Run `bd prime` when that context is missing or stale, and `bd where` to confirm which tracker is active.
 
 ## Scoped work
 
@@ -11,10 +11,22 @@ Before the first write, choose a unique actor such as `codex-<session-id>-<worke
 ```sh
 bd show <id>
 bd --actor <actor> update <id> --claim
-bd --actor <actor> close <id> --reason="Completed: result and acceptance evidence"
 ```
 
 Use focused checks that exercise the changed behavior. Delegate only for useful independent progress or to resolve a concrete review question. Give each worker explicit ownership, a candidate or base when relevant, and the expected evidence. Choose the model and effort according to the uncertainty and consequences. Reuse checks on the same candidate unless its relevant environment changed or a concrete concern calls for another run.
+
+## Commit and close out
+
+Scoped Beads-tracked work carries standing permission to stage changes and
+create signed commits. Review the explicit paths, staged diff, and commit
+message under the repository policy. Commit completed, validated changes
+before closing the bead or handing off a finished increment on an open bead.
+Record the commit SHA and the checks in the bead. Close work with no Git
+changes with evidence of the verified result.
+
+```sh
+bd --actor <actor> close <id> --reason="Completed: result and acceptance evidence"
+```
 
 Record one handoff with the outcome, actor, changed paths, checks, base or candidate when relevant, and the next step if unfinished. For delegated work or review, add why it was needed and what it established. File follow-ups for concrete work that remains. Close finished issues with evidence and leave in-progress work with an accurate owner and next step.
 
