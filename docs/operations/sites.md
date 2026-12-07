@@ -121,18 +121,36 @@ key, API token, host or browser session.
 
 ### Lehigh configuration and recovery
 
-The first repository-owned deployment may write only
-`sites/lehigh/home-assistant/packages/smarthome.yaml` to
-`/config/packages/smarthome.yaml`. This is a proposed file path with no payload
-yet. The first deployment also needs a separately reviewed, one-time
-`homeassistant.packages` include for that exact file in Lehigh's live
-`configuration.yaml`. Preserve the existing bootstrap and its automation,
-script, and scene includes. Preview the target file and include together,
-reject symlinks and unrelated paths, and validate the staged candidate with
-Lehigh Core before activation. Avoid whole-tree syncs, deletions, and wholesale
-replacement of `configuration.yaml`. Live Home Assistant owns the UI YAML,
-`.storage`, `secrets.yaml`, and custom integration state. It also owns the
-separate Lehigh HomeKit pairing.
+| Configuration | Newark owner | Lehigh owner |
+| --- | --- | --- |
+| `/config/configuration.yaml` | `new-hass-configs/configuration.yaml` and the Newark deploy workflow | The cabin installation owns the bootstrap. The first package deployment adds one reviewed named include. |
+| Packages | `new-hass-configs/packages/`, loaded by the Newark bootstrap | The repository owns only `/config/packages/smarthome.yaml`, sourced from `sites/lehigh/home-assistant/packages/smarthome.yaml`. |
+| Automations | The TypeScript generator owns `generated/automations.yaml`, Git owns `manual/automations.yaml`, and the HA UI owns `automations.yaml`. The external controller copy of `automations.yaml` is a private sync snapshot. | The HA UI owns `automations.yaml`. |
+| Scripts, scenes and generated helpers | The TypeScript generator and `just generate` own `generated/`, the root `scripts.yaml` and `scenes.yaml`, and the helper include `generated/input_text.yaml`. Git owns the manual scene source. | The HA UI owns `scripts.yaml` and `scenes.yaml`. |
+| Secrets and native state | The Newark installation owns runtime `secrets.yaml`, `.storage`, UI config entries and pairing. The controller's private `secrets.yaml` is a recovery input. | The cabin installation owns runtime `secrets.yaml`, `.storage`, UI config entries, Tuya Local settings and the separate HomeKit pairing. |
+| Custom integrations and backups | The host owns installed custom integrations and native backups. Controller backup directories and inventory snapshots are private recovery or discovery evidence. | The cabin host owns the approved custom integration installation. Record its version and archive checksum and preserve native configuration in a protected backup. |
+
+The Lehigh pilot will populate the empty package once both local sockets are
+verified. On the December 6 cabin bootstrap, the one-time include is an addition
+of the following mapping. The existing frontend themes, `automations.yaml`,
+`scripts.yaml` and `scenes.yaml` includes stay in place.
+
+```yaml
+homeassistant:
+  packages:
+    smarthome: !include packages/smarthome.yaml
+```
+
+If `homeassistant` or `packages` already exists as a mapping, add only the
+missing keys under it and preserve its other entries and comments. Treat the
+identical include as already present. A conflicting `smarthome` entry or a
+tagged, indirect or otherwise ambiguous parent needs a fresh preview and review.
+Preview the package and bootstrap edit together, reject symlinks and unrelated
+paths, and validate the staged candidate with Lehigh Core before activation.
+The [configuration packages documentation](https://www.home-assistant.io/docs/configuration/packages/)
+describes Home Assistant's named includes and merge rules. See the
+[ownership check](sites-validation.md#home-assistant-configuration-ownership)
+for the observed configuration and historical copies.
 
 1. Before the first deployment and each device wave, verify `SITE=lehigh`,
    the registered name and address, and the dedicated SSH identity. Create a

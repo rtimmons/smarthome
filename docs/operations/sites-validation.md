@@ -142,6 +142,30 @@ The archive, hashes, dry-run procedure and receipt are under the external Lehigh
 The encrypted password is under Lehigh's separate `recovery/native-backup-keys`
 directory. Supervisor retains the native encrypted copy.
 
+## Home Assistant configuration ownership
+
+December 6, 2026. The authenticated `lehigh-before-assist-20261207T023233Z`
+archive and a read-only Lehigh SSH inspection agreed on the bootstrap and
+all three UI include files by SHA-256. The bootstrap loads `default_config`,
+frontend themes through `!include_dir_merge_named themes`, and the automation,
+script and scene files. It had no `homeassistant` key. `/config/packages` was
+absent both in the archive and on the host. The [reviewable include](sites.md#lehigh-configuration-and-recovery)
+adds one mapping to the existing bootstrap. Its package is empty until the
+pilot supplies verified entity IDs. An isolated Home Assistant Core 2026.10.4
+configuration check passed against the restored bootstrap and the empty
+package. The same Core version loaded and merged a synthetic package with an
+absent `homeassistant` mapping, an existing `homeassistant` mapping, and an
+existing `packages` mapping. The other settings and includes were preserved.
+
+For Newark, the checked-in bootstrap is the deploy source. Ten archived
+bootstrap copies from January through May 2026 predate its `homeassistant`
+and generated `input_text` entries. Keep these snapshots as recovery evidence.
+The two October service rollout staging copies are build artifacts. The
+ignored controller `automations.yaml` and `secrets.yaml` are links into the
+private state tree, and root `scripts.yaml` and `scenes.yaml` are build outputs.
+The registered Newark hostname still failed to resolve from the cabin LAN.
+The live comparison remains a Newark trusted-LAN follow-up in `smarthome-22p`.
+
 ## Lehigh Geeni and Alexa inventory
 
 December 6, 2026. Ryan confirmed that Geeni, iHome and Alexa serve only Lehigh.
