@@ -130,9 +130,17 @@ key, API token, host or browser session.
 The Lehigh package defines Kitchen Lights as a native light group for the 14
 Tuya Local kitchen fixtures, with group brightness and color control. The cabin
 HomeKit bridge exports Kitchen Lights as one accessory alongside the two
-physically verified FlowDec6 Tuya Local outlets. On the December 6 cabin
-bootstrap, the one-time include adds the following mapping. The existing
-frontend themes, `automations.yaml`,
+physically verified FlowDec6 Tuya Local outlets. Dining Nook is a separate
+dimmable light with white-temperature control. Cabin Light, Kitchen Fancy
+and Kitchen Countertop have individual outlet controls. Kitchen Countertop
+uses channel 3 of the Kitchen Foo strip. The other strip controls are
+disabled in Home Assistant, and the strip remains available in Smart Life.
+The three migrated outlet controls currently use the existing Smart Life
+cloud integration. Their Tuya Local entries are retained and disabled after
+the older devices failed to reconnect following a Core restart. Dining Nook
+runs through Tuya Local.
+On the December 6 cabin bootstrap, the one-time include adds the following
+mapping. The existing frontend themes, `automations.yaml`,
 `scripts.yaml` and `scenes.yaml` includes stay in place.
 
 ```yaml

@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "bd1cc60d1c60accbd6d26e68fb832b6057da96d6c40464812f77a811f4f965f7",
-    "reason": "Reviewed the Lehigh package and runbook for the 14-member Kitchen Lights group, its group-only kitchen export, and the retained FlowDec6 outlets.",
+    "fingerprint": "8be9415b3cb991b19018f3b7137402618584a0c2a34ec6a66ae7c98c96796f77",
+    "reason": "Reviewed the four added Lehigh HomeKit accessories, the Kitchen Countertop allowlist, and Smart Life fallback for the three legacy outlets.",
     "reviewed_at": "2026-12-07"
   },
   "media": {

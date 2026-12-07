@@ -24,13 +24,26 @@ homekit:
     port: 21063
     filter:
       include_entities:
+        - light.dining_nook
         - light.kitchen_lights
+        - switch.cabin_light
         - switch.flowdec6_switch_1
         - switch.flowdec6_switch_2
+        - switch.kitchen_countertop
+        - switch.kitchen_fancy
     entity_config:
+      switch.cabin_light:
+        name: Cabin Light
+        type: outlet
       switch.flowdec6_switch_1:
         name: FlowDec6 Socket 1
         type: outlet
       switch.flowdec6_switch_2:
         name: FlowDec6 Socket 2
+        type: outlet
+      switch.kitchen_countertop:
+        name: Kitchen Countertop
+        type: outlet
+      switch.kitchen_fancy:
+        name: Kitchen Fancy
         type: outlet
