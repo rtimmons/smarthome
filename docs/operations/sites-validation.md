@@ -102,3 +102,54 @@ the staged component archive, the Lenovo passed `ha core check`, and Core
 returned with the Tuya Local setup flow available. The Smart Life login for
 that flow is pending. The local outlet tests, WAN-isolation test, Apple Home
 pairing and Siri checks remain open.
+
+## Site access and Lehigh recovery follow-up
+
+December 6, 2026. The Mac was on the Lehigh trusted LAN. The checkout matched
+the commissioned-site baseline at `e3d6ae7c`.
+
+| Path | Read-only result |
+| --- | --- |
+| Lehigh LAN → Lehigh DNS and HA | The local resolver returned only `192.168.8.137` for `homeassistant.cabindomain` over UDP and TCP. With the Newark token excluded and dotenv disabled, `SITE=lehigh` read `sun.sun` over the authenticated HA API on port 80. Dedicated SSH separately reported Core 2026.10.4 and Supervisor 2026.12.0. |
+| Lehigh LAN → Newark names | Lehigh's resolver returned `NXDOMAIN` for `hass.home.arpa` and `wiki.home.arpa` over both transports. The Newark profile stopped at DNS on the original query and the one retry outside the sandbox. A query addressed to the Newark gateway from the cabin returned the same answers as the Lehigh resolver. The source of those replies remains unverified. |
+| Newark LAN → Newark DNS and HA | A fresh read on `hass.home.arpa:8123` needs a Newark trusted-LAN client. The October 22 checks establish the Newark DNS baseline. [Newark DNS acceptance record](home-dns.md#accepted-gateway-forwarding-hybrid-october-22) |
+| Safari → UniFi Site Manager | Opened the read-only Client Devices view for both **2117 Lehigh UDM** and **300 Newark Cloud Gateway Max** using the existing authenticated session. The Lehigh client list showed the registered HA address. |
+| Newark UniFi MCP | The connected local controller registration identifies `192.168.1.1`, named `default`, also with site ID `default`. A read-only VLAN list returned HTTP 401. Safari supplies the verified read path for Newark. |
+| Lehigh UniFi MCP | The connected registration has no Lehigh controller. The separate read-only Lehigh credential and registration remain an option if API access is needed. |
+
+The migration uses site-local HA access and the existing Site Manager console
+path. New remote HA or wiki access would need a concrete use case and approval
+for any associated UniFi changes.
+
+### Lehigh recovery drill
+
+The new encrypted Supervisor backup contains only Home Assistant configuration
+with the recorder database excluded. The archive is 1,792,000 bytes. An independent
+SHA-256 of the Mac's copy matched the original in Lehigh's `/backup`. The Mac
+recovered the matching password from its separate age envelope using the
+existing workstation recovery master. SecureTar authenticated the payload
+and rejected an incorrect password.
+
+The dry run restored six files to a fresh private directory and matched each
+to the direct Lehigh source hash. It checked the YAML bootstrap and the
+automation, script and scene includes, and read the Tuya Local manifest. It
+validated the archived config-entry, entity and device registry JSON in memory.
+The temporary plaintext was removed. This exercised configuration recovery to
+a clean filesystem without starting an HA instance or running any automations.
+
+The archive, hashes, dry-run procedure and receipt are under the external Lehigh
+`backups/lehigh-config-20261207T001519Z` directory. The timestamp uses UTC.
+The encrypted password is under Lehigh's separate `recovery/native-backup-keys`
+directory. Supervisor retains the native encrypted copy.
+
+### Release gates
+
+- Repeat the named, authenticated Newark HA read from the Newark trusted LAN.
+  Use Safari for UniFi reads while the Newark MCP credential is rejected.
+- Finish the cabin pilot, separate HomeKit and Siri checks, and site inventory
+  before any existing-device wave. Review the actual package and include,
+  verify a fresh backup for that wave, and validate the staged configuration
+  before activation.
+- A replacement-hardware restore would still need an isolated HAOS boot and
+  a post-restore check before joining Lehigh. The dry run covered the
+  configuration archive.

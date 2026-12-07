@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "af3c0aa4bdbe0936c92418c46b2d2405f00d348704830184f4059f8f8ab0fbeb",
-    "reason": "Verify Lehigh\u2019s Lenovo by its physical gateway port and record its port 80 Home Assistant endpoint and pending SSH enrollment. Reviewed Beads setup, the disposable checkout redirect, and encrypted recovery coverage for the private tracker. Recorded the confirmed Lehigh web admin username and verified Terminal & SSH installation while human key enrollment remains pending. Verified the dedicated Lehigh SSH key, HAOS version, and private inventory with the Newark token excluded. Recorded the plug-only Geeni pairing and verified Lehigh-to-plug Tuya TCP reachability; Smart Life and local entity tests remain pending. Recorded independent cloud outlet checks and the approved Tuya Local installation and Lehigh Core restart.",
-    "reviewed_at": "2026-12-06"
+    "fingerprint": "10be2d95108f91c7a14e57224397c9d697c5cdca3ffa2ffa2c06307f1a567202",
+    "reason": "Reviewed the verified Lehigh access and recovery drill, the cabin deploy allowlist, and the pending Newark LAN check.",
+    "reviewed_at": "2026-12-07"
   },
   "media": {
     "fingerprint": "08b8c79511dd10430001cb07ddf82f3993f52e32bcada154a877ac2e8e4317ba",
@@ -35,9 +35,9 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "1a7cae31c6c36c2363c3c9a6b3372b26f77838ee5ae63cfd8f89c40a9adc90c2",
-    "reason": "Reviewed distinct UniFi controller credentials and audits, read-only cabin profile with inert launcher path assertions, DNS command site guards and unchanged live approval requirements.",
-    "reviewed_at": "2026-12-06"
+    "fingerprint": "07ebe23e16143f7f7ba2373b16b903871dbf9bdc660c9f85dcd2260ee1a3117f",
+    "reason": "Reviewed the established Site Magic boundary, Lehigh DNS answers, and corresponding operator guidance and links.",
+    "reviewed_at": "2026-12-07"
   },
   "printing": {
     "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",

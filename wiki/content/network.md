@@ -127,10 +127,10 @@ the CalDigit adapter. These manual names remain pinned when an interface is
 disconnected. Its shared Bonjour hostname can advertise both addresses and is
 therefore skipped by discovery. See [laptop interface aliases](../../docs/operations/home-dns.md#laptop-interface-aliases).
 
-Cabin / Lehigh discovery is not yet enabled. A Newark-side check reached the
-Lehigh gateway and received the expected wiki DNS answer on October 24, but
-resolution and application access from cabin clients still need verification.
-See [Lehigh coverage and remaining checks](../../docs/operations/home-dns.md#cabin-lehigh-coverage-pending-acceptance).
+Automatic hostname discovery covers Newark. On December 6, the Lehigh
+resolver returned the cabin HA address for `homeassistant.cabindomain` and
+`NXDOMAIN` for both Newark HA and wiki names. Administer each HA system from
+its trusted LAN. [Lehigh access and DNS results](../../docs/operations/home-dns.md#cabin-lehigh-access)
 
 `just dns-auto-status` reports the last scan. `just dns-check` validates the
 live inventory. `just dns-auto-deploy` installs/updates the scanner and

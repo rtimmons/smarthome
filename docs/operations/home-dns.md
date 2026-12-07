@@ -306,34 +306,30 @@ accepted runtime generation completed, the synthetic record was removed and
 all remaining DNS records plus negative/public checks passed over UDP/TCP.
 Discovery was resumed; neither resolver was restarted for these updates.
 
-## Cabin / Lehigh coverage — pending acceptance
+## Cabin / Lehigh access
 
-Repository targets are now selected with `SITE=newark` (default) or
-`SITE=lehigh`; see [multiple sites](sites.md). This selects controller context,
-not DNS configuration. `hass.home.arpa` still names Newark, and
-`homeassistant.local` must not be used to identify cabin HA. No cabin HA DNS
-record is provisioned by the site profiles.
+The Lehigh gateway answers `homeassistant.cabindomain` with `192.168.8.137`.
+On December 6, a cabin client confirmed that answer and `NXDOMAIN` for
+`hass.home.arpa` and `wiki.home.arpa` over UDP and TCP. The Newark HA client
+stopped before authentication. The site profiles select existing hostnames and
+keep the HA destination explicit. See [multiple sites](sites.md).
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
-On October 24, a Newark-side probe reached Lehigh's gateway `192.168.8.1`
-and a DNS query directed to that address returned `wiki.home.arpa` as
-`192.168.1.66`. This does not establish Lehigh's effective forwarding policy,
-exclude DNS interception along the path, or prove cabin clients can resolve
-names and reach the applications. No Lehigh configuration was changed.
+On October 24, a Newark-side probe reached Lehigh's gateway, and a DNS query
+addressed to it returned the Newark wiki address. On December 6, a Lehigh-side
+query addressed to Newark's gateway returned the same answers as Lehigh's
+local resolver. These off-subnet DNS queries leave the responding resolver's
+identity uncertain. Use a client on the destination's trusted LAN to verify
+its DNS contract.
 
-The NAS scanner currently accepts only Newark `192.168.1.0/24` addresses and
-listens on `192.168.1.66`. Lehigh hostname discovery is **not implemented**.
-Before extending it, inspect the Lehigh controller and identify a persistent
-discovery source on that LAN. Adding its subnet to an address allowlist alone
-does not provide remote multicast observations. Preserve manual aliases and
-handle duplicate hostnames across sites without overwriting either host.
-
-Remaining acceptance: inspect Lehigh DNS forwarding to both AdGuards, test
-UDP/TCP DNS and application access from a Lehigh client, then validate a new
-Lehigh hostname and its removal through the automatic discovery workflow.
-Keep the superseded manual VPN peers paused and printer-network restrictions
-intact. Browser inspection was blocked by the locked Mac; the connected UniFi
-MCP controller currently exposes Newark only.
+The NAS scanner accepts only Newark LAN addresses and listens on
+`192.168.1.66`. Leave cabin discovery and cross-site forwarding outside the
+migration scope. If cabin discovery is needed later, first identify a persistent
+discovery source on the cabin LAN. Preserve manual aliases and resolve duplicate
+names by site. Any future remote-access request needs a specific source, service
+and destination, plus validation of the private DNS path. Use Safari Site
+Manager for read-only inspection of both consoles. Preserve the paused manual
+VPN peers and printer-network restrictions.
 
 ## HTTP service pilot
 

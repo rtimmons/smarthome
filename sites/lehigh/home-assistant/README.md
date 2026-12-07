@@ -1,11 +1,12 @@
 # Cabin Home Assistant configuration
 
-This directory belongs only to Lehigh. The site registry records the verified
-Lenovo endpoint. Deployable configuration follows the outdoor plug pilot.
+This directory belongs to Lehigh. Use `SITE=lehigh just site-info` for the
+verified Lenovo endpoint and private paths.
 
-Do not copy Newark's `new-hass-configs`, device catalog, scenes, add-ons or paired
-HomeKit bridge here. Commission the two outlets of the new outdoor plug first,
-then define a narrowly scoped cabin deployment and separate HomeKit export.
-
-Use `SITE=lehigh just site-info` for paths and readiness. See the
-[multi-site runbook](../../../docs/operations/sites.md).
+After the outdoor plug pilot, the first deployment may manage only
+`packages/smarthome.yaml` as a cabin-specific package. Its one-time live
+include, exact candidate payload, and separate cabin HomeKit export need review
+before deployment. Keep Newark configuration and live cabin state at their
+respective sites. Follow the
+[Lehigh configuration and recovery procedure](../../../docs/operations/sites.md#lehigh-configuration-and-recovery)
+before writing to the cabin.

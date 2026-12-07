@@ -16,13 +16,36 @@ failures; an interface match is not proof of HA identity or of a booted OS.
 
 | Selection | Place | LAN / gateway | Home Assistant | Configuration |
 | --- | --- | --- | --- | --- |
-| `newark` (default) | 300 Newark | `192.168.1.0/24` / `192.168.1.1` | `hass.home.arpa`, expected `192.168.1.163` | `new-hass-configs` |
+| `newark` (default) | 300 Newark | `192.168.1.0/24` / `192.168.1.1` | `http://hass.home.arpa:8123`, expected `192.168.1.163` | `new-hass-configs` |
 | `lehigh` | Cabin | `192.168.8.0/24` / `192.168.8.1` | `http://homeassistant.cabindomain`, expected `192.168.8.137` | `sites/lehigh/home-assistant` |
 
-The Newark address is established inventory, not a fresh connectivity receipt.
-`hass.home.arpa` remains Newark's name from either LAN. `homeassistant.local`
-must not select a site. No DNS record, DHCP reservation, VPN, firewall or
-controller setting is changed by choosing `SITE`.
+The Newark address comes from established inventory. `hass.home.arpa` always
+identifies Newark. Select the cabin with `SITE=lehigh` and its registered
+hostname. Choosing `SITE` changes only the tools' destination. Keep
+`homeassistant.local` out of site selection.
+
+## Access paths
+
+Use the trusted LAN at each site for direct HA administration, SSH, and
+inventory. Use the existing Safari UniFi Site Manager session for read-only
+console inspection. See the [December 6 verification](sites-validation.md#site-access-and-lehigh-recovery-follow-up).
+
+| Client and target | Expected result |
+| --- | --- |
+| Newark trusted LAN → Newark HA and wiki | The Newark gateway resolver returns `hass.home.arpa` → `192.168.1.163` and `wiki.home.arpa` → `192.168.1.66` over UDP and TCP. HA listens on 8123 and accepts the Newark profile. |
+| Lehigh trusted LAN → Lehigh HA | The Lehigh gateway resolver returns `homeassistant.cabindomain` → `192.168.8.137` over UDP and TCP. HA listens on 80 and accepts the dedicated Lehigh identity. |
+| Opposite LAN → HA or wiki | Cross-site name resolution and direct administration are outside the migration baseline. Lehigh returned `NXDOMAIN` for both Newark names. Treat a missing, mixed, or foreign HA DNS answer as a stop before authentication. |
+| Safari → UniFi Site Manager | Select **300 Newark Cloud Gateway Max** or **2117 Lehigh UDM** and confirm the console title before reading clients. The controller-local site ID `default` is shared. |
+
+Site Magic advertises both trusted LANs. Keep the cabin pilot and migration on
+the local HA paths. If Ryan identifies a need for remote HA or wiki
+administration, first specify the operator source, destination, and service
+ports. Preview only the required flows over the existing mesh, with private
+resolution for the required hostnames, and verify them from the actual client
+LAN. Include a negative DNS test and deny checks for unrelated services and
+excluded networks. Any live UniFi change needs concrete approval.
+[Site Magic mesh](unifi-post-migration.md#lehigh-site-magic-mesh) ·
+[UniFi approval policy](../../network-infra/unifi-mcp/POLICY.md)
 
 ## Home Assistant and deployment
 
@@ -59,11 +82,9 @@ Lehigh deployment when called directly. `SITE=newark just deploy` retains the
 existing add-on/config deployment and wiki publication behavior, using the
 explicit Newark hostname. Connection overrides cannot retarget it to the cabin.
 
-Lehigh deliberately has no deployment driver yet. Its first deployment must
-have its own reviewed file allowlist and backup/restore procedure; reusing the
-Newark generator or selecting all repository add-ons would import unrelated
-devices and services. The existing `homekit-apply` continues to reconcile only
-Newark's paired bridge. A new cabin bridge and export catalog belong to Lehigh.
+Lehigh has no deployment driver. Its candidate allowlist and recovery procedure
+are below. Keep the Newark generator, repository add-ons, and `homekit-apply`
+with Newark. Define the cabin bridge and export catalog in Lehigh after the pilot.
 
 ## Credentials, private state and backups
 
@@ -74,7 +95,8 @@ Paths are relative to `SMARTHOME_STATE_DIR`, which defaults to
 | --- | --- | --- |
 | Dedicated HA key | `tree/.ssh/id_ed25519_codex_smarthome` (preserved identity) | `tree/sites/lehigh/ssh/id_ed25519` |
 | Inventories | `tree/sites/newark/inventory` | `tree/sites/lehigh/inventory` |
-| Native add-on backups / reserved cabin backup root | `tree/sites/newark/backups` | `tree/sites/lehigh/backups` |
+| Native backups | `tree/sites/newark/backups` | `tree/sites/lehigh/backups` |
+| Cabin backup password envelopes | — | `tree/sites/lehigh/recovery/native-backup-keys` |
 | UniFi audit | `tree/sites/newark/unifi/audit.jsonl` | `tree/sites/lehigh/unifi/audit.jsonl` |
 
 Newark's existing `.ssh` compatibility link remains valid. Historical backups,
@@ -97,6 +119,57 @@ commissioned. The matching `ha-ssh-key-copy` remains human-only. A dedicated-key
 authentication failure stops the workflow; never substitute another site's
 key, API token, host or browser session.
 
+### Lehigh configuration and recovery
+
+The first repository-owned deployment may write only
+`sites/lehigh/home-assistant/packages/smarthome.yaml` to
+`/config/packages/smarthome.yaml`. This is a proposed file path with no payload
+yet. The first deployment also needs a separately reviewed, one-time
+`homeassistant.packages` include for that exact file in Lehigh's live
+`configuration.yaml`. Preserve the existing bootstrap and its automation,
+script, and scene includes. Preview the target file and include together,
+reject symlinks and unrelated paths, and validate the staged candidate with
+Lehigh Core before activation. Avoid whole-tree syncs, deletions, and wholesale
+replacement of `configuration.yaml`. Live Home Assistant owns the UI YAML,
+`.storage`, `secrets.yaml`, and custom integration state. It also owns the
+separate Lehigh HomeKit pairing.
+
+1. Before the first deployment and each device wave, verify `SITE=lehigh`,
+   the registered name and address, and the dedicated SSH identity. Create a
+   protected Supervisor partial backup of **Home Assistant** with the database
+   excluded and no apps or shared folders selected. Use a local backup
+   location. Preserve its version, component selection, and protected flag
+   with the SHA-256. Transfer the encrypted archive from `/backup` to the
+   external Lehigh backup directory and compare both checksums. Store the
+   backup's matching password in a separate age envelope under the Lehigh
+   recovery directory. The envelope uses the existing workstation recovery
+   master. Keep the master in its separate recovery custody.
+   [Supervisor backup API](https://contributors.home-assistant.io/apps/supervisor-api/backups/#post-backupsnewpartial)
+2. Dry-run the restore in a fresh owner-only directory with no running HA or
+   access to either home's devices. Use the matching password and SecureTar
+   to authenticate the Home Assistant payload. Check for the expected
+   bootstrap, included automation/script/scene YAML, and any dependencies used
+   by that candidate. Compare the staged files to source hashes from Lehigh.
+   Validate expected registry files without exposing their contents. Record
+   the checks beside the encrypted archive and remove the temporary plaintext
+   when finished.
+3. For a configuration regression, revert the reviewed file and include
+   changes first. For recovery of lost integration or registry state, use
+   Supervisor's partial restore with only Home Assistant selected and the
+   corresponding archive password. This replaces HA configuration and
+   restarts Core. For replacement hardware, start on a disconnected HAOS
+   install with sufficient space and a compatible Core version. Test the
+   restore before reconnecting it to the cabin network. App configurations,
+   recorder history, and shared folders need separate backups if required.
+   Recover the Lehigh SSH identity from workstation state and have Ryan
+   re-enroll it if required. Verify the registered hostname, dedicated access,
+   config entries, and approved cabin device and HomeKit behavior before
+   resuming a wave.
+
+The December 6 drill verified the encrypted configuration archive and restored
+files into a temporary directory. See the [drill record](sites-validation.md#site-access-and-lehigh-recovery-follow-up)
+and [Home Assistant backup documentation](https://www.home-assistant.io/common-tasks/general/backups/).
+
 ## UniFi
 
 Both appliances use a controller-local site ID of `default`; that string does
@@ -115,10 +188,10 @@ write tools, even if callers supply confirmation flags. Credentials remain in
 user-managed MCP settings; `site-info` prints only variable names.
 The launchers share the pinned upstream package and non-secret caches.
 
-The [UniFi approval policy](../../network-infra/unifi-mcp/POLICY.md) is unchanged.
 Cabin write enablement and each concrete mutation, including any temporary WAN
-block and rollback, require the existing explicit approval process. This change
-does not install a connector, provision an API key or verify Lehigh API access.
+block and rollback, require the explicit approval process. Safari is the
+verified Lehigh access path. A separate Lehigh MCP registration remains optional
+unless the work specifically requires API access.
 
 ## Cabin commissioning handoff
 
