@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-06"
   },
   "maintenance": {
-    "fingerprint": "11992d45e50b738207ec25406490891a1a140ad2c1b04bc5c93577488187293a",
-    "reason": "Documented the guarded Lehigh deployment, isolated matching-Core validation receipt and managed-file rollback.",
+    "fingerprint": "d9d4dc5aa0f20ab1c66583d58f8b27cdcabe353ef460faa31a4f26dcd16cc958",
+    "reason": "Verified Lehigh DNS, the Newark wiki and proxy responses, and the pinned gateway host key from the cabin LAN.",
     "reviewed_at": "2026-12-07"
   },
   "media": {

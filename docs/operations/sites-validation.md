@@ -121,6 +121,35 @@ The migration uses site-local HA access and the existing Site Manager console
 path. New remote HA or wiki access would need a concrete use case and approval
 for any associated UniFi changes.
 
+### Lehigh-to-Newark network baseline
+
+December 6, 2026. The cabin Mac used `192.168.8.177/24` on `en0` with
+`192.168.8.1` as its default gateway and system resolver. An A query to
+that resolver returned the registered cabin HA address, `192.168.8.137`,
+and resolved the public control `example.com` over UDP and TCP. Both
+transports returned `NXDOMAIN` for `hass.home.arpa` and `wiki.home.arpa`.
+
+| Lehigh client probe | Observed result |
+| --- | --- |
+| Newark static wiki at `192.168.1.66:80`, Host `wiki.home.arpa` | HTTP 200 with curl's one-request address override. |
+| Newark authenticated wiki proxy at `192.168.1.163:443`, Host `wiki.home.rytim.com` | TLS certificate verification passed. The proxy returned HTTP 403 with `LAN access only`, consistent with its Newark-only source rule. |
+| Newark gateway `192.168.1.1` | TCP handshakes succeeded on 443 and 22. The SSH server presented the [pinned Cloud Gateway Max host key](unifi-ssh-access.md). No gateway login was attempted. |
+
+The HTTP probes used the cabin interface explicitly and preserved the wiki
+hostnames for HTTP and TLS. The request-local address overrides avoided
+system DNS changes. The static wiki response establishes a working
+Lehigh-initiated TCP application path. The proxy response establishes how
+its source rule classified that request. The exact destination-observed
+client IP, Newark-initiated traffic, current gateway rule order and trusted
+client membership still need verification.
+
+Queries for `wiki.home.arpa` addressed directly to the Newark gateway and
+both Newark AdGuards also returned `NXDOMAIN` over UDP and TCP, matching
+the Lehigh gateway's reply. Verify the responding resolver with a
+destination-side capture before using these results to assess forwarding
+or resolver access controls. Newark's MCP VLAN read returned HTTP 401 again.
+Live console inspection uses Safari Site Manager.
+
 ### Lehigh recovery drill
 
 The new encrypted Supervisor backup contains only Home Assistant configuration
