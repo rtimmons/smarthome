@@ -1,9 +1,30 @@
+light:
+  - platform: group
+    name: Kitchen Lights
+    unique_id: lehigh_kitchen_lights
+    entities:
+      - light.kitchen_above_sink_1
+      - light.kitchen_above_sink_2
+      - light.kitchen_overhead_1
+      - light.kitchen_overhead_2
+      - light.kitchen_overhead_3
+      - light.kitchen_overhead_4
+      - light.kitchen_overhead_5
+      - light.kitchen_overhead_6
+      - light.kitchen_overhead_7
+      - light.kitchen_overhead_8
+      - light.kitchen_overhead_9
+      - light.kitchen_overhead_10
+      - light.kitchen_overhead_11
+      - light.kitchen_overhead_12
+
 homekit:
   - name: Lehigh Cabin Bridge
     mode: bridge
     port: 21063
     filter:
       include_entities:
+        - light.kitchen_lights
         - switch.flowdec6_switch_1
         - switch.flowdec6_switch_2
     entity_config:

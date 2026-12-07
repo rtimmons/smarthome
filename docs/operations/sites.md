@@ -127,8 +127,10 @@ key, API token, host or browser session.
 | Secrets and native state | The Newark installation owns runtime `secrets.yaml`, `.storage`, UI config entries and pairing. The controller's private `secrets.yaml` is a recovery input. | The cabin installation owns runtime `secrets.yaml`, `.storage`, UI config entries, Tuya Local settings and the separate HomeKit pairing. |
 | Custom integrations and backups | The host owns installed custom integrations and native backups. Controller backup directories and inventory snapshots are private recovery or discovery evidence. | The cabin host owns the approved custom integration installation. Record its version and archive checksum and preserve native configuration in a protected backup. |
 
-The Lehigh package defines the cabin HomeKit bridge with an exact allowlist for
-the two physically verified FlowDec6 Tuya Local outlets. On the December 6 cabin
+The Lehigh package defines Kitchen Lights as a native light group for the 14
+Tuya Local kitchen fixtures, with group brightness and color control. The cabin
+HomeKit bridge exports Kitchen Lights as one accessory alongside the two
+physically verified FlowDec6 Tuya Local outlets. On the December 6 cabin
 bootstrap, the one-time include adds the following mapping. The existing
 frontend themes, `automations.yaml`,
 `scripts.yaml` and `scenes.yaml` includes stay in place.
