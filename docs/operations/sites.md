@@ -137,6 +137,9 @@ uses channel 3 of the Kitchen Foo strip. The other strip controls are
 disabled in Home Assistant, and the strip remains available in Smart Life.
 The three outlets use Tuya Local 3.1. Their Smart Life cloud entities are
 retained and disabled in Home Assistant. Dining Nook also uses Tuya Local.
+Kitchen Under Cabinet uses a Merkury MI-WW102 outlet through Tuya Local 3.1.
+Spiral Lamp uses a Merkury BW904 bulb through Tuya Local 3.3. The bridge
+exports each separately.
 
 Close Smart Life and Geeni on phones connected to the cabin LAN before a
 Core restart. If the outlets show unavailable afterward, close the apps and

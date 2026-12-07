@@ -297,6 +297,15 @@ Tuya Local entries then returned after a Home Assistant Core 2026.10.4 restart.
 The local Kitchen Foo diagnostics showed channels 1, 2, 3, 4 and 7 on before
 and after Core restarted. The strip stayed powered throughout.
 
+### Lehigh Kitchen Under Cabinet and Spiral Lamp migration
+
+December 7, 2026. The Merkury MI-WW102 replacement for the under-cabinet
+light matched the Tuya Local switch profile on protocol 3.1 after Smart Life
+and Geeni were closed. The Merkury BW904 Spiral Lamp matched the
+RGBW light profile on protocol 3.3. Home Assistant switched both off and
+back on through Tuya Local, then retained the matching cloud entities as
+disabled duplicates.
+
 ### Lehigh Assist commissioning
 
 December 6, 2026. Over the verified Lehigh LAN connection, the built-in Home

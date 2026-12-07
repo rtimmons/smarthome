@@ -26,11 +26,13 @@ homekit:
       include_entities:
         - light.dining_nook
         - light.kitchen_lights
+        - light.spiral_lamp
         - switch.cabin_light
         - switch.flowdec6_switch_1
         - switch.flowdec6_switch_2
         - switch.kitchen_countertop
         - switch.kitchen_fancy
+        - switch.kitchen_under_cabinet
     entity_config:
       switch.cabin_light:
         name: Cabin Light
@@ -46,4 +48,7 @@ homekit:
         type: outlet
       switch.kitchen_fancy:
         name: Kitchen Fancy
+        type: outlet
+      switch.kitchen_under_cabinet:
+        name: Kitchen Under Cabinet
         type: outlet

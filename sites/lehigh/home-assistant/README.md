@@ -10,6 +10,8 @@ Lights as one accessory. Dining Nook is a separate dimmable light with
 white-temperature control. Cabin Light, Kitchen Fancy and the two FlowDec6
 switches appear as outlets, along with Kitchen Countertop on Kitchen Foo.
 Kitchen Countertop is the strip's only enabled Home Assistant control.
+Kitchen Under Cabinet is a separate local outlet. Spiral Lamp is a separate
+RGBW light. The bridge exports both individually.
 Cabin Light, Kitchen Fancy and Kitchen Countertop use Tuya Local 3.1. Close
 Smart Life and Geeni on the cabin LAN before restarting Home Assistant Core.
 Review the package and the one-time live include together. Follow the
