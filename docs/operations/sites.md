@@ -185,8 +185,14 @@ accessory names. Match the bridge accessories to the physical rooms there.
 Close Smart Life and Geeni on phones connected to the cabin LAN before a
 Core restart. If the outlets show unavailable afterward, close the apps and
 reload the affected Tuya Local entries. A phone app can occupy a device's
-local connection. Check Kitchen Foo's local channel states before and after
-maintenance, and use only Kitchen Countertop for switch tests.
+local connection. If a reload is insufficient and the configured endpoint
+still accepts TCP, disable and re-enable only the affected integration
+entry. Give the old session a few seconds to close before re-enabling.
+This recovered the five legacy devices on December 8 without changing
+their addresses, keys, protocols, or relay states. Check Kitchen Foo's
+channel states before and after maintenance, and use only Kitchen
+Countertop for switch tests.
+[December 8 outlet recovery](sites-validation.md#lehigh-legacy-lamp-recovery)
 
 The sixteen Tuya Local bulbs in the kitchen, Dining Nook and Spiral Lamp use
 `Auto` for their host so they can discover their current LAN addresses by

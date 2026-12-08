@@ -629,6 +629,21 @@ still reported unavailable after deployment, and cloud status confirmed
 the outlets remained off. Physical control and Siri testing are tracked
 with the local recovery work.
 
+### Lehigh legacy lamp recovery
+
+December 8, 2026. The owner's Apple Home screenshot showed the four kitchen
+lamp outlets and Cabin Light as No Response while Kitchen Lights and the
+LG controls still reported state. Home Assistant also showed the six
+legacy lamp controls unavailable. All five configured endpoints accepted
+TCP, and Tuya cloud diagnostics still reported their states. With the
+Cabin Light entry unloaded, direct local status failed. After the owner
+closed the phone apps, the same outlet answered using its existing address,
+key and protocol 3.1. The local entry then reported off. Disabling and
+re-enabling the remaining four entries individually restored all six
+controls. Apple Home showed all six lamps off in their assigned rooms.
+Tuya cloud diagnostics confirmed Kitchen Foo's protected feeds stayed on.
+No device was reset or re-paired.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as

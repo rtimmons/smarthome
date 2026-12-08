@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "c44e7b1d98830ef96829d787625e2e02ffdf1eb129f308b088ce76919b380960",
-    "reason": "Recorded the six verified cabin lamp controls, their retained Apple Home pairing, Home Assistant Assist exposure and remaining local outlet outage.",
+    "fingerprint": "39bc08a6ec07fb657e3708a73524e2e4b8ea7b9bb07ef8082348b092c29bff76",
+    "reason": "Recorded the observed December 8 legacy plug connection recovery and narrowed the reconnect procedure to the affected entry.",
     "reviewed_at": "2026-12-08"
   },
   "media": {
