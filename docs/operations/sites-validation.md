@@ -513,6 +513,17 @@ history recorded a 60°F target, a brief 62°F reading, then 61°F and a return
 to 60°F. Heat mode held throughout. The owner confirmed the restored target
 in Apple Home.
 
+### Living Room LG HomeKit pilot
+
+December 7, 2026. The Living Room LG was the sole addition to the existing
+Lehigh Cabin Bridge. A protected Home Assistant-only backup passed the
+host checksum comparison and authenticated isolated Core validation.
+Supervisor validated the new package and Core recovered after restart. The
+bridge retained its pairing and the IDs of all ten prior accessories. The
+Living Room LG reported Heat with its original 73°F target. The three other
+LG units and the Cabin Nest retained their modes and targets on readback.
+The Apple Home setpoint trial is tracked in `smarthome-0gk`.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as

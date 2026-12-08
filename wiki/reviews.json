@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "aae4219d59bbcc809d5774b47f6f97e1ceb56b10bd6dc149357fe9bc4feed57c",
-    "reason": "Recorded the owner-confirmed Cabin Nest Apple Home trial and the Home Assistant history showing the target restored in Heat mode.",
+    "fingerprint": "e006d1d10c9672dbf6b3ead9306c4052c14915329016204bf5f11d896541bd0e",
+    "reason": "Documented the Living Room LG Heater Cooler pilot, scoped rollback, guarded deployment, and preserved bridge identity and accessory IDs.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

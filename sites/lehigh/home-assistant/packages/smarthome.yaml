@@ -24,6 +24,7 @@ homekit:
     port: 21063
     filter:
       include_entities:
+        - climate.a_living_room
         - climate.cabin_cabin
         - light.dining_nook
         - light.kitchen_lights
@@ -35,6 +36,9 @@ homekit:
         - switch.kitchen_fancy
         - switch.kitchen_under_cabinet
     entity_config:
+      climate.a_living_room:
+        name: Living Room LG
+        type: heater_cooler
       climate.cabin_cabin:
         type: thermostat
       switch.cabin_light:

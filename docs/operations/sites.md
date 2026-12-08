@@ -376,6 +376,19 @@ Nest control. To roll back the exposure, remove the Nest allowlist entry and
 its `entity_config` entry through the same deployment workflow.
 [Home Assistant HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/#climate-accessory-type)
 
+#### LG units in Apple Home
+
+Use the paired **Lehigh Cabin Bridge** and explicit entity allowlist. The LG
+units expose fan speeds and swing through Home Assistant, so configure them
+as Heater Cooler accessories. Apple Home connects to the local bridge. Home
+Assistant sends commands through the LG ThinQ cloud.
+
+Pilot changes with **Living Room LG**. Check that its tile shows the current
+temperature, mode and target. Test one reversible adjustment and verify the
+readback in Home Assistant and on the unit or in ThinQ. Restore the original
+target. For rollback, remove the affected LG allowlist and `entity_config`
+entries through the [guarded package deployment](#deploy-the-lehigh-package).
+
 ### Lehigh Assist
 
 Commission local Assist for cabin light control and kitchen timers. Paid
