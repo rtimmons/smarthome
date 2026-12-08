@@ -378,10 +378,13 @@ its `entity_config` entry through the same deployment workflow.
 
 #### LG units in Apple Home
 
-Use the paired **Lehigh Cabin Bridge** and explicit entity allowlist. The LG
-units expose fan speeds and swing through Home Assistant, so configure them
-as Heater Cooler accessories. Apple Home connects to the local bridge. Home
-Assistant sends commands through the LG ThinQ cloud.
+The paired **Lehigh Cabin Bridge** exports **Living Room LG**, **Office LG**,
+**Guest Room LG**, and **Bedroom LG** through its explicit entity allowlist.
+The four units use the Heater Cooler accessory type for mode, temperature,
+fan speed and swing control. Apple Home connects to the local bridge. Home
+Assistant sends commands through the LG ThinQ cloud. The
+[December 7 rollout](sites-validation.md#remaining-lehigh-lg-homekit-rollout)
+used Living Room as the representative Apple Home control test.
 
 Pilot changes with **Living Room LG**. Check that its tile shows the current
 temperature, mode and target. Test one reversible adjustment and verify the

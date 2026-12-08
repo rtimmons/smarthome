@@ -25,6 +25,9 @@ homekit:
     filter:
       include_entities:
         - climate.a_living_room
+        - climate.a_office
+        - climate.b_guest_room
+        - climate.b_master_bedroom
         - climate.cabin_cabin
         - light.dining_nook
         - light.kitchen_lights
@@ -38,6 +41,15 @@ homekit:
     entity_config:
       climate.a_living_room:
         name: Living Room LG
+        type: heater_cooler
+      climate.a_office:
+        name: Office LG
+        type: heater_cooler
+      climate.b_guest_room:
+        name: Guest Room LG
+        type: heater_cooler
+      climate.b_master_bedroom:
+        name: Bedroom LG
         type: heater_cooler
       climate.cabin_cabin:
         type: thermostat

@@ -522,7 +522,23 @@ Supervisor validated the new package and Core recovered after restart. The
 bridge retained its pairing and the IDs of all ten prior accessories. The
 Living Room LG reported Heat with its original 73°F target. The three other
 LG units and the Cabin Nest retained their modes and targets on readback.
-The Apple Home setpoint trial is tracked in `smarthome-0gk`.
+The owner confirmed the Living Room tile and an independent ThinQ or unit
+readback of the setpoint change. Home Assistant recorded 73°F, briefly 71°F,
+then 72°F and a return to 73°F. Heat mode held throughout. The owner confirmed
+the restored target in Apple Home and accepted this trial as representative
+of the other three LG units.
+
+### Remaining Lehigh LG HomeKit rollout
+
+December 7, 2026. After the Living Room pilot passed, the same bridge added
+Office LG, Guest Room LG, and Bedroom LG as Heater Cooler accessories. The
+guard detected a registry change on the first attempt. A new protected
+Home Assistant-only backup matched its host checksum and passed an isolated
+Core 2026.12.1 restore before the successful retry. All three new accessory
+IDs were allocated. The existing eleven IDs and bridge pairing matched the
+pilot baseline. Home Assistant read Office and Guest Room as Off, Bedroom
+in Heat at 70°F, Living Room in Heat at 73°F, and the Cabin Nest in Heat at
+60°F. The owner accepted the Living Room control trial as representative.
 
 ## Release gates
 
