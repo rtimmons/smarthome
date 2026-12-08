@@ -7,9 +7,10 @@ ports and dependencies are generated in the wiki's Services reference from
 [addon.yaml](addon.yaml).
 
 It binds only Home Assistant's LAN address, `192.168.1.163`, on ports 80 and
-443, and accepts clients from `192.168.1.0/24` by default. Outside peers return
-403. Unknown hosts return 404 for allowed peers. The source check uses the
-direct TCP peer address.
+443. The deployed add-on accepts shared access from direct peers on Newark
+`192.168.1.0/24` and Lehigh `192.168.8.0/24`. Outside peers return 403. Unknown
+hosts return 404 for allowed peers. The source check uses the direct TCP peer
+address.
 HTTPS uses the renewed public Let's Encrypt certificate from the read-only SSL
 mount. Caddy's admin socket is private to the container and configuration
 persistence is disabled. No Docker or Home Assistant API access is granted.
@@ -43,12 +44,12 @@ source during recovery; retain DNS runtime policy and resolver backups.
 
 ## Service routing and checks
 
-Shared routes import `shared_lan` before dispatch. The offline Lehigh candidate
-adds `192.168.8.0/24` through Caddy's `SMARTHOME_PROXY_ADDITIONAL_LAN` environment
-input. The add-on leaves this input unset. After the routed peer and isolation
-checks in `smarthome-0nv.4`, activation can set it in the add-on manifest's
-`environment` map and redeploy `home-proxy`. For rollback, remove the setting
-and redeploy `home-proxy` to restore the Newark-only default.
+Shared routes import `shared_lan` before dispatch. The scoped December 7, 2026
+deployment activated Lehigh through
+`environment.SMARTHOME_PROXY_ADDITIONAL_LAN` and verified the previous add-on's
+read-only rollback bundle. To restore the Newark-only source policy, remove
+that manifest entry and redeploy only `home-proxy`. Repeat a Newark positive
+control and a Lehigh source-denial check after rollback.
 
 The shared scope covers the HTTPS routes, HTTP redirects to HTTPS, and the
 native HTTP Jellyfin, Moonfin, Plex and Seerr entrances. The HTTP Grid Dashboard,
@@ -65,11 +66,12 @@ and automatic port mapping remain disabled. Retain that exact network setting
 when restoring Jellyfin (it is application state, outside this stateless image).
 
 Run `just --justfile home-proxy/Justfile --working-directory home-proxy verify`
-before DNS publication, then repeat with `--dns` afterward. It checks HTTP entry
-points, login gates, isolation and existing routes without reading media catalogs or invoking controls. A separate
-non-LAN-source check must return 403 even with a forged `X-Forwarded-For` header.
-See the [service route inventory](../docs/operations/service-hostnames.md) for
-acceptance details and limitations.
+from Newark for the existing routes, then repeat with `--dns` for its normal
+name resolution. From Lehigh, anonymous HTTPS checks passed with valid TLS
+first using `curl --resolve` and then with normal private `home.rytim.com`
+DNS. Safari followed the Dashboard redirect to Authelia's Sign in page.
+Interactive MFA, signed-in workflows and playback remain to be verified.
+[Deployment results](../docs/operations/service-hostnames.md#december-7-proxy-checks)
 
 Run the isolated regression suite with Podman, OpenSSL and the pinned Caddy and
 Python images available locally.
@@ -82,5 +84,4 @@ It adapts the original Caddyfile with both source settings, then exercises the
 route graph with synthetic TLS, backends, credentials and three distinct
 loopback peers. It checks shared and Newark-only entrances, unknown hosts,
 redirects, native login, the Authelia gate and credential injection, sibling
-path isolation, and denials despite forged headers or cookies. Real-client
-acceptance follows on the verified routed networks.
+path isolation, and denials despite forged headers or cookies.

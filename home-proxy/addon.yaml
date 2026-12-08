@@ -19,18 +19,23 @@ ports: {}
 map:
   - type: ssl
     read_only: true
-environment: {}
+environment:
+  SMARTHOME_PROXY_ADDITIONAL_LAN: "192.168.8.0/24"
 docs:
   readme: >
     Explicit LAN HTTP reverse proxy for dashboard, media, acquisition and utility
     services. Existing direct host-and-port access and authentication remain available.
   docs: >
-    Caddy binds only 192.168.1.163 on ports 80 and 443 and accepts only
-    192.168.1.0/24 clients. The sign-in portal uses Let's Encrypt certificates;
-    Git uses its native OIDC login. Arr browser routes require Authelia MFA
+    Caddy binds only 192.168.1.163 on ports 80 and 443. Shared routes accept
+    direct peers from Newark 192.168.1.0/24 and Lehigh 192.168.8.0/24. The
+    legacy HTTP dashboard, printer, TinyURL and go routes are Newark-only.
+    The sign-in portal uses Let's Encrypt certificates. Git uses native OIDC.
+    Arr browser routes require Authelia MFA
     before the proxy uses a separate credential for the VPN-only cloud gateway.
     A private Unix socket reloads renewed certificates without a proxy restart.
     Unknown hosts return 404. No public forwarding, HA API or Docker access.
   access: >
-    Open http://grid-dashboard.home.arpa/ on the Newark trusted LAN.
-    Recovery: http://hass.home.arpa:3000/.
+    Open https://grid-dashboard.home.rytim.com/ with Authelia MFA once the
+    private DNS name resolves on your LAN. Newark kiosks can use
+    http://grid-dashboard.home.arpa/ or the direct recovery URL
+    http://hass.home.arpa:3000/.

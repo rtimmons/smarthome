@@ -38,7 +38,8 @@ console inspection. See the [December 6 verification](sites-validation.md#site-a
 | Newark trusted LAN → Newark HA and wiki | The Newark gateway resolver returns `hass.home.arpa` → `192.168.1.163` and `wiki.home.arpa` → `192.168.1.66` over UDP and TCP. HA listens on 8123 and accepts the Newark profile. |
 | Lehigh trusted LAN → Lehigh HA | The Lehigh gateway resolver returns `homeassistant.cabindomain` → `192.168.8.137` over UDP and TCP. HA listens on 80 and accepts the dedicated Lehigh identity. |
 | Newark trusted LAN → Lehigh HA | Newark's gateway returns `homeassistant.cabindomain` → `192.168.8.137` over UDP and TCP. The wired NAS reached that address by name using its configured resolvers. A Newark DHCP client check is pending. |
-| Lehigh trusted LAN → Newark names | Lehigh's gateway returned `NXDOMAIN` for `hass.home.arpa` and `wiki.home.arpa` at baseline. Reverse DNS forwarding is pending. |
+| Lehigh trusted LAN → Newark `home.arpa` | The Lehigh gateway forwards `home.arpa` to the Newark NAS resolver. A Lehigh DHCP client received `hass.home.arpa` → `192.168.1.163` and `wiki.home.arpa` → `192.168.1.66` over UDP and TCP. Both returned HTTP 200 by name. |
+| Lehigh trusted LAN → Newark `home.rytim.com` | The Lehigh gateway forwards `home.rytim.com` to the same Newark NAS resolver. A Lehigh DHCP client resolved the protected dashboard, auth, and Jellyfin names to `192.168.1.163` through system DNS and over UDP and TCP. The HTTPS smoke checks passed by name with valid certificates. |
 | Safari → UniFi Site Manager | Select **300 Newark Cloud Gateway Max** or **2117 Lehigh UDM** and confirm the console title before reading clients. The controller-local site ID `default` is shared. |
 
 Before and after cross-site work, run the read-only probe on a Mac connected
@@ -56,13 +57,17 @@ Use `controls` for a quick public HTTPS, local DNS and local HA check, and
 For source preservation and resolver identity, correlate client observations
 with evidence at the receiving host.
 [December 7 baseline](sites-validation.md#cross-site-network-and-controller-baseline) ·
-[Newark DNS pilot](sites-validation.md#newark-dns-pilot)
+[Newark DNS pilot](sites-validation.md#newark-dns-pilot) ·
+[Lehigh `home.arpa` pilot](sites-validation.md#lehigh-dns-pilot) ·
+[Lehigh `home.rytim.com` pilot](sites-validation.md#lehigh-protected-name-dns-pilot)
 
 Site Magic advertises both trusted LANs. Use the registered HA identity and
 stop before authentication if DNS is missing, mixed or returns a foreign
 address. Keep the cabin migration on its local HA path. Any live UniFi change
-needs concrete approval. The DNS runbook tracks scope, rollback and readiness
-for the reverse direction.
+needs concrete approval. The DNS runbook records each active rule and its
+pause-only rollback. Both Lehigh suffixes use one resolver. Receiver
+attribution, DNS-01 renewal verification, and failover and containment
+exercises remain pending.
 [Site Magic mesh](unifi-post-migration.md#lehigh-site-magic-mesh) ·
 [Cross-site DNS](home-dns.md#cabin-lehigh-access) ·
 [UniFi approval policy](../../network-infra/unifi-mcp/POLICY.md)
@@ -302,7 +307,8 @@ On December 6, 2026, the Mac verified `en0` on `192.168.8.0/24` and
 `192.168.8.1` as its default gateway, DHCP server and DNS resolver. Public
 DNS worked over UDP and TCP. The Lehigh resolver returned `NXDOMAIN` for
 `hass.home.arpa` and `wiki.home.arpa` over both transports, so the Newark HA
-profile stopped at hostname verification. No cross-site DNS repair was made.
+profile stopped at hostname verification. That check preceded the December 7
+forwarding change. [Lehigh DNS pilot](sites-validation.md#lehigh-dns-pilot)
 
 Safari reached the Lehigh client inventory through UniFi Site Manager. The
 cabin DNS name `homeassistant.cabindomain` points to a wired client on gateway

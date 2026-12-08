@@ -6,10 +6,48 @@ Their `.home.arpa` names and direct ports below retain compatibility access.
 See [household identity](household-identity.md#standalone-browser-entrances) for
 client exceptions and supported HA/Plex/Seerr integration limits.
 
-Deployed October 24, 2026, Newark LAN. Direct host-and-port access remains
-available. The web proxy binds `192.168.1.163:80` and `:443` and permits only
-`192.168.1.0/24` clients. No WAN forwarding or wildcard DNS was added.
-`ha.home.arpa` remains deferred; use `hass.home.arpa:8123` for Home Assistant.
+The October 24, 2026 deployment established the Newark baseline. The web
+proxy binds `192.168.1.163:80` and `:443`. Use `hass.home.arpa:8123` for Home
+Assistant. `ha.home.arpa` remains deferred.
+
+## Shared proxy access
+
+Since December 7, 2026, the deployed proxy accepts Lehigh `192.168.8.0/24` and
+Newark `192.168.1.0/24` on shared routes. It checks the direct connection peer.
+Shared routes include the canonical HTTPS entrances, their HTTP redirects,
+and native HTTP for Jellyfin, Moonfin, Plex and Seerr. They retain native
+login, Authelia MFA and group grants, TLS and upstream origins.
+
+The HTTP Grid Dashboard, printer, TinyURL and both `go` aliases remain
+Newark-only at the proxy. The raw add-on ports `3000`, `8099` and `4100` keep
+their existing host and routing rules and bypass the proxy's authentication. Normal
+remote dashboard use goes through protected HTTPS or authenticated HA
+ingress. The static `wiki.home.arpa` route is served by the NAS.
+
+### December 7 proxy checks
+
+Deployment was scoped to `home-proxy`. A read-only bundle of the exact
+previous add-on was verified for rollback.
+
+| Source | Verified result |
+| --- | --- |
+| Newark wired NAS, before and after | With valid TLS, dashboard redirected to `https://auth.home.rytim.com` with 302, auth returned 200, and Jellyfin `/Users/Me` returned its native 401. Legacy Dashboard HTTP returned 200. |
+| Lehigh, canonical names pinned to `192.168.1.163` with TLS verification | Auth returned 200. Dashboard, wiki, catalog, Radarr and SABnzbd returned 302 to `https://auth.home.rytim.com`. Jellyfin returned its native 401. An unknown HTTPS host returned 404. |
+| Lehigh, normal `home.arpa` DNS | Dashboard, printer and TinyURL HTTP aliases returned 403. |
+| Excluded Supervisor peer | A request with a forged Lehigh forwarding header returned 403. |
+
+After Lehigh enabled private `home.rytim.com` forwarding, normal client DNS
+and TLS validation passed. Auth returned 200. Dashboard, wiki, catalog, Radarr
+and SABnzbd returned 302 to `https://auth.home.rytim.com`, and Jellyfin
+`/Users/Me` returned 401. The legacy Dashboard, printer and TinyURL HTTP
+aliases again returned 403. Safari opened the canonical Dashboard URL and
+reached Authelia's Sign in page. Interactive MFA, signed-in workflows and
+playback remain to be verified.
+
+For rollback, remove `SMARTHOME_PROXY_ADDITIONAL_LAN` from the add-on manifest's
+`environment` map and redeploy only `home-proxy`. Verify that Newark's routes
+work and a Lehigh client receives 403. The scoped deployment command is
+`just --justfile home-proxy/Justfile --working-directory home-proxy deploy`.
 
 ## Explicit mappings
 
@@ -34,7 +72,7 @@ NAS address and isolated static server. `hass.home.arpa` remains the host alias.
 
 Home Assistant itself needs a separate trusted-proxy change and acceptance.
 The old Arr HTTP names redirect to the same service beneath `home.rytim.com`.
-The HTTPS routes require Authelia MFA and membership in `arr-users`. The numeric
+The HTTPS Arr routes require Authelia MFA and membership in `arr-users`. The numeric
 cloud gateway retains its Basic recovery login. App-to-app API keys remain
 unchanged; Prowlarr now uses External authentication behind the gateway.
 Seerr retains its login and API-key restrictions. Its numeric upstream Host must
@@ -53,7 +91,7 @@ DHCP search suffix; both bare and suffixed HTTP Host values are accepted.
 These records live in UniFi **Settings → Policy Engine → DNS Records**,
 separately from the AdGuard `home.arpa` inventory. They require gateway DNS;
 direct AdGuard or public/encrypted DNS clients do not receive these aliases.
-The shortcut inherits the proxy's Newark trusted-LAN source restriction.
+The shortcut keeps its explicit Newark trusted-LAN source restriction.
 
 Use the explicit `http://go/` prefix to avoid address-bar search ambiguity.
 This does not change generated QR/link URLs or the HTTPS administration entrance.

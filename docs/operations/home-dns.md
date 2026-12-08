@@ -327,12 +327,37 @@ and a fresh name under `cabindomain`. Verify Newark's wiki and auth answers,
 public DNS, and pinned cabin HA HTTP. Recheck Lehigh's local HA and public
 DNS/HTTPS using its normal client path.
 
-Lehigh forwarding for `home.arpa` and `home.rytim.com` is pending. On December
-6 and 7, Lehigh's own gateway returned `NXDOMAIN` for tested Newark names.
-Prepare a separate preview and rollback that preserve Lehigh Internet, its
-local DHCP DNS path, public resolution, and local HA access during the change.
-Use a DHCP client on Lehigh and evidence at the Newark resolvers to verify
-that direction. [Access paths](sites.md#access-paths)
+On December 7, 2026, **2117 Lehigh UDM** enabled two native **Forward Domain**
+policies, first `home.arpa` and then `home.rytim.com`. Both point to Newark NAS
+AdGuard `192.168.1.66` on DNS port 53. The Lehigh DHCP client verified
+Newark HA and wiki addresses, delegated AD SRV records, and private negatives
+under `home.arpa`. It also verified the protected dashboard, auth, and
+Jellyfin aliases under `home.rytim.com` through normal system DNS and
+gateway queries over UDP and TCP. Each save missed one public DNS sample
+on both transports. The follow-up DNS and verified HTTPS checks passed.
+[Lehigh `home.arpa` evidence](sites-validation.md#lehigh-dns-pilot) ·
+[Lehigh `home.rytim.com` evidence](sites-validation.md#lehigh-protected-name-dns-pilot)
+
+To roll back, open the **Forward Domain** policies for **2117 Lehigh UDM**
+in Safari and pause only the rule being rolled back. From a Lehigh DHCP
+client, run `just --no-dotenv site-acceptance lehigh controls` to verify
+public DNS and HTTPS plus local HA DNS and HTTP. Query `192.168.8.1` over
+UDP and TCP and check system resolution after any cached answers expire.
+
+- For `home.rytim.com` → `192.168.1.66`, expect the pre-pilot `NXDOMAIN`
+  responses for dashboard, auth, and Jellyfin A and AAAA. Verify the
+  Newark HA and wiki records under `home.arpa` still resolve and work by
+  name.
+- For `home.arpa` → `192.168.1.66`, expect the pre-pilot `NXDOMAIN`
+  responses for Newark HA and wiki A and AAAA, AD LDAP and Kerberos SRV,
+  and a fresh name under `home.arpa`. Confirm pinned Newark HA and wiki
+  HTTP still return 200. If the `home.rytim.com` rule is active, verify
+  the protected aliases still resolve and their HTTPS endpoints respond
+  by name with valid certificates.
+
+Both Lehigh rules use one backend. A redundant backend, receiver attribution,
+DNS-01 renewal verification, and containment and failover exercises remain
+pending.
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
 On October 24, a Newark-side probe reached Lehigh's gateway, and a DNS query

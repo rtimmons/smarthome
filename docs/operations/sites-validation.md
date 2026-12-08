@@ -161,9 +161,9 @@ the commissioned-site baseline at `e3d6ae7c`.
 | Newark UniFi MCP | The connected local controller registration identifies `192.168.1.1`, named `default`, also with site ID `default`. A read-only VLAN list returned HTTP 401. Safari supplies the verified read path for Newark. |
 | Lehigh UniFi MCP | The connected registration has no Lehigh controller. The separate read-only Lehigh credential and registration remain an option if API access is needed. |
 
-The migration uses site-local HA access and the existing Site Manager console
-path. New remote HA or wiki access would need a concrete use case and approval
-for any associated UniFi changes.
+At this baseline, the migration used site-local HA access and the existing
+Site Manager console path. The later Lehigh pilot verified the Newark HA and
+wiki by name. [Lehigh DNS pilot](#lehigh-dns-pilot)
 
 ### Lehigh-to-Newark network baseline
 
@@ -248,9 +248,64 @@ HA returned HTTP 200 at `192.168.8.137` and Newark HA returned HTTP 200 at
 `192.168.1.163:8123`. Public HTTPS passed certificate verification and returned
 200. The NAS uses custom resolver settings without an explicit Newark gateway
 entry. The explicit gateway queries above verify the pilot's DNS behavior at
-Newark's gateway. Receiver attribution, a Newark DHCP client check, and
-reverse forwarding at Lehigh remain pending.
+Newark's gateway. Receiver attribution and a Newark DHCP client check remain
+pending.
 [DNS rollback](home-dns.md#cabin-lehigh-access)
+
+### Lehigh DNS pilot
+
+December 7, 2026. At 21:53:21 ET, Safari on **2117 Lehigh UDM** saved one
+approved **Forward Domain** policy for `home.arpa` → `192.168.1.66:53`.
+The client used the Lehigh trusted LAN and its DHCP-advertised gateway
+`192.168.8.1` for explicit UDP and TCP DNS checks.
+
+The public DNS monitor passed through 21:53:35 ET and missed one sample
+on both transports at 21:53:36. Subsequent public DNS, certificate-verified
+HTTPS, and cabin HA checks passed. A separate 30-second watch passed all
+29 public DNS samples and every scheduled public HTTPS check.
+
+Initial Newark `NXDOMAIN` answers from the gateway cleared within about
+30 seconds. The client continued to see older negative answers briefly
+through its system resolver. A fresh lookup for `git.home.arpa` resolved
+normally, followed by the original HA and wiki names. By about 21:55 ET,
+all 23 client checks passed without flushing caches.
+
+| Check | Before the save | After settling |
+| --- | --- | --- |
+| `hass.home.arpa` and `wiki.home.arpa`, UDP and TCP | `NXDOMAIN` for A and AAAA | Exact A answers of `192.168.1.163` and `192.168.1.66`, respectively. Both returned `NOERROR` with empty AAAA answers. |
+| AD SRV, UDP and TCP | `NXDOMAIN` | `_ldap._tcp.ad.home.arpa` returned `0 100 389 dc1.ad.home.arpa.` and `_kerberos._tcp.ad.home.arpa` returned `0 100 88 dc1.ad.home.arpa.`. |
+| Fresh unknown name under `home.arpa`, UDP and TCP | `NXDOMAIN` | `NXDOMAIN` |
+| Lehigh HA | Exact A and empty AAAA on both transports. HTTP 200 by name. | Same checks passed. |
+| Newark HA and static wiki | HTTP 200 with pinned addresses. System DNS could not resolve either name. | HTTP 200 by name and with pinned addresses. |
+| Public DNS and HTTPS | UDP and TCP DNS passed. Verified HTTPS returned 200. | Same checks passed after settling. |
+
+The `home.arpa` rule remains active. The second pilot below added
+`home.rytim.com` through the same backend. No packet capture was taken,
+so receiving-resolver attribution and the source seen at the NAS remain
+unverified. [Pause-only rollback](home-dns.md#cabin-lehigh-access)
+
+### Lehigh protected-name DNS pilot
+
+December 7, 2026. At 22:02:03 ET, Safari on **2117 Lehigh UDM** saved the
+separately approved **Forward Domain** policy for `home.rytim.com` →
+`192.168.1.66:53`. Both private rules remained visible and pointed to the
+same Newark NAS resolver.
+
+The monitor missed one public DNS sample on both UDP and TCP at 22:02:20
+ET. The following controls passed. A separate follow-up watch passed all
+29 public DNS samples and every scheduled HTTPS check.
+
+| Check on the Lehigh DHCP client | Before the save | After settling |
+| --- | --- | --- |
+| Dashboard, auth, and Jellyfin canonical names | System DNS could not resolve the names. Both gateway transports returned `NXDOMAIN` for A and AAAA. | System DNS returned `192.168.1.163`. Both gateway transports returned exactly that A address and `NOERROR` with empty AAAA answers. |
+| Newark HA and wiki under `home.arpa` and local cabin HA | Exact A and empty AAAA over UDP and TCP. System DNS returned the registered addresses. | Same checks passed. |
+| Public DNS | System, UDP, and TCP checks passed. | Same checks passed after settling. |
+
+By-name application smoke checks passed with normal TLS verification. The
+public baseline yielded no stable positive DNS-01 delegation record for
+comparison. Receiver attribution, a redundant backend, DNS-01 renewal
+verification, and containment and failover exercises remain pending.
+[Pause-only rollback](home-dns.md#cabin-lehigh-access)
 
 ### Lehigh recovery drill
 
