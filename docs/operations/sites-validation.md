@@ -558,8 +558,34 @@ the connection and returned an unknown Home Assistant state. The other
 kitchen bulbs also reported unavailable. Closing the phone apps and
 reloading Kitchen Overhead 1 did not restore connectivity. This limits the
 fixture and Siri acceptance.
-Apple Home client room assignments and voice verification are tracked in
-`smarthome-bjg`.
+The Apple Home room audit assigned the cabin lights and heaters to matching
+rooms. The Kitchen Lights tile represents the full kitchen group. Home
+Assistant also has individual bulb controls. Siri verification is tracked
+in `smarthome-bjg`.
+
+### Lehigh Tuya address recovery
+
+December 7, 2026. The owner confirmed the affected bulbs were powered and
+visible in Smart Life. Passive LAN discovery matched all sixteen original
+device identities at new IPv4 addresses. Two of the new addresses had
+belonged to other bulbs in the same set. The UniFi audit records a Lehigh DNS
+policy change at 9:53:22 p.m. Eastern. Home Assistant first saw Spiral Lamp
+drop at 9:56:18 p.m., then Dining Nook at 9:56:24 p.m. and Kitchen Overhead 1
+at 9:57 p.m. The available gateway history contained no DHCP event accounting
+for the address changes.
+
+The installed Tuya Local 2026.11.1 disabled its background address updater.
+The normal integration options flow validated each new address with the
+existing local key. The bulbs then switched to `Auto` host discovery and
+reported state under their original entity IDs after the Core restart. The
+existing Apple Home bridge pairing and accessory IDs survived the restart.
+An isolated Core 2026.12.1 test verified that a sustained interruption
+triggers one targeted reload, brief interruptions and unrelated devices are
+ignored, and a later outage can trigger a reload after the bulb recovers.
+An isolated TinyTuya 1.21.1 test verified that it can rediscover the same
+device identity at a changed address. Protected recovery evidence and the
+private address comparison are in the Lehigh lighting inventory.
+[Tuya Local release notes](https://github.com/make-all/tuya-local/releases)
 
 ## Release gates
 

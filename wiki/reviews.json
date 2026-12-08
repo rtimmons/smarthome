@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "fab88ae0b59f0233769218e8393816aa83329c9a467f3bd988d710144004061b",
-    "reason": "Recorded the verified kitchen and indoor group scope, owner-confirmed lamp rooms, and pre-existing fixture connectivity loss.",
+    "fingerprint": "ff0efbae90f5629890c939958ff27a6dae337149c0a8b253d05b044578633933",
+    "reason": "Reviewed the December 7 Lehigh Tuya identity comparison, recovery configuration, restart validation and Apple Home coverage.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

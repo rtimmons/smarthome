@@ -110,6 +110,42 @@ template:
           action: light.turn_off
           target: {entity_id: light.yard_lights}
 
+automation:
+  - id: lehigh_reconnect_tuya_bulb
+    alias: Reconnect an unavailable Lehigh Tuya bulb
+    triggers:
+      - trigger: state
+        entity_id:
+          - light.kitchen_above_sink_1
+          - light.kitchen_above_sink_2
+          - light.kitchen_overhead_1
+          - light.kitchen_overhead_2
+          - light.kitchen_overhead_3
+          - light.kitchen_overhead_4
+          - light.kitchen_overhead_5
+          - light.kitchen_overhead_6
+          - light.kitchen_overhead_7
+          - light.kitchen_overhead_8
+          - light.kitchen_overhead_9
+          - light.kitchen_overhead_10
+          - light.kitchen_overhead_11
+          - light.kitchen_overhead_12
+          - light.dining_nook
+          - light.spiral_lamp
+        from: ["on", "off"]
+        not_to: ["on", "off"]
+        for: "00:02:00"
+    actions:
+      - condition: template
+        value_template: >-
+          {{ trigger is defined and trigger.entity_id is defined
+             and states(trigger.entity_id) in ['unavailable', 'unknown'] }}
+      - action: homeassistant.reload_config_entry
+        target:
+          entity_id: "{{ trigger.entity_id }}"
+    mode: queued
+    max: 16
+
 homekit:
   - name: Lehigh Cabin Bridge
     mode: bridge

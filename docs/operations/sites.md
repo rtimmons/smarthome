@@ -178,6 +178,17 @@ reload the affected Tuya Local entries. A phone app can occupy a device's
 local connection. Check Kitchen Foo's local channel states before and after
 maintenance, and use only Kitchen Countertop for switch tests.
 
+The sixteen Tuya Local bulbs in the kitchen, Dining Nook and Spiral Lamp use
+`Auto` for their host so they can discover their current LAN addresses by
+device ID. The package queues one reload for each bulb that stays unavailable
+for two minutes after reporting a valid state. This gives the bulb a fresh
+lookup even if another device now answers at its former address. The queue
+rechecks the bulb before reloading, and a reload can only repeat after the
+bulb recovers and loses availability again. For a persistent outage, close
+the phone apps and check power and LAN discovery. Compare the advertised
+device identity with the existing Tuya Local entry before changing its
+options. See the [December 7 recovery record](sites-validation.md#lehigh-tuya-address-recovery).
+
 On the December 6 cabin bootstrap, the one-time include adds the following
 mapping. The existing frontend themes, `automations.yaml`,
 `scripts.yaml` and `scenes.yaml` includes stay in place.
