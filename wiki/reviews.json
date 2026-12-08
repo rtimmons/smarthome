@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "58dcd782d9489b59f48326c2e3a23a8e87251addb6d3da141ccd2266fe6ff161",
-    "reason": "Reviewed Lehigh DNS timing, settled private and public answers, and the shared site checks",
+    "fingerprint": "c10bdc3cc86d7778a16c615ab3ba9d1502cd85ff23f36174c5d675f7f84e284e",
+    "reason": "Reviewed the Cabin Nest-only bridge allowlist and explicit Thermostat type. Updated the Lehigh rollback procedure to remove both Nest entries.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

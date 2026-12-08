@@ -362,7 +362,7 @@ in the external smarthome state tree.
 
 `smarthome-yd9` tracks adding the Cabin Nest to Apple Home. Add only
 `climate.cabin_cabin` as a Thermostat on the paired **Lehigh Cabin Bridge**
-using the explicit entity allowlist in
+using the explicit entity allowlist and `type: thermostat` in
 `sites/lehigh/home-assistant/packages/smarthome.yaml`. Preserve the bridge's
 identity, pairing and existing exports. Use the
 [guarded package deployment](#deploy-the-lehigh-package).
@@ -372,8 +372,8 @@ and target temperatures and make a reversible Apple Home setpoint change.
 Confirm the target in Home Assistant and at the thermostat or in Google Home,
 restore it, and verify that the restored value reaches Apple Home. Apple Home
 uses the local bridge and Home Assistant still uses Google Device Access for
-Nest control. To roll back the exposure, remove the new entry from the
-allowlist through the same deployment workflow.
+Nest control. To roll back the exposure, remove the Nest allowlist entry and
+its `entity_config` entry through the same deployment workflow.
 [Home Assistant HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/#climate-accessory-type)
 
 ### Lehigh Assist

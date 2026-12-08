@@ -24,6 +24,7 @@ homekit:
     port: 21063
     filter:
       include_entities:
+        - climate.cabin_cabin
         - light.dining_nook
         - light.kitchen_lights
         - light.spiral_lamp
@@ -34,6 +35,8 @@ homekit:
         - switch.kitchen_fancy
         - switch.kitchen_under_cabinet
     entity_config:
+      climate.cabin_cabin:
+        type: thermostat
       switch.cabin_light:
         name: Cabin Light
         type: outlet
