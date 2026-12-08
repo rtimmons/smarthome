@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "1f996b20ba5f7b284550616c08841591d41e28bb13d28d5b181ff2d8f8fc3a7d",
-    "reason": "Recorded the Lehigh second home.arpa forwarder and the cabin client and receiver checks.",
+    "fingerprint": "38e20845a1b8870274559802b4dccc2f51d146a2bc9deead6898d42fd083ff7f",
+    "reason": "Record verified two-site outage drills and the combined DNS and firewall acceptance.",
     "reviewed_at": "2026-12-08"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "3723cfbc613a246790c58a146d9b469fe32f5203f3d2876c9147161fbbba1061",
-    "reason": "Updated the Lehigh DNS rollback and recorded the second active home.arpa forwarder and transport evidence.",
+    "fingerprint": "e3511a6271f8a5c8a6de89863724b121856a213d0d992fd7d831a34d9307abe3",
+    "reason": "Record approved cross-site DNS redundancy, listener policy and scoped rollback.",
     "reviewed_at": "2026-12-08"
   },
   "printing": {

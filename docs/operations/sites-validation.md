@@ -313,8 +313,8 @@ December 8, 2026. **2117 Lehigh UDM** forwarded only the synthetic suffix
 `lehigh-dns-pilot.home.arpa` to Newark Home Assistant AdGuard
 `192.168.1.163:53`. Fresh queries over client UDP and TCP returned
 `NXDOMAIN`. The receiving AdGuard log matched both names and showed local
-answers with no upstream. The address recorded by AdGuard still needs
-to be mapped to the forwarding path. Earlier queries addressed directly to
+answers with no upstream. A later capture identified the recorded source as
+the Lehigh gateway's Site Magic interface. Earlier queries addressed directly to
 that resolver from Lehigh also returned `NXDOMAIN`. The receiving log had
 no matches for those earlier names.
 
@@ -325,8 +325,8 @@ HTTPS check succeeded throughout. After the pause, fresh synthetic names
 still returned `NXDOMAIN`, with zero matches on the Home Assistant AdGuard.
 Both production forwarding rules remained active on the Newark NAS resolver,
 and all 32 shared acceptance checks passed again from the Lehigh DHCP client.
-This verifies a second receiving path for the pilot suffix. Production
-failover still needs its own test.
+This verifies a second receiving path for the pilot suffix. The production
+test is recorded below.
 
 ### Lehigh `home.arpa` second forwarder
 
@@ -341,8 +341,54 @@ Both client transports returned the expected AD LDAP and Kerberos SRV records.
 
 All 44 fresh synthetic production-zone queries returned `NXDOMAIN`. The HA
 resolver logged all 12 UDP client questions and answered them locally. It logged
-none of the 32 client TCP questions. The recorded UDP source still needs
-attribution. Automatic resolver selection during an outage remains untested.
+none of the 32 client TCP questions. A later gateway capture confirmed that
+the sampled TCP queries used the NAS and the UDP control reached both
+receivers. The Lehigh gateway's Site Magic interface supplied the forwarded
+source address.
+
+### Lehigh DNS and tunnel failure drills
+
+December 8, 2026. Three approved tests used temporary Lehigh gateway rules
+with a 45-second kernel deadline. Both `home.arpa` forwarders stayed configured.
+The Lehigh DHCP client monitored public UDP and TCP DNS, verified HTTPS,
+and cabin Home Assistant DNS and HTTP. Every safety sample passed. The test
+rules were removed and verified absent. All 32 shared checks passed after
+each rollback.
+
+| Fault | Lehigh observation | Recovery |
+| --- | --- | --- |
+| NAS DNS path blocked for 26 seconds | HA AdGuard returned the expected negative over TCP in 2.09 seconds and UDP in 42 milliseconds. The tunnel capture and HA logs matched both questions. | All 12 protected-name checks passed after rollback. |
+| Both Newark DNS paths blocked for 20 seconds | A fresh `home.arpa` UDP question returned `REFUSED` and TCP timed out. The plaintext IPv4 WAN capture saw public controls and zero private test questions. Per-rule counters were unavailable. | The NAS resumed answering TCP, and both resolvers replied to the UDP control. |
+| Current IPv4 Site Magic transport blocked for 30 seconds | Direct cross-site probes failed in both directions. A wired Newark-to-cabin HTTP probe timed out while the Lehigh LAN's cabin HA stayed reachable. | The tunnel peer responded immediately after rollback. Newark-to-cabin HTTP first returned 200 after 14 seconds. Fresh private DNS and shared services passed. |
+
+The two-path capture covered plaintext IPv4 DNS. The tunnel test covered the
+active IPv4 Site Magic path. `home.rytim.com` used the NAS as its sole Lehigh
+forwarder throughout these tests.
+
+### Lehigh protected DNS and Newark listener batch
+
+December 8, 2026. **2117 Lehigh UDM** added an active `home.rytim.com`
+forwarder to Newark HA AdGuard `192.168.1.163:53` alongside the NAS forwarder.
+Before the change, the wired Newark NAS verified exact A and empty AAAA
+answers from both AdGuards for five protected names over UDP and TCP.
+Newark's gateway returned the expected cabin HA A and empty AAAA over both
+transports. The NAS reached cabin HA at its registered address. Its system
+resolver failed to resolve the cabin name in this follow-up. A trusted Newark
+DHCP client still needs to verify system DNS and by-name HTTP.
+
+After the change, HA AdGuard logged three fresh protected-zone UDP queries
+from the Lehigh gateway. A capture showed HA AdGuard answering two fresh TCP
+queries and both Newark resolvers answering the UDP control. All three
+captured test queries received the expected negative responses.
+
+**300 Newark Cloud Gateway Max** applied `Block Lehigh direct Newark add-on
+ports`. From the Lehigh DHCP client, fresh TCP connections to all six scoped
+ports timed out. Newark HA TCP/8123 and HTTPS TCP/443 remained reachable.
+All 32 shared checks and all 20 protected A and empty AAAA checks passed from
+Lehigh. The continuous monitor recorded one isolated public UDP DNS miss and
+zero cabin HA misses. The wired NAS reached the raw dashboard and Newark HA
+and received the expected sign-in redirect from the protected dashboard.
+[Policy scope and rollback](home-dns.md#cabin-lehigh-access)
 
 ### Lehigh recovery drill
 

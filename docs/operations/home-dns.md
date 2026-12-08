@@ -340,12 +340,20 @@ on both transports. The follow-up DNS and verified HTTPS checks passed.
 
 On December 8, 2026, **2117 Lehigh UDM** added a second `home.arpa`
 forwarder to Newark Home Assistant AdGuard `192.168.1.163:53`. The NAS
-forwarder for `home.arpa` stayed active, and the NAS continues to serve
-`home.rytim.com`. The HA resolver logged fresh production-zone questions from
-the Lehigh client's UDP checks. Client TCP checks passed and those questions
-had no matching entries in the HA receiver log. An outage drill is still
-needed to establish how the gateway switches resolvers.
+forwarder for `home.arpa` stayed active. The HA resolver logged fresh
+production-zone questions from the Lehigh client's UDP checks. Client TCP checks passed and those questions
+had no matching entries in the HA receiver log. During the later NAS-path
+outage, HA answered fresh questions on both transports. Public DNS, HTTPS and
+cabin HA passed all safety samples across that drill, the two-resolver outage,
+and the IPv4 tunnel interruption.
 [Second production forwarder evidence](sites-validation.md#lehigh-homearpa-second-forwarder)
+[Failure drill evidence](sites-validation.md#lehigh-dns-and-tunnel-failure-drills)
+
+A second `home.rytim.com` forwarder to `192.168.1.163:53` was added later on
+December 8. Both NAS entries remain active. The tunnel capture showed HA
+AdGuard answering protected-zone TCP queries and both Newark resolvers
+answering the UDP control. Production DNS-01 renewal remains pending.
+[Protected-domain batch evidence](sites-validation.md#lehigh-protected-dns-and-newark-listener-batch)
 
 To roll back, open the **Forward Domain** policies for **2117 Lehigh UDM**
 in Safari and pause only the rule being rolled back. From a Lehigh DHCP
@@ -353,9 +361,11 @@ client, run `just --no-dotenv site-acceptance lehigh controls` to verify
 public DNS and HTTPS plus local HA DNS and HTTP. Query `192.168.8.1` over
 UDP and TCP and check system resolution after any cached answers expire.
 
-- For `home.rytim.com` → `192.168.1.66`, expect the pre-pilot `NXDOMAIN`
-  responses for dashboard, auth, and Jellyfin A and AAAA. Verify the
-  Newark HA and wiki records under `home.arpa` still resolve and work by
+- To roll back the second `home.rytim.com` forwarder, pause the entry to
+  `192.168.1.163` and verify the active NAS entry still serves protected A
+  and empty AAAA answers and valid HTTPS. If both entries are paused, expect
+  the pre-pilot `NXDOMAIN` results for the private protected names. Verify
+  the Newark HA and wiki records under `home.arpa` still resolve and work by
   name.
 - To roll back the second `home.arpa` forwarder, pause only the entry to
   `192.168.1.163`. Leave the entry to `192.168.1.66` active. Check Newark HA
@@ -367,9 +377,15 @@ Assistant AdGuard. Saving and pausing this narrow rule each interrupted
 public and private DNS checks. The test rule is paused. Allow for a brief
 DNS interruption when scheduling the next provisioning change, and keep
 public DNS and local Home Assistant controls running through rollback.
-Receiver source attribution, a second `home.rytim.com` path, DNS-01 renewal
-verification, and containment and failover exercises remain pending.
 [Second-resolver pilot evidence](sites-validation.md#lehigh-second-resolver-pilot)
+
+On **300 Newark Cloud Gateway Max**, `Block Lehigh direct Newark add-on
+ports` blocks IPv4 TCP from `192.168.8.0/24` in VPN to `192.168.1.163/32`
+in Internal on destination ports `3000`, `4010`, `4100`, `5006`, `8099`, and
+`27017`. For rollback, pause that named rule in Newark's Policy Table.
+Check a fresh Lehigh connection to the raw dashboard, the protected HTTPS
+entrance, and authenticated HA on 8123. The protected dashboard or
+authenticated HA ingress is the normal Lehigh path.
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
 On October 24, a Newark-side probe reached Lehigh's gateway, and a DNS query
