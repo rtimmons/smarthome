@@ -3,9 +3,11 @@
 ## Design and rollout status
 
 Accepted **October 22, 2026**: trusted clients use gateway `192.168.1.1` for DNS.
-The Max has two active native **Forward Domain** policies for `home.arpa`,
-targeting HA AdGuard `192.168.1.163` and NAS AdGuard `192.168.1.66`. Both
-resolvers remain running and required. They resolve public names over encrypted DNS.
+The Max now has four native **Forward Domain** policies for `home.arpa` and
+`home.rytim.com`, one per suffix for HA AdGuard `192.168.1.163` and NAS AdGuard
+`192.168.1.66`. Both resolvers remain running and required. They resolve public
+names over encrypted DNS. Newark's separate `cabindomain` policy is described
+under [Cabin / Lehigh access](#cabin-lehigh-access).
 
 AdGuard owns `wiki.home.arpa` → `192.168.1.66`,
 `hass.home.arpa` → `192.168.1.163`, and local negative answers.
@@ -308,11 +310,29 @@ Discovery was resumed; neither resolver was restarted for these updates.
 
 ## Cabin / Lehigh access
 
-The Lehigh gateway answers `homeassistant.cabindomain` with `192.168.8.137`.
-On December 6, a cabin client confirmed that answer and `NXDOMAIN` for
-`hass.home.arpa` and `wiki.home.arpa` over UDP and TCP. The Newark HA client
-stopped before authentication. The site profiles select existing hostnames and
-keep the HA destination explicit. See [multiple sites](sites.md).
+Lehigh's own gateway answers `homeassistant.cabindomain` with `192.168.8.137`.
+On December 7, 2026, **300 Newark Cloud Gateway Max** enabled one native
+**Forward Domain** policy for the whole `cabindomain` suffix to `192.168.8.1`
+on DNS port 53. Newark's four existing household forwarders stayed active.
+Wired queries to Newark's own gateway confirmed the expected cabin answers
+and negatives. An unpinned by-name HTTP check passed from the wired NAS using
+its configured resolvers. Receiver attribution and a Newark DHCP client check
+remain pending. [Pilot evidence](sites-validation.md#newark-dns-pilot)
+
+To roll back, open the **Forward Domain** policies for **300 Newark Cloud
+Gateway Max** in Safari and pause only `cabindomain` → `192.168.8.1`. From the
+same wired Newark source, repeat the original checks against `192.168.1.1`
+over UDP and TCP. Expect `NXDOMAIN` again for the cabin HA A and AAAA queries
+and a fresh name under `cabindomain`. Verify Newark's wiki and auth answers,
+public DNS, and pinned cabin HA HTTP. Recheck Lehigh's local HA and public
+DNS/HTTPS using its normal client path.
+
+Lehigh forwarding for `home.arpa` and `home.rytim.com` is pending. On December
+6 and 7, Lehigh's own gateway returned `NXDOMAIN` for tested Newark names.
+Prepare a separate preview and rollback that preserve Lehigh Internet, its
+local DHCP DNS path, public resolution, and local HA access during the change.
+Use a DHCP client on Lehigh and evidence at the Newark resolvers to verify
+that direction. [Access paths](sites.md#access-paths)
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
 On October 24, a Newark-side probe reached Lehigh's gateway, and a DNS query
@@ -320,16 +340,14 @@ addressed to it returned the Newark wiki address. On December 6, a Lehigh-side
 query addressed to Newark's gateway returned the same answers as Lehigh's
 local resolver. These off-subnet DNS queries leave the responding resolver's
 identity uncertain. Use a client on the destination's trusted LAN to verify
-its DNS contract.
+its DNS contract, then correlate the query at the receiving service to
+attribute the forwarding path.
 
 The NAS scanner accepts only Newark LAN addresses and listens on
-`192.168.1.66`. Leave cabin discovery and cross-site forwarding outside the
-migration scope. If cabin discovery is needed later, first identify a persistent
-discovery source on the cabin LAN. Preserve manual aliases and resolve duplicate
-names by site. Any future remote-access request needs a specific source, service
-and destination, plus validation of the private DNS path. Use Safari Site
-Manager for read-only inspection of both consoles. Preserve the paused manual
-VPN peers and printer-network restrictions.
+`192.168.1.66`. Keep cabin Bonjour discovery local. If shared discovery is
+needed later, first identify a persistent discovery source on the cabin LAN.
+Preserve manual aliases, resolve duplicate names by site, and retain the
+paused manual VPN peers and printer-network restrictions.
 
 ## HTTP service pilot
 

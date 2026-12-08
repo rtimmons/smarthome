@@ -222,6 +222,36 @@ source preservation between the tested Newark NAS and Lehigh DHCP client.
 [Site acceptance commands](sites.md#access-paths) ·
 [MCP enrollment](../../network-infra/unifi-mcp/README.md#owner-enrollment-and-smoke-check)
 
+### Newark DNS pilot
+
+December 7, 2026. In Safari on **300 Newark Cloud Gateway Max** (Network
+11.1.61), the approved change enabled one **Forward Domain** entry for the
+whole `cabindomain` suffix to `192.168.8.1` on DNS port 53. The saved rule was
+visible alongside the four existing `home.arpa` and `home.rytim.com`
+forwarders. The pilot changed DNS forwarding in Newark only. WAN, DHCP and
+firewall policies stayed in place.
+
+The wired Newark NAS used its verified source address `192.168.1.66` and
+explicitly queried its own gateway, `192.168.1.1`, over UDP and TCP.
+
+| Check | Before | After |
+| --- | --- | --- |
+| `homeassistant.cabindomain` A | `NXDOMAIN` | Exactly `192.168.8.137` |
+| `homeassistant.cabindomain` AAAA | `NXDOMAIN` | `NOERROR` with no AAAA answers |
+| Fresh name under `cabindomain` | `NXDOMAIN` | `NXDOMAIN` |
+| Newark and public DNS | Expected `wiki.home.arpa` and `auth.home.rytim.com` A answers and a public A answer | Same controls passed |
+| Name- and address-pinned cabin HA HTTP | 200 | 200 |
+| Lehigh DHCP client | Gateway `192.168.8.1`, public DNS and verified HTTPS 200, local HA HTTP 200 | Same controls passed |
+
+In a separate unpinned IPv4 check using the NAS's configured resolvers, cabin
+HA returned HTTP 200 at `192.168.8.137` and Newark HA returned HTTP 200 at
+`192.168.1.163:8123`. Public HTTPS passed certificate verification and returned
+200. The NAS uses custom resolver settings without an explicit Newark gateway
+entry. The explicit gateway queries above verify the pilot's DNS behavior at
+Newark's gateway. Receiver attribution, a Newark DHCP client check, and
+reverse forwarding at Lehigh remain pending.
+[DNS rollback](home-dns.md#cabin-lehigh-access)
+
 ### Lehigh recovery drill
 
 The new encrypted Supervisor backup contains only Home Assistant configuration
