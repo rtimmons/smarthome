@@ -615,6 +615,20 @@ was unavailable and the fixture remains listed as out of service. Before
 retrying local Siri or group acceptance, restore the five legacy devices'
 local connections and read back the six outlets.
 
+### Lehigh lamp classification
+
+December 7, 2026. Apple Home now displays the four kitchen lamp outlets,
+Cabin Light and Bedroom Closet as lights in their existing rooms. Home
+Assistant exposes six matching `light` controls to Assist and uses them in
+Kitchen Lights and Inside Lights. The underlying switches are hidden from
+default Home Assistant views and excluded from Assist. The guarded package
+deployment passed matching Core validation and retained the stored bridge
+accessory IDs and pairing. The Assist text command “Turn off the kitchen
+lights” resolved to the Kitchen Lights group. All six local lamp controls
+still reported unavailable after deployment, and cloud status confirmed
+the outlets remained off. Physical control and Siri testing are tracked
+with the local recovery work.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as

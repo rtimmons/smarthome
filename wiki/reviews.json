@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "188b7c1b2f841fc5de8676afbd25feadcb4578c5b2ddaedc0d918393a648c713",
-    "reason": "Recorded the Lehigh bulb startup capability check and lights-off readback, including the temporary legacy outlet cloud path.",
+    "fingerprint": "c44e7b1d98830ef96829d787625e2e02ffdf1eb129f308b088ce76919b380960",
+    "reason": "Recorded the six verified cabin lamp controls, their retained Apple Home pairing, Home Assistant Assist exposure and remaining local outlet outage.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

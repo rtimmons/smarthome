@@ -32,7 +32,7 @@ light:
 template:
   # The strip channels below power lamps. The protected feeds stay outside this group.
   - light:
-      - name: Kitchen Fancy Light
+      - name: Kitchen Fancy
         unique_id: lehigh_kitchen_fancy_light
         default_entity_id: light.kitchen_fancy_lamp
         availability: "{{ has_value('switch.kitchen_fancy') }}"
@@ -43,7 +43,7 @@ template:
         turn_off:
           action: switch.turn_off
           target: {entity_id: switch.kitchen_fancy}
-      - name: Kitchen Countertop Light
+      - name: Kitchen Countertop
         unique_id: lehigh_kitchen_countertop_light
         default_entity_id: light.kitchen_countertop_lamp
         availability: "{{ has_value('switch.kitchen_countertop') }}"
@@ -54,7 +54,7 @@ template:
         turn_off:
           action: switch.turn_off
           target: {entity_id: switch.kitchen_countertop}
-      - name: Kitchen Seating Light
+      - name: Kitchen Seating
         unique_id: lehigh_kitchen_seating_light
         default_entity_id: light.kitchen_seating_lamp
         availability: "{{ has_value('switch.kitchen_seating') }}"
@@ -65,7 +65,7 @@ template:
         turn_off:
           action: switch.turn_off
           target: {entity_id: switch.kitchen_seating}
-      - name: Kitchen Under Cabinet Light
+      - name: Kitchen Under Cabinet
         unique_id: lehigh_kitchen_under_cabinet_light
         default_entity_id: light.kitchen_under_cabinet_lamp
         availability: "{{ has_value('switch.kitchen_under_cabinet') }}"
@@ -76,6 +76,28 @@ template:
         turn_off:
           action: switch.turn_off
           target: {entity_id: switch.kitchen_under_cabinet}
+      - name: Cabin Light
+        unique_id: lehigh_cabin_light
+        default_entity_id: light.cabin_light
+        availability: "{{ has_value('switch.cabin_light') }}"
+        state: "{{ is_state('switch.cabin_light', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.cabin_light}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.cabin_light}
+      - name: Bedroom Closet
+        unique_id: lehigh_bedroom_closet_light
+        default_entity_id: light.bedroom_closet
+        availability: "{{ has_value('switch.bedroom_closet') }}"
+        state: "{{ is_state('switch.bedroom_closet', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.bedroom_closet}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.bedroom_closet}
   - switch:
       - name: Inside Lights
         unique_id: lehigh_inside_lights
@@ -86,16 +108,16 @@ template:
             - light.kitchen_lights
             - light.dining_nook
             - light.spiral_lamp
-            - switch.cabin_light
-            - switch.bedroom_closet
+            - light.cabin_light
+            - light.bedroom_closet
         availability: "{{ expand(members) | selectattr('state', 'in', ['on', 'off']) | list | count > 0 }}"
         state: "{{ expand(members) | selectattr('state', 'eq', 'on') | list | count > 0 }}"
         turn_on:
-          action: homeassistant.turn_on
+          action: light.turn_on
           target:
             entity_id: *inside_lights
         turn_off:
-          action: homeassistant.turn_off
+          action: light.turn_off
           target:
             entity_id: *inside_lights
       - name: Yard Lights

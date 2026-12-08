@@ -159,6 +159,16 @@ also be controlled individually in Home Assistant. Kitchen Countertop and
 Kitchen Seating use Kitchen Foo channels 3 and 4. The strip's protected
 power feeds remain outside the lighting groups.
 
+Use the six named `light` entities for automations and Home Assistant
+Assist. The four kitchen adapters are `light.kitchen_fancy_lamp`,
+`light.kitchen_countertop_lamp`, `light.kitchen_seating_lamp` and
+`light.kitchen_under_cabinet_lamp`. Living Room uses `light.cabin_light`
+and Bedroom uses `light.bedroom_closet`. Each adapter controls one known
+lighting outlet. Its source switch is hidden from everyday Home Assistant
+views and excluded from Assist. Apple Home uses **Display As → Light** on
+the six existing paired accessories so room light commands include them.
+The original bridge entries carry their existing pairing and room assignments.
+
 **Inside Lights** includes Kitchen Lights, Dining Nook, Spiral Lamp, Cabin
 Light and Bedroom Closet. **Yard Lights** is a separate on/off accessory
 backed by the Ring MQTT transformer. FlowDec6's two sockets retain their
