@@ -504,9 +504,14 @@ the existing bridge as a Thermostat. The protected Home Assistant-only
 backup matched the on-host checksum and passed an authenticated isolated
 restore with Core 2026.12.1. Supervisor validated the candidate and Core
 recovered after restart. The bridge retained its identity, pairing and nine
-existing accessory IDs. Home Assistant reported Heat with a 60°F target.
-Kitchen Countertop remained off and Kitchen Seating remained on. The
-Apple Home room and reversible setpoint check are tracked in `smarthome-yd9`.
+existing accessory IDs. Kitchen Countertop remained off and Kitchen Seating
+remained on.
+
+The owner confirmed one thermostat in the intended Apple Home room and
+verified the setpoint change with an independent readback. Home Assistant
+history recorded a 60°F target, a brief 62°F reading, then 61°F and a return
+to 60°F. Heat mode held throughout. The owner confirmed the restored target
+in Apple Home.
 
 ## Release gates
 
