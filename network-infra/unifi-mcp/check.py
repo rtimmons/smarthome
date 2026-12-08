@@ -1,30 +1,39 @@
-"""Check the real credential path and package import without reading live clients."""
+"""Verify credential lookup, the pinned package and its tool list without a gateway."""
 
-import importlib.metadata
 import asyncio
+import importlib.metadata
+import os
+import socket
 import sys
+
+
+def block_network(event, args):
+    if event in {"socket.getaddrinfo", "socket.gethostbyname", "socket.gethostbyaddr", "socket.getnameinfo"}:
+        raise RuntimeError("UniFi MCP check is local only")
+    if event == "socket.connect" and args[0].family in {socket.AF_INET, socket.AF_INET6}:
+        raise RuntimeError("UniFi MCP check is local only")
 
 
 async def verify_protocol(server):
     from fastmcp import Client
-    from fastmcp.exceptions import ToolError
 
     async with Client(server.upstream.mcp) as client:
         tools = await client.list_tools()
         names = {tool.name for tool in tools}
         policy = server.load_policy()
+        if os.environ.get("SITE") == "lehigh" and (
+            policy["write_tools"] or
+            any(os.environ.get(name) != value for name, value in {
+                "UNIFI_READ_ONLY": "true", "UNIFI_DRY_RUN": "true", "UNIFI_STDIO_ROLE": "viewer",
+            }.items())
+        ):
+            raise ValueError("Lehigh must be read-only")
         if names != set(policy["read_tools"] + policy["write_tools"]):
             raise ValueError("Tool registry differs from repository policy")
-        await client.call_tool("health_check", {})
-        try:
-            await client.call_tool("update_network", {"site_id": "default", "dry_run": False})
-        except ToolError:
-            pass
-        else:
-            raise ValueError("Unconfirmed write was not rejected")
 
 
 def main():
+    sys.addaudithook(block_network)
     try:
         version = importlib.metadata.version("unifi-mcp-server")
         if version != "0.6.1":
@@ -35,13 +44,20 @@ def main():
         import server
         server.configure()
         asyncio.run(verify_protocol(server))
+        fixture_audit = os.environ.get("SMARTHOME_UNIFI_FIXTURE_AUDIT_PATH")
+        if fixture_audit and (
+            os.environ.get("UNIFI_AUDIT_LOG_PATH") != fixture_audit
+            or os.environ.get("UNIFI_AUDIT_LOG_ENABLED") != "true"
+            or os.environ.get("UNIFI_AUDIT_FAIL_CLOSED") != "true"
+        ):
+            raise ValueError("Unexpected fixture audit settings")
     except Exception as error:
         print(
-            f"UniFi MCP check failed during package import ({type(error).__name__}).",
+            f"UniFi MCP package or tool-list check failed ({type(error).__name__}).",
             file=sys.stderr,
         )
         return 1
-    print("UniFi MCP credential lookup and package import OK (0.6.1).")
+    print("UniFi MCP credential lookup, package and tool list OK (0.6.1).")
     print("Desktop MCP initialization and live gateway reads still need verification.")
     return 0
 

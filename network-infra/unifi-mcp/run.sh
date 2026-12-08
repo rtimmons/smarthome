@@ -4,13 +4,18 @@ set -euo pipefail
 set +x
 umask 077
 
+launcher_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$(cd "$launcher_dir/../.." && pwd)"
+if [[ "${1:-}" == --preflight && $# -le 2 ]]; then
+  # shellcheck source=/dev/null
+  PY_VERSION_FILE="$repo_root/.python-version" source "$repo_root/talos/scripts/python_use.sh"
+  exec "$TALOS_PYTHON_BIN" -B "$launcher_dir/preflight.py" "${@:2}"
+fi
 if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --check ) ]]; then
-  echo 'Usage: run.sh [--check]' >&2
+  echo 'Usage: run.sh [--check | --preflight [registration.toml]]' >&2
   exit 2
 fi
 
-launcher_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(cd "$launcher_dir/../.." && pwd)"
 # Resolve controller and credential name together. The output contains no key.
 site_environment="$(bash "$repo_root/tools/sites/run" unifi-shell)"
 eval "$site_environment"

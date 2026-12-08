@@ -2,4 +2,8 @@
 set -euo pipefail
 site_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$site_repo/talos/scripts/python_use.sh" >&2
+if [[ "${1:-}" == acceptance ]]; then
+    shift
+    exec "$TALOS_PYTHON_BIN" -B "$site_repo/tools/sites/acceptance.py" "$@"
+fi
 exec "$TALOS_PYTHON_BIN" -B "$site_repo/tools/sites/config.py" "$@"

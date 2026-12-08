@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "9b96d74a91e6627af1c3cb33f8ac8cd5c546e4cfae8fe138d89661a4da8f0df4",
-    "reason": "Recorded Lehigh ThinQ and Nest acceptance, protected recovery evidence, and the scoped Nest export and rollback plan for the existing cabin bridge.",
+    "fingerprint": "7a06b246ad3bcd5fbdbb4d6ca82a79298c4725fa58a5efd0b249157ca55e4e03",
+    "reason": "Reviewed two-site probes and destination-observed TCP and UDP routing in the December 7 baseline",
     "reviewed_at": "2026-12-08"
   },
   "media": {
@@ -35,9 +35,9 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "42abef3221ce334e3cd106df1d7869cd27a8e5c0852dd2141261a3e2a70a8e40",
-    "reason": "Reviewed SOPS capture and isolated restoration of the dedicated Lehigh HA SSH pair alongside the preserved Newark credential inventory.",
-    "reviewed_at": "2026-12-07"
+    "fingerprint": "67f38744d9c74c10b51dd061415bfca077f6a201194b5ccd2623ee2ce9afe827",
+    "reason": "Reviewed site-bound UniFi MCP preflight and opt-in proxy routes against the existing source and authentication boundaries",
+    "reviewed_at": "2026-12-08"
   },
   "printing": {
     "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",

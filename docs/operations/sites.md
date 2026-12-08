@@ -40,6 +40,22 @@ console inspection. See the [December 6 verification](sites-validation.md#site-a
 | Opposite LAN → HA or wiki | Cross-site name resolution and direct administration are outside the migration baseline. Lehigh returned `NXDOMAIN` for both Newark names. Treat a missing, mixed, or foreign HA DNS answer as a stop before authentication. |
 | Safari → UniFi Site Manager | Select **300 Newark Cloud Gateway Max** or **2117 Lehigh UDM** and confirm the console title before reading clients. The controller-local site ID `default` is shared. |
 
+Before and after cross-site work, run the read-only probe on a Mac connected
+to the relevant trusted LAN. The source argument identifies the client LAN.
+The probe checks the local route and reports system DNS, explicit gateway
+queries, and direct HTTP/TLS observations in JSON.
+
+```sh
+just --no-dotenv site-acceptance lehigh baseline
+just --no-dotenv site-acceptance newark baseline
+```
+
+Use `controls` for a quick public HTTPS, local DNS and local HA check, and
+`shared` to require the shared names and service responses after rollout.
+For source preservation and resolver identity, correlate client observations
+with evidence at the receiving host.
+[December 7 baseline](sites-validation.md#cross-site-network-and-controller-baseline)
+
 Site Magic advertises both trusted LANs. Keep the cabin pilot and migration on
 the local HA paths. If Ryan identifies a need for remote HA or wiki
 administration, first specify the operator source, destination, and service

@@ -4,6 +4,15 @@
 command = "/Users/rtimmons/Projects/smarthome/network-infra/unifi-mcp/run.sh"
 args = []
 startup_timeout_sec = 120
-# Set SITE=newark in this registration's environment (also the default).
-# For a separate unifi_lehigh registration, use the same command and set
-# SITE=lehigh plus UBIQUITI_LEHIGH_API_KEY in that registration's secret settings.
+
+[mcp_servers.unifi.env]
+SITE = "newark"
+
+# Supply UBIQUITI_LEHIGH_API_KEY only through this server's owner-managed settings.
+[mcp_servers.unifi_lehigh]
+command = "/Users/rtimmons/Projects/smarthome/network-infra/unifi-mcp/run.sh"
+args = []
+startup_timeout_sec = 120
+
+[mcp_servers.unifi_lehigh.env]
+SITE = "lehigh"

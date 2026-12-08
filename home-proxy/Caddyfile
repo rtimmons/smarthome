@@ -10,6 +10,14 @@
 	}
 }
 
+# Additional direct peers default to empty until their routed source is verified.
+(shared_lan) {
+	@outside not remote_ip 192.168.1.0/24 {$SMARTHOME_PROXY_ADDITIONAL_LAN}
+	handle @outside {
+		respond "LAN access only" 403
+	}
+}
+
 (arr_gate) {
 	request_header -Authorization
 	request_header -Proxy-Authorization
@@ -33,9 +41,14 @@
 
 http://:80 {
 	bind 192.168.1.163
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
+	import shared_lan
+	# These compatibility hosts expose ungated apps or lead to an ungated app.
+	@outside_newark_compatibility {
+		host grid-dashboard.home.arpa printer.home.arpa tinyurl.home.arpa go go.localdomain
+		not remote_ip 192.168.1.0/24
+	}
+	handle @outside_newark_compatibility {
+		respond "Newark LAN access only" 403
 	}
 	@auth host auth.home.arpa auth.apps.home.arpa auth.home.rytim.com
 	handle @auth {
@@ -110,10 +123,7 @@ http://:80 {
 https://auth.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		reverse_proxy http://127.0.0.1:9091
 	}
@@ -122,10 +132,7 @@ https://auth.home.rytim.com {
 https://git.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		reverse_proxy http://192.168.1.66:3003
 	}
@@ -134,10 +141,7 @@ https://git.home.rytim.com {
 https://radarr.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -158,10 +162,7 @@ https://radarr.home.rytim.com {
 https://sonarr.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -182,10 +183,7 @@ https://sonarr.home.rytim.com {
 https://prowlarr.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -205,10 +203,7 @@ https://prowlarr.home.rytim.com {
 https://sabnzbd.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -222,10 +217,7 @@ https://sabnzbd.home.rytim.com {
 https://catalog.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -239,10 +231,7 @@ https://catalog.home.rytim.com {
 https://jellyfin.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		reverse_proxy http://192.168.1.66:8096
 	}
@@ -253,10 +242,7 @@ https://jellyfin.home.rytim.com {
 https://grid-dashboard.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -268,10 +254,7 @@ https://grid-dashboard.home.rytim.com {
 https://printer.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -285,10 +268,7 @@ https://printer.home.rytim.com {
 https://tinyurl.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -300,10 +280,7 @@ https://tinyurl.home.rytim.com {
 https://wiki.home.rytim.com {
 	bind 192.168.1.163
 	tls /ssl/smarthome/acme/current/fullchain.pem /ssl/smarthome/acme/current/key.pem
-	@outside not remote_ip 192.168.1.0/24
-	handle @outside {
-		respond "LAN access only" 403
-	}
+	import shared_lan
 	handle {
 		route {
 			import arr_gate
@@ -311,5 +288,14 @@ https://wiki.home.rytim.com {
 				header_up Host wiki.home.arpa
 			}
 		}
+	}
+}
+
+# The wildcard certificate can complete TLS for names without a service route.
+https://:443 {
+	bind 192.168.1.163
+	import shared_lan
+	handle {
+		respond "Unknown service" 404
 	}
 }

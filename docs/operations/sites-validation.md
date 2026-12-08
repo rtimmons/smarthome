@@ -194,6 +194,34 @@ destination-side capture before using these results to assess forwarding
 or resolver access controls. Newark's MCP VLAN read returned HTTP 401 again.
 Live console inspection uses Safari Site Manager.
 
+### Cross-site network and controller baseline
+
+December 7, 2026. Safari Site Manager confirmed both consoles at their
+registered gateway addresses. Each displayed the opposite Default prefix in
+its route table via OSPF and the named Site Magic peer.
+
+| Console | Hardware and software | Read-only configuration observations |
+| --- | --- | --- |
+| 300 Newark Cloud Gateway Max | UCG Max, `192.168.1.1`, Network 11.1.61, UniFi OS 6.0.19 | The VPN-to-Internal rule list showed built-in Allow All Traffic. Four Forward Domain policies point `home.arpa` and `home.rytim.com` at the two Newark AdGuards. Integrations shows the dedicated Newark MCP key expired November 22. |
+| 2117 Lehigh UDM | UDR, `192.168.8.1`, Network 11.1.61, UniFi OS 6.0.19 | Default is the only Internal network. It uses automatic DHCP gateway and DNS settings, search suffix `cabindomain`, and the always-on Ad Block policy. The policy table showed zero DNS records and only built-in policies. Integrations showed zero API keys. |
+
+The verified Lehigh client passed public DNS and HTTPS and reached local HA
+over its normal name. A pinned Newark HA check reached HTTP 200, as did the
+static wiki. The protected wiki returned HTTP 403 with valid TLS. The Newark
+HA and both wiki names returned `NXDOMAIN` through the Lehigh gateway over
+UDP and TCP. A direct query addressed to the Newark gateway returned the
+same negative for Newark HA. Confirm the resolver and original source at
+the destination before accepting DNS forwarding.
+
+A wired Newark NAS probe reached cabin HA with its registered name pinned
+to its address and received HTTP 200. Queries directed to the Lehigh gateway
+from the NAS still received the Newark DNS view. Fresh TCP and UDP listeners
+at each end exchanged unique challenges and observed the original address of
+the other endpoint. Both listeners closed after the probe. This establishes
+source preservation between the tested Newark NAS and Lehigh DHCP client.
+[Site acceptance commands](sites.md#access-paths) ·
+[MCP enrollment](../../network-infra/unifi-mcp/README.md#owner-enrollment-and-smoke-check)
+
 ### Lehigh recovery drill
 
 The new encrypted Supervisor backup contains only Home Assistant configuration

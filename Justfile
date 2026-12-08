@@ -34,6 +34,11 @@ site-info:
 site-network:
 	@{{site_run}} network
 
+# Check controls or shared paths from an explicitly selected client LAN.
+[group: 'sites']
+site-acceptance source stage='baseline':
+	@{{site_run}} acceptance {{quote(source)}} {{quote(stage)}}
+
 [group: 'test']
 sites-test:
 	@{{site_run}} check
@@ -897,10 +902,15 @@ dns-test:
 unifi-mcp:
     @./network-infra/unifi-mcp/run.sh
 
-# Check the same credential lookup and pinned package import without a gateway read.
+# Check the selected registration's credential lookup and pinned tool list offline.
 [group: 'network']
 unifi-mcp-check:
     @./network-infra/unifi-mcp/run.sh --check
+
+# Verify both site registrations with fixture credentials and a cached package.
+[group: 'network']
+unifi-mcp-preflight registration="":
+    @./network-infra/unifi-mcp/run.sh --preflight {{if registration == "" { "" } else { quote(registration) }}}
 
 [group: 'network']
 dns-deploy:
