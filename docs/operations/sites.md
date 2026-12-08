@@ -67,8 +67,10 @@ address. Keep the cabin migration on its local HA path. Any live UniFi change
 needs concrete approval. The DNS runbook records each active rule and its
 pause-only rollback. Lehigh has two forwarders for both Newark suffixes.
 The three `home.arpa` failure and recovery drills passed on December 8.
-Fresh production DNS-01 renewal and the Newark DHCP client checks remain
-pending. [Lehigh drill evidence](sites-validation.md#lehigh-dns-and-tunnel-failure-drills)
+Newark verified a fresh production DNS-01 renewal on December 8. The Newark
+DHCP client checks remain pending.
+[Certificate renewal](household-identity.md#names-and-certificate-trust) ·
+[Lehigh drill evidence](sites-validation.md#lehigh-dns-and-tunnel-failure-drills)
 [Site Magic mesh](unifi-post-migration.md#lehigh-site-magic-mesh) ·
 [Cross-site DNS](home-dns.md#cabin-lehigh-access) ·
 [UniFi approval policy](../../network-infra/unifi-mcp/POLICY.md)

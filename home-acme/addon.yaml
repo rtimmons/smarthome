@@ -24,10 +24,11 @@ docs:
     Obtains and renews a publicly trusted wildcard certificate for
     *.home.rytim.com using DreamHost DNS-01. No inbound ports are required.
   docs: >
-    The DNS credential lives in persistent add-on configuration. ACME accounts,
-    private keys and certificate history live in /data. A staging issuance must
-    pass before production issuance. Only verified production certificates are
-    published atomically under /ssl/smarthome/acme/current for the LAN proxy.
+    The DNS-only DreamHost API v1 credential lives in persistent add-on
+    configuration. ACME accounts, private keys and certificate history live in
+    /data. A staging issuance must pass before production issuance. Only verified
+    production certificates are published atomically under /ssl/smarthome/acme/current
+    for the LAN proxy.
   access: >
     This add-on has no web interface. Back up its persistent configuration and
     data using a cold Home Assistant backup; keep that backup encrypted off-host.

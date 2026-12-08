@@ -15,7 +15,9 @@ import time
 
 DOMAIN = 'home.rytim.com'
 DATA = Path('/data')
-KEY = Path('/config/dreamhost-api-key')
+KEY = Path('/config/dreamhost-v1-api-key')
+SEED = Path('/ssl/smarthome/acme-seed') / KEY.name
+PRODUCTION = 'letsencrypt'
 PUBLISHED = Path('/ssl/smarthome/acme')
 STOP = threading.Event()
 child = None
@@ -40,10 +42,17 @@ def verify_certificate(certificate, key, ca_file='/etc/ssl/cert.pem'):
     checked(['openssl', 'verify', '-CAfile', str(ca_file), '-untrusted', str(certificate),
              '-purpose', 'sslserver', '-verify_hostname', 'auth.'+DOMAIN, str(certificate)])
     checked(['openssl', 'x509', '-in', str(certificate), '-checkend', '86400', '-noout'])
+    verify_wildcard(certificate)
     cert_public = checked(['openssl', 'x509', '-in', str(certificate), '-pubkey', '-noout'])
     key_public = checked(['openssl', 'pkey', '-in', str(key), '-pubout'])
     if cert_public != key_public:
         raise ValueError('Certificate and private key do not match')
+
+
+def verify_wildcard(certificate):
+    names = checked(['openssl', 'x509', '-in', str(certificate), '-ext', 'subjectAltName', '-noout'])
+    if b'DNS:*.' + DOMAIN.encode() not in re.split(rb'[,\s]+', names):
+        raise ValueError('Certificate does not contain the required wildcard SAN')
 
 
 def publish(certificate, key, destination=PUBLISHED, ca_file='/etc/ssl/cert.pem'):
@@ -71,7 +80,12 @@ def publish(certificate, key, destination=PUBLISHED, ca_file='/etc/ssl/cert.pem'
     return fingerprint
 
 
-def issue(server, secret):
+def certificate_paths(server):
+    folder = DATA/server/'certificates'
+    return folder/f'{DOMAIN}.crt', folder/f'{DOMAIN}.key'
+
+
+def issue(server, secret, *, force=False):
     global child
     folder = DATA/server
     folder.mkdir(exist_ok=True, mode=0o700)
@@ -86,6 +100,8 @@ def issue(server, secret):
                '--reuse-key', '--dns.resolvers', '9.9.9.9:9953',
                '--dns.resolvers', '149.112.112.112:9953',
                '--dns.propagation.disable-ans', '--log.format', 'text']
+    if force:
+        command.extend(['--renew-force', '--no-random-sleep'])
     print('Checking certificate with '+server+' through independent public DNS.', flush=True)
     child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     try:
@@ -104,22 +120,41 @@ def issue(server, secret):
             (DATA/'last-run.log').write_text(sanitized(output.decode(errors='replace'), secret))
     if child.returncode:
         raise RuntimeError('ACME request failed; inspect the redacted private log')
-    return folder/'certificates'/f'{DOMAIN}.crt', folder/'certificates'/f'{DOMAIN}.key'
+    return certificate_paths(server)
 
 
 def seed():
-    source = Path('/ssl/smarthome/acme-seed/dreamhost-api-key')
-    if source.is_file():
-        if KEY.exists() and KEY.read_bytes() != source.read_bytes():
+    data = SEED.read_bytes() if SEED.is_file() else KEY.read_bytes()
+    value = data.decode().strip()
+    if len(value) < 16 or any(c.isspace() for c in value):
+        raise RuntimeError('Missing or invalid DNS credential')
+    if SEED.is_file():
+        if KEY.exists() and KEY.read_bytes() != data:
             raise RuntimeError('Existing DNS credential differs; refusing replacement')
         KEY.parent.mkdir(exist_ok=True, mode=0o700)
         if not KEY.exists():
-            shutil.copyfile(source, KEY)
+            with tempfile.TemporaryDirectory(dir=KEY.parent) as temporary:
+                pending = Path(temporary)/KEY.name
+                pending.write_bytes(data)
+                pending.chmod(0o600)
+                pending.replace(KEY)
         KEY.chmod(0o600)
-    value = KEY.read_text().strip()
-    if len(value) < 16 or any(c.isspace() for c in value):
-        raise RuntimeError('Missing or invalid DNS credential')
+        SEED.unlink()
+        print('DreamHost v1 credential saved in persistent add-on configuration.', flush=True)
     return value
+
+
+def production_candidate(secret, baseline, migrated):
+    if migrated:
+        return issue(PRODUCTION, secret)
+    certificate, key = certificate_paths(PRODUCTION)
+    if certificate.exists() and hashlib.sha256(certificate.read_bytes()).hexdigest() != baseline:
+        # Resume publication if issuance finished before the last process stopped.
+        return certificate, key
+    certificate, key = issue(PRODUCTION, secret, force=baseline is not None)
+    if hashlib.sha256(certificate.read_bytes()).hexdigest() == baseline:
+        raise RuntimeError('DreamHost v1 migration did not obtain a fresh production certificate')
+    return certificate, key
 
 
 def main():
@@ -129,23 +164,30 @@ def main():
     DATA.mkdir(exist_ok=True, mode=0o700)
     secret = seed()
     status = DATA/'status.json'
+    marker = DATA/'staging-dreamhost-v1-passed.json'
+    migrated = DATA/'production-dreamhost-v1-passed'
     if status.exists() and json.loads(status.read_text()).get('status') == 'error':
         previous_log = DATA/'last-run.log'
         if previous_log.exists():
             print(sanitized(previous_log.read_text()[-5000:], secret), flush=True)
     while not STOP.is_set():
         try:
-            marker = DATA/'staging-passed.json'
             if not marker.exists():
-                certificate, _ = issue('letsencrypt-staging', secret)
-                checked(['openssl', 'x509', '-in', str(certificate),
-                         '-checkhost', 'auth.'+DOMAIN, '-noout'])
-                marker.write_text(json.dumps({'domain': '*.'+DOMAIN, 'checked_at': time.time()})+'\n')
+                certificate, _ = issue('letsencrypt-staging', secret, force=True)
+                verify_wildcard(certificate)
+                existing, _ = certificate_paths(PRODUCTION)
+                baseline = hashlib.sha256(existing.read_bytes()).hexdigest() if existing.is_file() else None
+                temporary = marker.with_suffix('.tmp')
+                temporary.write_text(json.dumps({'domain': '*.'+DOMAIN, 'checked_at': time.time(),
+                                                 'production_baseline': baseline})+'\n')
+                temporary.replace(marker)
                 print('ACME staging issuance passed; production issuance is next.', flush=True)
             if STOP.is_set():
                 break
-            certificate, key = issue('letsencrypt', secret)
+            baseline = json.loads(marker.read_text())['production_baseline']
+            certificate, key = production_candidate(secret, baseline, migrated.exists())
             fingerprint = publish(certificate, key)
+            migrated.touch(exist_ok=True)
             (DATA/'status.json').write_text(json.dumps({
                 'status': 'ok', 'checked_at': time.time(), 'certificate_sha256': fingerprint})+'\n')
             print('Public certificate verified and published; automatic renewal is active.', flush=True)

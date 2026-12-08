@@ -1,10 +1,12 @@
 """Protect the last working certificate when a renewal is invalid."""
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from run import publish, sanitized
+from run import production_candidate, publish, sanitized, seed
 
 
 def openssl(*args):
@@ -46,6 +48,14 @@ class CertificatePublicationTest(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 publish(root/'unrelated.crt', root/'leaf.key', destination, root/'ca.crt')
             self.assertEqual((destination/'current').readlink().name, expected)
+            # A certificate for just auth must never replace the household wildcard.
+            extension.write_text('subjectAltName=DNS:auth.home.rytim.com\n')
+            openssl('x509', '-req', '-in', root/'leaf.csr', '-CA', root/'ca.crt',
+                    '-CAkey', root/'ca.key', '-set_serial', '3', '-days', '3',
+                    '-extfile', extension, '-out', root/'auth-only.crt')
+            with self.assertRaisesRegex(ValueError, 'required wildcard SAN'):
+                publish(root/'auth-only.crt', root/'leaf.key', destination, root/'ca.crt')
+            self.assertEqual((destination/'current').readlink().name, expected)
             # Idempotent publication does not rotate an existing key or version.
             self.assertEqual(publish(root/'leaf.crt', root/'leaf.key', destination, root/'ca.crt'), expected)
 
@@ -54,6 +64,42 @@ class CertificatePublicationTest(unittest.TestCase):
         result = sanitized('GET https://api.dreamhost.com/?key='+secret+'&cmd=dns-list_records '+secret, secret)
         self.assertNotIn(secret, result)
         self.assertIn('cmd=dns-list_records', result)
+
+    def test_v1_seed_persists_and_consumes_the_transfer_copy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            transport = root/'transfer'
+            config = root/'config'
+            config.mkdir()
+            legacy = config/'dreamhost-api-key'
+            legacy.write_text('synthetic-old-credential\n')
+            key = config/'dreamhost-v1-api-key'
+            transport.write_text('synthetic-v1-credential\n')
+            with patch('run.KEY', key), patch('run.SEED', transport):
+                self.assertEqual(seed(), 'synthetic-v1-credential')
+                self.assertFalse(transport.exists())
+                self.assertEqual(seed(), 'synthetic-v1-credential')
+            self.assertEqual(legacy.read_text(), 'synthetic-old-credential\n')
+            self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+
+    def test_migration_forces_only_the_first_fresh_production_certificate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            certificate = Path(temporary)/'certificate'
+            key = Path(temporary)/'key'
+            certificate.write_bytes(b'original certificate')
+            baseline = hashlib.sha256(certificate.read_bytes()).hexdigest()
+            with patch('run.certificate_paths', return_value=(certificate, key)), \
+                    patch('run.issue', return_value=(certificate, key)) as issue:
+                with self.assertRaisesRegex(RuntimeError, 'fresh production certificate'):
+                    production_candidate('synthetic', baseline, migrated=False)
+                issue.assert_called_once_with('letsencrypt', 'synthetic', force=True)
+                issue.reset_mock()
+                certificate.write_bytes(b'fresh certificate')
+                self.assertEqual(production_candidate('synthetic', baseline, migrated=False),
+                                 (certificate, key))
+                issue.assert_not_called()
+                production_candidate('synthetic', baseline, migrated=True)
+                issue.assert_called_once_with('letsencrypt', 'synthetic')
 
 
 if __name__ == '__main__':

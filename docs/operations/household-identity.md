@@ -30,10 +30,10 @@ directory is `dc1.ad.home.arpa` at `192.168.1.10`; the realm is `AD.HOME.ARPA`
 and the NetBIOS domain is `SMARTHOME`.
 
 Browser HTTPS uses `*.home.rytim.com` and Let's Encrypt DNS-01 validation.
-`home-acme` runs on HA, uses a DNS-only DreamHost API key and tests staging
+`home-acme` runs on Newark HA, uses a DNS-only DreamHost API v1 key and tests staging
 issuance before production. It has no listening ports. Certificate and account
 keys persist in the add-on's `/data`; the credential persists in its `/config`.
-Production publication verifies public trust, hostname, expiry and key matching
+Production publication verifies public trust, the wildcard SAN, expiry and key matching
 before atomically replacing the `current` certificate directory. Renewal runs
 twice daily with jitter, retains keys, and leaves the previous publication intact
 on failure. The client uses ACME renewal information and its normal due-date
@@ -42,6 +42,20 @@ Propagation checks use both Quad9 recursive resolvers on their supported port
 9953, because the gateway intercepts ordinary port-53 traffic. Direct
 authoritative checks through that intercepted path are disabled; recursive
 propagation checks, ACME validation and public-chain verification remain active.
+
+Save the replacement API v1 key with `just identity dreamhost-key`, then use
+`just identity stage-acme` to transfer it through the dedicated Newark SSH
+identity. The add-on imports the credential into its persistent configuration
+and removes the transfer copy. The v1 upgrade runs staging again and requests
+one fresh production certificate with the existing ACME account and certificate
+key. The proxy reloads after the verified production certificate is published.
+
+On December 8, 2026, Newark renewed the production wildcard with `home-acme`
+0.2.0 and DreamHost API v1. Both public resolvers saw the production challenge
+and later returned no TXT records after cleanup. Auth and Grid Dashboard served
+the new trusted certificate, which expires March 8, 2027. All 284 sampled TLS
+connections succeeded through the transition, and the prior certificate
+generation remains available for rollback.
 
 No new root certificate is required on client devices. The private CA is for
 server-to-server LDAPS only, explicitly trusted by Authelia. Its signing keys
@@ -428,7 +442,7 @@ targeted runtime validation, not a penetration test or vendor certification.
 | LDAP | [Authelia's AD integration](https://www.authelia.com/integration/ldap/activedirectory/) uses LDAPS. The deployment verifies the private CA and server name, uses a dedicated bind account and rejects cleartext binds. Password reset/change are disabled, so the bind account needs no password-write delegation. |
 | Browser proxy | [Authelia's Caddy guide](https://www.authelia.com/integration/proxies/caddy/#trusted-proxies-and-integration-security) supports native forward-auth and warns against trusting whole client subnets as proxies. Our LAN is a client allowlist, not a trusted-proxy list. Spoofed identity headers are stripped; unauthenticated API/WebSocket paths and failed auth services cannot reach Arr. |
 | Git SSO | [Authelia's Forgejo guide](https://www.authelia.com/integration/openid-connect/clients/forgejo/) supports OIDC. Existing-account linkage, a confidential client, exact callback, group policy and OTP preserve Forgejo ownership. Native Git SSH and local recovery login remain independent. |
-| Public certificates on private services | [Let's Encrypt DNS-01 guidance](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) supports wildcard certificates without publicly exposing the web servers. DNS permissions are limited to list/add/remove; renewal runs in a separate app rather than the web proxy. |
+| Public certificates on private services | [Let's Encrypt DNS-01 guidance](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge) supports wildcard certificates without publicly exposing the web servers. The DreamHost key has DNS permissions only. The renewal app and web proxy run separately. |
 | Git secrets | [SOPS documentation](https://getsops.io/docs/) supports age-encrypted Git files. The master stays outside Git and outside its payload; the new vault has authenticated decrypt, restore/readback, wrong-key and tamper tests. Historical ciphertext is retained. |
 
 Remaining improvements are explicit:

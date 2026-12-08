@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "b11dad7c0809180893447e7107c3aea521cc058340a47b74e01b6564f44de7ef",
-    "reason": "Checked the optional Newark Filex recipe dispatch, the default direct route and the saved SSH key recovery notes.",
+    "fingerprint": "2d4f20037da6426c346efda59cfbb8ba7dfb74e98c1d18e84bc6b74eb10c032d",
+    "reason": "Record the completed Newark production certificate renewal in the multi-site maintenance status.",
     "reviewed_at": "2026-12-08"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "e3511a6271f8a5c8a6de89863724b121856a213d0d992fd7d831a34d9307abe3",
-    "reason": "Record approved cross-site DNS redundancy, listener policy and scoped rollback.",
+    "fingerprint": "9542d422a2d5fda9788cfcf2a09b5d4a3810e18f11f6b4c28e0a85e38c3b50bd",
+    "reason": "Document the verified Newark production DNS-01 renewal and the DreamHost API v1 credential and publication workflow.",
     "reviewed_at": "2026-12-08"
   },
   "printing": {
