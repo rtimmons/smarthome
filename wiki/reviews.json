@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-08"
   },
   "lighting": {
-    "fingerprint": "1405a996f09c1c5c67b5e5c6c58c91e20f07ecd0ae1b5b7df05a54c7f895d506",
-    "reason": "Scoped the UI-owned Apple Home bridge reconciliation to Newark and linked the separate YAML-managed cabin bridge and Nest follow-up.",
+    "fingerprint": "afaa7ea7f56aa9701d0547f4a10233e4b52c82bc04ff79bf7c3cb41e463d93c8",
+    "reason": "Updated the Pebble Assist guide to use the registered routed Newark hostname and recorded the Lehigh authentication challenge.",
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "d3dced41b59de8af4859cdd506af669dc90cf4e59e7c248214b201b7b3a044ce",
-    "reason": "Recorded the December 8 receiver log matches, provisioning interruptions, and full post-pause Lehigh acceptance.",
+    "fingerprint": "5db35f9e0a3631f24afcd968b6424be9d1f4ad8bf3fe59abdfb285ebe6514bb7",
+    "reason": "Updated the Home Assistant Plex guide to use the registered routed Newark hostname and recorded the Lehigh web and identity endpoint checks.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

@@ -58,8 +58,9 @@ pairing-preserving reconciliation, native scene definitions, hub checks and reco
 The ring sends a spoken request through the Pebble iPhone app to Home Assistant's
 MCP server. A Home MCP sandbox assigned to double-click-and-hold keeps ordinary
 hold-and-talk available for notes. Pebble's MCP agent uses its cloud model; the
-phone reaches Home Assistant on the home network at
-`http://homeassistant.local:8123/api/mcp/assist` using Streamable HTTP.
+phone reaches Newark Home Assistant at
+`http://hass.home.arpa:8123/api/mcp/assist` using Streamable HTTP. Use this
+address on the trusted Newark or Lehigh LAN.
 
 Assist exposes named `fast_scene` lighting scripts, including the room
 presets and all-off. Spoken names are short: "Living room bright," "Living room
@@ -78,9 +79,9 @@ The MCP integration serves only the Assist API. Pebble uses a dedicated local-on
 non-administrator account and a token valid for 90 days. The token is stored in a
 Git-ignored, owner-readable file
 at the repository root; it is never included in the wiki. Configure the Pebble
-app with that file's complete Authorization value. This local URL works while
-the phone can reach the home network. A future remote-access setup must be
-configured separately.
+app with that file's complete Authorization value. On December 8, 2026, an
+unauthenticated request from Lehigh reached the Assist endpoint and received
+HTTP 401. A signed-in request from the Pebble app remains to be verified.
 
 MCP configuration, tokens, and Assist exposure are live Home Assistant settings;
 regenerating YAML does not recreate them. The generated script descriptions do

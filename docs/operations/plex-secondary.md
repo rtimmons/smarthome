@@ -3,8 +3,10 @@
 Established October 26, 2026 as an ongoing household Plex server after user
 acceptance. The [initial performance evaluation](plex-ha-trial.md) remains
 historical evidence, not the current deployment status. The server is named
-**Home Assistant**, available on the LAN at
-[Plex Web](http://homeassistant.local:32400/web).
+**Home Assistant**. Open [Plex Web](http://hass.home.arpa:32400/web) on the
+trusted Newark or Lehigh LAN. On December 8, 2026, the Lehigh client reached
+the web entrance and the server's identity endpoint by that name. Signed-in
+playback and the Lehigh client's bandwidth classification remain to be verified.
 Community app `a0d7b954_plex` 4.1.3 runs PMS 1.43.5.11029-6bf8af3f0.
 Automatic startup and watchdog are enabled. Public remote access is disabled;
 the explicitly approved LAN endpoints are registered with the Plex account.
