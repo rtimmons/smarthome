@@ -1,9 +1,13 @@
 # Apple Home and Siri
 
-The existing paired Home Assistant bridge exports an explicit catalog of household
+Newark's paired Home Assistant bridge exports an explicit catalog of household
 fixtures and public scene-wrapper scripts. Home Assistant's UI owns this bridge;
 the repository owns its desired export list and naming contract. Apple Home owns
 its cached accessory names, room assignments, Display As choices and native scenes.
+The separate, YAML-managed Lehigh bridge uses the
+[Lehigh package workflow](sites.md#deploy-the-lehigh-package). See the
+[Cabin Nest follow-up](sites.md#cabin-nest-in-apple-home) for its planned
+thermostat exposure.
 
 ## Everyday controls
 
@@ -79,7 +83,7 @@ remain empty so new entities cannot silently appear. A timeout or incomplete HTT
 response must be followed by readback before retrying; options-flow completion
 responses intentionally omit the saved options data.
 
-Both bridge configurations are UI-created. Adding `homekit:` YAML would create
+Both Newark bridge configurations are UI-created. Adding `homekit:` YAML would create
 another instance. Never reset/unpair the existing bridge, change its port/identity,
 delete its state files, or rename entity IDs as a naming migration. The unused
 unpaired companion bridge is outside this reconciliation's mutation scope.

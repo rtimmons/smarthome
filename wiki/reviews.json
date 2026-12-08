@@ -15,18 +15,18 @@
     "reviewed_at": "2026-12-07"
   },
   "integrations": {
-    "fingerprint": "03062549754be38137ab2834ea41a18025864bc28ff68c1224e18e117bd8affe",
-    "reason": "Reviewed Newark-only dashboard entrypoint and canonical site-selected HA client; existing integration behavior remains unchanged.",
-    "reviewed_at": "2026-12-06"
+    "fingerprint": "7b6f37df2261d25a7b8bc24994a233157151133aca5fba93074e3c239448ce40",
+    "reason": "Scoped the existing Nest topology, entity and schedule runbook to Newark and linked the separate Lehigh HVAC workflow.",
+    "reviewed_at": "2026-12-08"
   },
   "lighting": {
-    "fingerprint": "99f0ad28dc972dda174ffae30578ce920dc86acd86a8469f786c7e3d81f0cbfe",
-    "reason": "Pointed cabin lighting to its own device setup guide and scoped the existing device catalog and scene commands to Newark.",
-    "reviewed_at": "2026-12-07"
+    "fingerprint": "1405a996f09c1c5c67b5e5c6c58c91e20f07ecd0ae1b5b7df05a54c7f895d506",
+    "reason": "Scoped the UI-owned Apple Home bridge reconciliation to Newark and linked the separate YAML-managed cabin bridge and Nest follow-up.",
+    "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "ab30bb7647ee65d40778d47fa1f910eea5861cfe6ec813a408ff484f41de3489",
-    "reason": "Reconciled the Lehigh voice plan with the Alexa deferral and recorded the accepted scope and evidence limits of device WAN testing.",
+    "fingerprint": "9b96d74a91e6627af1c3cb33f8ac8cd5c546e4cfae8fe138d89661a4da8f0df4",
+    "reason": "Recorded Lehigh ThinQ and Nest acceptance, protected recovery evidence, and the scoped Nest export and rollback plan for the existing cabin bridge.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

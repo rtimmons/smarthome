@@ -363,20 +363,34 @@ Speech-to-Phrase transcribed the question, Home Assistant returned the time,
 and Piper produced a playable audio response on the LAN.
 
 The archive and test receipt are under the external Lehigh
-`backups/lehigh-before-assist-20261207T023233Z` directory. The kitchen
-satellite, the first verified kitchen light, audible timer tests, and WAN-loss
-acceptance remain open in the
+`backups/lehigh-before-assist-20261207T023233Z` directory. The Kitchen Lights
+group is available for testing. The satellite, spoken light control, audible
+timer tests, and WAN-loss acceptance remain open in the
 [Assist commissioning sequence](sites.md#lehigh-assist).
+
+### Lehigh HVAC field acceptance
+
+December 7, 2026. Verified through the registered Lehigh Home Assistant
+endpoint with the dedicated site identity.
+
+| Integration | Observed and verified |
+| --- | --- |
+| LG ThinQ | The owner saw the living-room one-degree Home Assistant adjustment in the ThinQ app. Home Assistant restored the original target. An integration reload produced fresh readings from all four rooms. Home Assistant also received the owner's remote adjustment and restored the starting target. The owner accepted the living-room test as representative of the other three units. |
+| Google Nest | The cabin-only production grant used the existing Lehigh topic and subscription. An owner-observed Home Assistant adjustment and a targeted reconnect passed. Home Assistant received the owner's wall-thermostat adjustment and restored the starting target, which Google Home independently displayed. |
+| Recovery | The protected ThinQ post-import and Nest production archives passed host/off-host checksum checks and authenticated isolated restore checks. The encrypted archives, separately stored unlock envelopes and detailed evidence are in the external Lehigh state tree. |
+
+The vendor records use generic hardware profiles. Exact model numbers and
+the equipment and rooms served by the Nest are unverified. The
+[Lehigh HVAC runbook](sites.md#lehigh-hvac) covers maintenance and the
+[Apple Home follow-up](sites.md#cabin-nest-in-apple-home).
 
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as
   a separate site check. Use Safari for UniFi reads while the Newark MCP
   credential is rejected.
-- Finish the cabin pilot, separate HomeKit and Siri checks, and site inventory
-  before any existing-device wave. Review the actual package and include,
-  verify a fresh backup for that wave, and validate the staged configuration
-  before activation.
+- For future Lehigh package changes, review the package and include, verify a
+  fresh protected backup for the candidate, and validate it before activation.
 - A replacement-hardware restore would still need an isolated HAOS boot and
   a post-restore check before joining Lehigh. The dry run covered the
   configuration archive.

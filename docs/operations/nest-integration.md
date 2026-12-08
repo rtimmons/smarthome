@@ -1,6 +1,8 @@
 # Google Nest integration
 
-This document records the non-secret operational state for the Google Nest integration. The integration is configured through Home Assistant's UI and stored in Home Assistant's `.storage` data; it is not declared in `configuration.yaml`.
+This document records Newark's Google Nest integration. Home Assistant's UI
+manages the integration and stores its runtime configuration under `.storage`.
+The cabin uses a separate [Lehigh Nest integration](sites.md#lehigh-hvac).
 
 ## Current topology
 

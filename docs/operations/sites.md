@@ -316,6 +316,43 @@ state tree. The device waves are closed within the accepted
 The [Assist commissioning sequence](#lehigh-assist) covers local voice
 and timer tests.
 
+### Lehigh HVAC
+
+Home Assistant manages LG ThinQ and Google Nest through UI entries. The
+Cabin Nest (`climate.cabin_cabin`) supports Heat and Off. The four LG units
+are assigned to Office, Guest Room, Living Room and Bedroom. The integrations
+use their respective vendor clouds. Physical control was verified at the
+Nest wall thermostat and the living-room LG remote. Resolve which equipment
+serves each zone before creating shared HVAC schedules or automations.
+[December 7 HVAC field verification](sites-validation.md#lehigh-hvac-field-acceptance)
+
+For Nest maintenance, use the cabin-only Google grant, OAuth application
+credential and Lehigh Pub/Sub topic and subscription. If state reads work but
+updates stop, check delivery on that subscription. For ThinQ reauthorization,
+review the account's device scope before replacing the token. Use the
+[Lehigh recovery procedure](#lehigh-configuration-and-recovery) to protect
+existing UI entries and pairing before maintenance. For restore-point names
+and rollback evidence, see the HVAC field record under `sites/lehigh/inventory`
+in the external smarthome state tree.
+
+#### Cabin Nest in Apple Home
+
+`smarthome-yd9` tracks adding the Cabin Nest to Apple Home. Add only
+`climate.cabin_cabin` as a Thermostat on the paired **Lehigh Cabin Bridge**
+using the explicit entity allowlist in
+`sites/lehigh/home-assistant/packages/smarthome.yaml`. Preserve the bridge's
+identity, pairing and existing exports. Use the
+[guarded package deployment](#deploy-the-lehigh-package).
+
+Verify one thermostat in the intended Apple Home room, then check the current
+and target temperatures and make a reversible Apple Home setpoint change.
+Confirm the target in Home Assistant and at the thermostat or in Google Home,
+restore it, and verify that the restored value reaches Apple Home. Apple Home
+uses the local bridge and Home Assistant still uses Google Device Access for
+Nest control. To roll back the exposure, remove the new entry from the
+allowlist through the same deployment workflow.
+[Home Assistant HomeKit Bridge](https://www.home-assistant.io/integrations/homekit/#climate-accessory-type)
+
 ### Lehigh Assist
 
 Commission local Assist for cabin light control and kitchen timers. Paid
