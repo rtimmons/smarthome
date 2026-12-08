@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "c10bdc3cc86d7778a16c615ab3ba9d1502cd85ff23f36174c5d675f7f84e284e",
-    "reason": "Reviewed the Cabin Nest-only bridge allowlist and explicit Thermostat type. Updated the Lehigh rollback procedure to remove both Nest entries.",
+    "fingerprint": "b0f118a4bb174a7611a8436e32c7225a2d9a811a65866cb6d70a4eb4385c85a7",
+    "reason": "Recorded the approved Lehigh Cabin Nest deployment, matching recovery validation, and preserved bridge pairing and accessory IDs. Linked the dated result from the Lehigh runbook.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

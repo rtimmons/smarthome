@@ -360,12 +360,12 @@ in the external smarthome state tree.
 
 #### Cabin Nest in Apple Home
 
-`smarthome-yd9` tracks adding the Cabin Nest to Apple Home. Add only
-`climate.cabin_cabin` as a Thermostat on the paired **Lehigh Cabin Bridge**
-using the explicit entity allowlist and `type: thermostat` in
-`sites/lehigh/home-assistant/packages/smarthome.yaml`. Preserve the bridge's
-identity, pairing and existing exports. Use the
-[guarded package deployment](#deploy-the-lehigh-package).
+The paired **Lehigh Cabin Bridge** exports `climate.cabin_cabin` as a
+Thermostat through the explicit allowlist and `type: thermostat` in
+`sites/lehigh/home-assistant/packages/smarthome.yaml`. The
+[December 7 deployment check](sites-validation.md#cabin-nest-homekit-deployment)
+verified the bridge identity, pairing and accessory IDs. Use the
+[guarded package deployment](#deploy-the-lehigh-package) for changes.
 
 Verify one thermostat in the intended Apple Home room, then check the current
 and target temperatures and make a reversible Apple Home setpoint change.

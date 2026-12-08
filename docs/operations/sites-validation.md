@@ -497,6 +497,17 @@ the equipment and rooms served by the Nest are unverified. The
 [Lehigh HVAC runbook](sites.md#lehigh-hvac) covers maintenance and the
 [Apple Home follow-up](sites.md#cabin-nest-in-apple-home).
 
+### Cabin Nest HomeKit deployment
+
+December 7, 2026. The approved Lehigh package added only the Cabin Nest to
+the existing bridge as a Thermostat. The protected Home Assistant-only
+backup matched the on-host checksum and passed an authenticated isolated
+restore with Core 2026.12.1. Supervisor validated the candidate and Core
+recovered after restart. The bridge retained its identity, pairing and nine
+existing accessory IDs. Home Assistant reported Heat with a 60°F target.
+Kitchen Countertop remained off and Kitchen Seating remained on. The
+Apple Home room and reversible setpoint check are tracked in `smarthome-yd9`.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as
