@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "0a557654829fb7d19631b9140dc93ffc335c6f927b9580a9bca655f1840a8c12",
-    "reason": "Verified December 8 Lehigh kitchen wall-switch results against fresh Tuya Local readback and recorded the short-cut reconnect limitation and pending individual fixture trials.",
+    "fingerprint": "d3dced41b59de8af4859cdd506af669dc90cf4e59e7c248214b201b7b3a044ce",
+    "reason": "Recorded the December 8 receiver log matches, provisioning interruptions, and full post-pause Lehigh acceptance.",
     "reviewed_at": "2026-12-08"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-11-14"
   },
   "network": {
-    "fingerprint": "8ee931cabfdad6b3860ddf499824bc1dfc02b526a84ffd9c262ed18d63dd8368",
-    "reason": "Reviewed both active Lehigh DNS suffixes, the deployed Newark proxy source policy and rollback",
+    "fingerprint": "9f1ab17c6c8f36ae47db171add9b1582fb403bc4ba83c5cdb92f822f21168792",
+    "reason": "Recorded the verified second-resolver path and the DNS sample loss when saving and pausing the isolated Lehigh policy.",
     "reviewed_at": "2026-12-08"
   },
   "printing": {

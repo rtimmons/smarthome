@@ -307,6 +307,27 @@ comparison. Receiver attribution, a redundant backend, DNS-01 renewal
 verification, and containment and failover exercises remain pending.
 [Pause-only rollback](home-dns.md#cabin-lehigh-access)
 
+### Lehigh second-resolver pilot
+
+December 8, 2026. **2117 Lehigh UDM** forwarded only the synthetic suffix
+`lehigh-dns-pilot.home.arpa` to Newark Home Assistant AdGuard
+`192.168.1.163:53`. Fresh queries over client UDP and TCP returned
+`NXDOMAIN`. The receiving AdGuard log matched both names and showed local
+answers with no upstream. The address recorded by AdGuard still needs
+to be mapped to the forwarding path. Earlier queries addressed directly to
+that resolver from Lehigh also returned `NXDOMAIN`. The receiving log had
+no matches for those earlier names.
+
+Saving and pausing the rule each missed three consecutive public DNS samples
+on both UDP and TCP. Local and shared DNS missed samples during both events,
+and the cabin Home Assistant HTTP check also missed samples. The public
+HTTPS check succeeded throughout. After the pause, fresh synthetic names
+still returned `NXDOMAIN`, with zero matches on the Home Assistant AdGuard.
+Both production forwarding rules remained active on the Newark NAS resolver,
+and all 32 shared acceptance checks passed again from the Lehigh DHCP client.
+This verifies a second receiving path for the pilot suffix. Production
+failover still needs its own test.
+
 ### Lehigh recovery drill
 
 The new encrypted Supervisor backup contains only Home Assistant configuration

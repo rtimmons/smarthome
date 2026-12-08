@@ -355,9 +355,15 @@ UDP and TCP and check system resolution after any cached answers expire.
   the protected aliases still resolve and their HTTPS endpoints respond
   by name with valid certificates.
 
-Both Lehigh rules use one backend. A redundant backend, receiver attribution,
-DNS-01 renewal verification, and containment and failover exercises remain
-pending.
+Both production Lehigh rules still use the NAS resolver. On December 8,
+a temporary `lehigh-dns-pilot.home.arpa` rule reached the Newark Home
+Assistant AdGuard. Saving and pausing this narrow rule each interrupted
+public and private DNS checks. The test rule is paused. Allow for a brief
+DNS interruption when scheduling the next provisioning change, and keep
+public DNS and local Home Assistant controls running through rollback.
+Production forwarding attribution, redundancy, DNS-01 renewal verification,
+and containment and failover exercises remain pending.
+[Second-resolver pilot evidence](sites-validation.md#lehigh-second-resolver-pilot)
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.
 On October 24, a Newark-side probe reached Lehigh's gateway, and a DNS query
