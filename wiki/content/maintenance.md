@@ -136,7 +136,7 @@ Monday 16:00 Quick Checks and first-of-month 17:00 Content Checks, Eastern.
 The saved schedules were verified, and an approved fresh production Quick Check
 completed with **Good** at 17:22 Eastern that day. Scheduled execution remains
 to be observed; Quick Check does not establish a full restore.
-[Integrity schedule repair](../../usenet-infra/docs/scheduled-backups.md#november-19-integrity-schedule-repair).
+[Scheduled backup runbook](../../usenet-infra/docs/scheduled-backups.md).
 Time Machine recovery from QuDedup remains unverified. The independent NAS
 settings job verified all three encrypted offsite copies on November 13
 after the weekly QTS export was repaired. A separate download verified the
