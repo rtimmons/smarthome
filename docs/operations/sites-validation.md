@@ -594,12 +594,22 @@ December 7, 2026. Official Tuya cloud and Tuya Local diagnostics for the
 setting. Targeted local reads on Kitchen Overhead 1, Spiral Lamp and Dining
 Nook also found no power memory or do-not-disturb setting. The Merkury
 BW904 profile provides a fixed white channel. Dining Nook supports
-2700–6500 K. The owner deferred the physical check. Before testing, set at
-least one affected bulb visibly dim or colored. Cycle the wall switch once
-with 10 seconds off and compare the first visible output with the later
-state report. Keep stored startup behavior separate from controller recovery.
-The private inventory holds per-device diagnostics and the test is tracked
-in `smarthome-pq6.1`.
+2700–6500 K.
+
+December 8, 2026. The owner dimmed all 14 kitchen bulbs to 33/255 (13%)
+through Apple Home and turned the shared wall switch off for ten seconds.
+The owner saw the bulbs come back in warm white at the same dim level.
+Fresh Tuya Local reads at 11:40 a.m. Eastern confirmed all 14 on in white
+mode at 33/255 before any restore command. Home Assistant kept reporting
+the bulbs as available throughout the cut, and the reconnect automation
+did not run.
+
+The owner then restored the group to full brightness through Apple Home.
+Thirteen bulbs responded. One targeted Home Assistant retry restored
+Kitchen Overhead 6. A read at 11:42 a.m. Eastern confirmed all 14 on in
+white mode at 255/255. The Spiral Lamp and Dining Nook still need separate,
+owner-coordinated switch trials under `smarthome-pq6.1`. The private Lehigh
+lighting inventory holds the per-device diagnostics and event evidence.
 
 ### Lehigh lights-off verification
 

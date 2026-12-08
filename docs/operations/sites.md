@@ -209,12 +209,18 @@ The 14 kitchen bulbs and Spiral Lamp use the Merkury BW904 profile. Their
 white channel supports brightness but has no independent temperature
 control. Dining Nook has tunable white with a 2700 K warm endpoint. The
 installed bulbs report no configurable startup setting through Tuya Local
-or the official cloud integration. To determine what their firmware does,
-start with a visibly dim or colored bulb, switch it off at the wall for
-10 seconds, then switch it back on once. Observe the immediate output and
-compare it with the later Home Assistant readback. Multiple rapid cycles
-can enter pairing mode. A Home Assistant `unavailable` state alone cannot
-distinguish a power cut from a connection interruption.
+or the official cloud integration. In the December 8 trial, all 14 kitchen
+bulbs returned to their previous 13% brightness in visually warm white after
+a ten-second wall-switch cut. The wall switch has no Home Assistant state
+entity, and the cut did not trigger the reconnect automation. Applying a
+brightness preset after power returns would require a separate switch or
+circuit signal.
+
+The Spiral Lamp and Dining Nook trials are pending. For each trial, verify
+that the switch isolates the intended fixture. Start with the bulb visibly
+dim or colored, switch it off for 10 seconds, then switch it back on once.
+Compare the immediate visible output with a fresh device read. Multiple
+rapid cycles can enter pairing mode.
 [Lehigh bulb startup validation](sites-validation.md#lehigh-bulb-startup-validation)
 
 On the December 6 cabin bootstrap, the one-time include adds the following
