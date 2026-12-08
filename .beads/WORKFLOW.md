@@ -28,7 +28,9 @@ changes with evidence of the verified result.
 bd --actor <actor> close <id> --reason="Completed: result and acceptance evidence"
 ```
 
-Record one handoff with the outcome, actor, changed paths, checks, base or candidate when relevant, and the next step if unfinished. For delegated work or review, add why it was needed and what it established. File follow-ups for concrete work that remains. Close finished issues with evidence and leave in-progress work with an accurate owner and next step.
+Record one concise handoff in the existing issue notes. Include the outcome, actor, changed paths, and relevant base or candidate. Capture any material decision and why it was made. Say what was last verified, how, and when. Use the date and add the time if it matters. For unresolved decisions, note what is still open and who or what can resolve it, if known. Include the next step for unfinished work.
+
+For delegated work or review, add why it was needed and what it established. File follow-ups for concrete work that remains. Close finished issues with evidence and leave in-progress work with an accurate owner and next step.
 
 ## Durable context
 
