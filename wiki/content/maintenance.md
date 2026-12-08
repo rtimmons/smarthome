@@ -12,6 +12,9 @@ Generic HA reads use the selected site's verified endpoint. Follow the
 for cabin deployment and rollback.
 Use [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) for
 cabin pairing, local control and device-level recovery.
+See the [Lehigh lighting runbook](../../docs/operations/sites.md#lehigh-configuration-and-recovery)
+for the paired indoor and kitchen controls, Tuya reconnect behavior and the
+wall-switch startup test.
 
 Use `just setup` for the pinned runtimes and `just dev` for local development. Validate the affected component with `just test <addon>` and use the documented deployment recipes. A backup of source does not replace backups of application state.
 

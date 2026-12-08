@@ -587,6 +587,34 @@ device identity at a changed address. Protected recovery evidence and the
 private address comparison are in the Lehigh lighting inventory.
 [Tuya Local release notes](https://github.com/make-all/tuya-local/releases)
 
+### Lehigh bulb startup validation
+
+December 7, 2026. Official Tuya cloud and Tuya Local diagnostics for the
+14 kitchen bulbs, Spiral Lamp and Dining Nook showed no writable startup
+setting. Targeted local reads on Kitchen Overhead 1, Spiral Lamp and Dining
+Nook also found no power memory or do-not-disturb setting. The Merkury
+BW904 profile provides a fixed white channel. Dining Nook supports
+2700–6500 K. The owner deferred the physical check. Before testing, set at
+least one affected bulb visibly dim or colored. Cycle the wall switch once
+with 10 seconds off and compare the first visible output with the later
+state report. Keep stored startup behavior separate from controller recovery.
+The private inventory holds per-device diagnostics and the test is tracked
+in `smarthome-pq6.1`.
+
+### Lehigh lights-off verification
+
+December 7, 2026. Home Assistant confirmed all sixteen smart bulbs and
+the yard transformer off. The six older lamp outlet controls were still
+unavailable locally. Tuya cloud diagnostics showed Kitchen Fancy,
+Countertop and Under Cabinet already off. The matching cloud controls for
+Cabin Light, Bedroom Closet and Kitchen Seating were temporarily enabled
+to turn those lamps off. Cloud state confirmed all six off afterward. The
+three cloud entities returned to their prior disabled state. Kitchen Foo's
+protected channels 1, 2 and USB remained powered on readback. Stair Lights
+was unavailable and the fixture remains listed as out of service. Before
+retrying local Siri or group acceptance, restore the five legacy devices'
+local connections and read back the six outlets.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as

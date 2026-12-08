@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "ff0efbae90f5629890c939958ff27a6dae337149c0a8b253d05b044578633933",
-    "reason": "Reviewed the December 7 Lehigh Tuya identity comparison, recovery configuration, restart validation and Apple Home coverage.",
+    "fingerprint": "188b7c1b2f841fc5de8676afbd25feadcb4578c5b2ddaedc0d918393a648c713",
+    "reason": "Recorded the Lehigh bulb startup capability check and lights-off readback, including the temporary legacy outlet cloud path.",
     "reviewed_at": "2026-12-08"
   },
   "media": {

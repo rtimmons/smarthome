@@ -189,6 +189,18 @@ the phone apps and check power and LAN discovery. Compare the advertised
 device identity with the existing Tuya Local entry before changing its
 options. See the [December 7 recovery record](sites-validation.md#lehigh-tuya-address-recovery).
 
+The 14 kitchen bulbs and Spiral Lamp use the Merkury BW904 profile. Their
+white channel supports brightness but has no independent temperature
+control. Dining Nook has tunable white with a 2700 K warm endpoint. The
+installed bulbs report no configurable startup setting through Tuya Local
+or the official cloud integration. To determine what their firmware does,
+start with a visibly dim or colored bulb, switch it off at the wall for
+10 seconds, then switch it back on once. Observe the immediate output and
+compare it with the later Home Assistant readback. Multiple rapid cycles
+can enter pairing mode. A Home Assistant `unavailable` state alone cannot
+distinguish a power cut from a connection interruption.
+[Lehigh bulb startup validation](sites-validation.md#lehigh-bulb-startup-validation)
+
 On the December 6 cabin bootstrap, the one-time include adds the following
 mapping. The existing frontend themes, `automations.yaml`,
 `scripts.yaml` and `scenes.yaml` includes stay in place.
