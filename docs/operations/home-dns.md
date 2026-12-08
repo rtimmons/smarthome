@@ -338,6 +338,15 @@ on both transports. The follow-up DNS and verified HTTPS checks passed.
 [Lehigh `home.arpa` evidence](sites-validation.md#lehigh-dns-pilot) ·
 [Lehigh `home.rytim.com` evidence](sites-validation.md#lehigh-protected-name-dns-pilot)
 
+On December 8, 2026, **2117 Lehigh UDM** added a second `home.arpa`
+forwarder to Newark Home Assistant AdGuard `192.168.1.163:53`. The NAS
+forwarder for `home.arpa` stayed active, and the NAS continues to serve
+`home.rytim.com`. The HA resolver logged fresh production-zone questions from
+the Lehigh client's UDP checks. Client TCP checks passed and those questions
+had no matching entries in the HA receiver log. An outage drill is still
+needed to establish how the gateway switches resolvers.
+[Second production forwarder evidence](sites-validation.md#lehigh-homearpa-second-forwarder)
+
 To roll back, open the **Forward Domain** policies for **2117 Lehigh UDM**
 in Safari and pause only the rule being rolled back. From a Lehigh DHCP
 client, run `just --no-dotenv site-acceptance lehigh controls` to verify
@@ -348,21 +357,18 @@ UDP and TCP and check system resolution after any cached answers expire.
   responses for dashboard, auth, and Jellyfin A and AAAA. Verify the
   Newark HA and wiki records under `home.arpa` still resolve and work by
   name.
-- For `home.arpa` → `192.168.1.66`, expect the pre-pilot `NXDOMAIN`
-  responses for Newark HA and wiki A and AAAA, AD LDAP and Kerberos SRV,
-  and a fresh name under `home.arpa`. Confirm pinned Newark HA and wiki
-  HTTP still return 200. If the `home.rytim.com` rule is active, verify
-  the protected aliases still resolve and their HTTPS endpoints respond
-  by name with valid certificates.
+- To roll back the second `home.arpa` forwarder, pause only the entry to
+  `192.168.1.163`. Leave the entry to `192.168.1.66` active. Check Newark HA
+  and wiki by name, exact A and AAAA responses, AD LDAP and Kerberos SRV,
+  private negatives and the protected HTTPS names.
 
-Both production Lehigh rules still use the NAS resolver. On December 8,
-a temporary `lehigh-dns-pilot.home.arpa` rule reached the Newark Home
+On December 8, a temporary `lehigh-dns-pilot.home.arpa` rule reached the Newark Home
 Assistant AdGuard. Saving and pausing this narrow rule each interrupted
 public and private DNS checks. The test rule is paused. Allow for a brief
 DNS interruption when scheduling the next provisioning change, and keep
 public DNS and local Home Assistant controls running through rollback.
-Production forwarding attribution, redundancy, DNS-01 renewal verification,
-and containment and failover exercises remain pending.
+Receiver source attribution, a second `home.rytim.com` path, DNS-01 renewal
+verification, and containment and failover exercises remain pending.
 [Second-resolver pilot evidence](sites-validation.md#lehigh-second-resolver-pilot)
 
 Site Magic advertises Newark `192.168.1.0/24` and Lehigh `192.168.8.0/24`.

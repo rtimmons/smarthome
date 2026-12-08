@@ -328,6 +328,22 @@ and all 32 shared acceptance checks passed again from the Lehigh DHCP client.
 This verifies a second receiving path for the pilot suffix. Production
 failover still needs its own test.
 
+### Lehigh `home.arpa` second forwarder
+
+December 8, 2026. At 13:13 EST, **2117 Lehigh UDM** added a second production
+**Forward Domain** rule for `home.arpa` to Newark HA AdGuard `192.168.1.163:53`.
+The original `home.arpa` rule and the `home.rytim.com` rule continued to point
+to Newark NAS AdGuard. The synthetic pilot stayed paused.
+
+Continuous Lehigh DHCP client checks passed during provisioning and for more
+than a minute afterward. All 32 shared acceptance checks passed after the save.
+Both client transports returned the expected AD LDAP and Kerberos SRV records.
+
+All 44 fresh synthetic production-zone queries returned `NXDOMAIN`. The HA
+resolver logged all 12 UDP client questions and answered them locally. It logged
+none of the 32 client TCP questions. The recorded UDP source still needs
+attribution. Automatic resolver selection during an outage remains untested.
+
 ### Lehigh recovery drill
 
 The new encrypted Supervisor backup contains only Home Assistant configuration
