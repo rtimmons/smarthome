@@ -122,7 +122,7 @@ Manage staging files
 
 ### Use Filex
 
-1. Start `just usenet-filex-ui` from the smarthome folder on this computer and keep it running. Open Filex with the saved operator login. The SSH tunnel encrypts the connection; no certificate installation is needed.
+1. Start `just usenet-filex-ui` at Newark or `just usenet-filex-ui newark` from Lehigh, and keep it running. Open Filex with the saved operator login. The SSH tunnel encrypts the connection without needing an installed certificate.
 2. Browse or download files. Copy or move between **Download staging** and **NAS staging**; copy from **Storage Box** into either staging area.
 3. Wait for the transfer's verification and completed state. Transfers continue if the browser disconnects.
 4. Moves and deletes retain staging sources in recoverable trash. Use Restore to undo; permanent purge is disabled.

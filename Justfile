@@ -868,8 +868,9 @@ alias ls := addons
 
 # Open Filex through a loopback-only encrypted SSH tunnel.
 [group: 'usenet']
-usenet-filex-ui:
-	{{module_run}} usenet-infra filex-ui
+[positional-arguments]
+usenet-filex-ui route="direct":
+	{{module_run}} usenet-infra filex-ui "$1"
 
 [group: 'network']
 [positional-arguments]

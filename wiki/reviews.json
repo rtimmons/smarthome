@@ -25,14 +25,14 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "38e20845a1b8870274559802b4dccc2f51d146a2bc9deead6898d42fd083ff7f",
-    "reason": "Record verified two-site outage drills and the combined DNS and firewall acceptance.",
+    "fingerprint": "b11dad7c0809180893447e7107c3aea521cc058340a47b74e01b6564f44de7ef",
+    "reason": "Checked the optional Newark Filex recipe dispatch, the default direct route and the saved SSH key recovery notes.",
     "reviewed_at": "2026-12-08"
   },
   "media": {
-    "fingerprint": "08b8c79511dd10430001cb07ddf82f3993f52e32bcada154a877ac2e8e4317ba",
-    "reason": "Checked media module dispatch, recovery source cloning, and preserved runtime paths",
-    "reviewed_at": "2026-11-14"
+    "fingerprint": "d7ead144d5680f1d6ae7a1f284396fd6bed692d773732cf45d71235f734acc55",
+    "reason": "Document the verified Filex operator route from Lehigh through the restricted Newark Home Assistant relay.",
+    "reviewed_at": "2026-12-08"
   },
   "network": {
     "fingerprint": "e3511a6271f8a5c8a6de89863724b121856a213d0d992fd7d831a34d9307abe3",

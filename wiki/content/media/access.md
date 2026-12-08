@@ -18,7 +18,7 @@ route. Filex additionally needs a tunnel running on the computer opening it.
 | [Prowlarr](https://prowlarr.home.rytim.com/) | Indexer connections and search status | **Authelia sign-in and MFA** at the proxy; Prowlarr uses External authentication, not native OAuth. Existing API clients retain their API keys. |
 | [Radarr](https://radarr.home.rytim.com/radarr/) | Movie requests, release selection and import history | **Authelia sign-in and MFA** at the proxy. Native API clients keep their existing API keys. |
 | [Sonarr](https://sonarr.home.rytim.com/sonarr/) | TV series, episodes and import history | **Authelia sign-in and MFA** at the proxy. Native API clients keep their existing API keys. |
-| [Filex](http://127.0.0.1:15213/) | Browse staging files and perform reviewed file operations | The saved **Filex operator account**, not its bootstrap administrator. First run `just usenet-filex-ui` from the repository root and leave it running. The link works only on that computer. |
+| [Filex](http://127.0.0.1:15213/) | Browse staging files and perform reviewed file operations | Use the saved **Filex operator account**. Run `just usenet-filex-ui` at Newark or `just usenet-filex-ui newark` from Lehigh. Leave the tunnel running on the computer opening this link. |
 | [QNAP administration](http://192.168.1.66:8080/cgi-bin/) | NAS settings and maintenance | The existing **local QTS administrator** for maintenance and recovery. QTS is not behind Authelia; AD-backed SMB share access is separate from the administration login. |
 
 HA Plex is an ongoing household service. The NAS libraries remain available;
