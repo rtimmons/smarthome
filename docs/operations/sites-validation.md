@@ -273,10 +273,11 @@ and compare overlapping results from both sort directions.
   showed no configured alarms or active timers at capture. Preserve kitchen light
   control and timers in Home Assistant. Review the two routine phrases and
   their intended lighting loads before recreating them.
-- The latest Alexa Your Skills view showed 20 enabled entries, four flagged for
-  attention and zero Blueprints. Ryan confirmed that Alexa will be retired in
-  favor of Home Assistant and no skills need to carry forward. The partial
-  skills capture remains as historical evidence.
+- The December 6 Alexa Your Skills view showed 20 enabled entries, four
+  flagged for attention and zero Blueprints. Alexa retirement was the plan
+  at capture. On December 7, Ryan deferred paid Alexa linking to Home
+  Assistant and kept existing skills, routines and vendor links in service.
+  See the [current voice plan](sites.md#lehigh-assist).
 - Alexa identified two VeSync outlets, a Ring lighting group and a Ring
   transformer. During each device wave, confirm the physical models and loads
   and verify any required local control before changing pairings or retiring
@@ -299,8 +300,23 @@ an ordinary power cycle. Manual rapid-blink Wi-Fi setup recovered that one
 without resetting the shared switch again. All fourteen fixtures accepted
 local on/off in Tuya Local. The Lehigh Cabin Bridge exported one Kitchen
 Lights group and retained the two pilot accessories. The signed package
-baseline was `b7445966`. The device-only WAN check remains in
-`smarthome-90w.10`.
+baseline was `b7445966`.
+
+### Lehigh device-only WAN test
+
+December 7, 2026. With the approved temporary Internet egress rule active
+for Kitchen Overhead 1, Home Assistant reported the bulb off, at the test
+white brightness, then back at its starting white brightness. The cabin
+control client retained public HTTPS. No matching drop appeared in the
+gateway log, and no independent observation of the fixture was recorded.
+The rule was removed, the previous policy and bulb state were verified,
+and one paired Apple Home client was checked.
+
+Ryan accepted this single representative run and nominal operation for the
+other migrated devices and declined a full-system recovery test. The device
+waves (`smarthome-90w`) and WAN test (`smarthome-90w.10`) closed within that
+scope. The [FlowDec6 physical offline test](#flowdec6-local-control-and-first-package-deployment)
+is separate.
 
 ### Lehigh legacy outlet reconnect test
 

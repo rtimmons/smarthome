@@ -163,7 +163,8 @@ Assistant and Apple Home with Internet denied to the plug, HA and the test
 iPhone. Siri worked online and failed to resolve the names during that offline
 test. The pilot is temporarily out of use. The December 7 kitchen wave
 enrolled 13 of 14 lamps on the first Smart Life pass, recovered the last via
-manual rapid-blink setup, and verified all 14 through Tuya Local. Per-device
-WAN tests for the current lighting fleet are tracked in `smarthome-90w.10`.
+manual rapid-blink setup, and verified all 14 through Tuya Local. The owner
+accepted a follow-up device-only egress test limited to Kitchen Overhead 1.
 [FlowDec6 test record](sites-validation.md#flowdec6-local-control-and-first-package-deployment) ·
-[Kitchen light setup record](sites-validation.md#lehigh-kitchen-light-pairing)
+[Kitchen light setup record](sites-validation.md#lehigh-kitchen-light-pairing) ·
+[WAN test results and limits](sites-validation.md#lehigh-device-only-wan-test)

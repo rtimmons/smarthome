@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-07"
   },
   "maintenance": {
-    "fingerprint": "346ee22d9754f30a015e0a601e274412b257462e986eb3fde5fd71441812bd29",
-    "reason": "Verified the cabin setup against Tuya Local and the rapid and slow pairing receipts, linked guarded HomeKit recovery, and scoped the generated Newark references.",
-    "reviewed_at": "2026-12-07"
+    "fingerprint": "ab30bb7647ee65d40778d47fa1f910eea5861cfe6ec813a408ff484f41de3489",
+    "reason": "Reconciled the Lehigh voice plan with the Alexa deferral and recorded the accepted scope and evidence limits of device WAN testing.",
+    "reviewed_at": "2026-12-08"
   },
   "media": {
     "fingerprint": "08b8c79511dd10430001cb07ddf82f3993f52e32bcada154a877ac2e8e4317ba",

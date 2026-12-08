@@ -311,13 +311,17 @@ online and failed to resolve the outlet names during the offline test.
 `smarthome-02t` tracks the offline Siri follow-up. For existing-device
 migration, see `smarthome-90w` and the private crosswalk at
 `sites/_shared/migration/geeni-alexa/crosswalk.md` in the external smarthome
-state tree. The [Assist commissioning sequence](#lehigh-assist) covers local
-voice and timer tests.
+state tree. The device waves are closed within the accepted
+[Lehigh WAN test scope](sites-validation.md#lehigh-device-only-wan-test).
+The [Assist commissioning sequence](#lehigh-assist) covers local voice
+and timer tests.
 
 ### Lehigh Assist
 
-Retire Alexa after Home Assistant takes over cabin light control and kitchen
-timers. Alexa skills have no replacement requirement. Use the built-in Home
+Commission local Assist for cabin light control and kitchen timers. Paid
+Alexa linking to Home Assistant is deferred (`smarthome-e0k`). Keep existing
+Alexa skills, routines and vendor links in service. Review legacy cleanup
+separately after accepting replacements (`smarthome-03r`). Use the built-in Home
 Assistant conversation agent, local Speech-to-Phrase and Piper for the initial
 English pipeline. Evaluate local Whisper if named timers or required phrases
 fail with Speech-to-Phrase. The cabin's Core 2026.10.4 supports voice timers on
@@ -341,15 +345,14 @@ a compatible satellite. The dashboard timer list in Core 2026.12 is optional.
    before creating any replacement automation.
    [Assist entity exposure](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/)
 3. From the Kitchen satellite, turn one verified light on and off, then check
-   the reviewed Kitchen group after its members are migrated. Start a short
-   timer, ask for its status and verify the audible expiry. Start another and
-   cancel it. Repeat with WAN unavailable for the tested path and the cabin
-   LAN intact. Record the physical light and timer results before retiring
-   Alexa. Test Apple Home and Siri against the separate cabin bridge.
-4. Keep Alexa available through the acceptance window. If the voice trial
-   fails, restore the previous Assist exposure settings and remove the
-   **Lehigh Local** pipeline and any integrations, apps or satellite added
-   solely for it. Follow the
+   reviewed Kitchen Lights group. Start a short timer, ask for its status
+   and verify the audible expiry. Start another and cancel it. Repeat with
+   WAN unavailable for the tested path and the cabin LAN intact during an
+   approved test window. Record the physical light and timer results.
+   Test Apple Home and Siri against the separate cabin bridge.
+4. If the voice trial fails, restore the previous Assist exposure settings
+   and remove any pipeline, integration, app or satellite added solely for
+   the trial. Follow the
    [Lehigh recovery procedure](#lehigh-configuration-and-recovery) if a
    configuration restore is needed.
 
