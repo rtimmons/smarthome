@@ -145,9 +145,12 @@ After the device works locally, request an explicit addition to the
 [Lehigh package's HomeKit allowlist](../../sites/lehigh/home-assistant/packages/smarthome.yaml).
 Use the [guarded Lehigh deployment procedure](sites.md#deploy-the-lehigh-package)
 to preview, back up, validate and deploy. Keep the existing paired **Lehigh
-Cabin Bridge** and stable entity IDs. The 14 kitchen fixtures reach Apple Home
-through the single Kitchen Lights group. Keep protected feeds, the strip master
-and cloud duplicates out of broad controls. In the Lehigh Apple Home, check
+Cabin Bridge** and stable entity IDs. The kitchen fixtures and four lamp
+outlets reach Apple Home together through Kitchen Lights. Review the exact
+members of Kitchen Lights and Inside Lights in the
+[Lehigh runbook](sites.md#lehigh-configuration-and-recovery). Keep protected
+feeds, the strip master and cloud duplicates out of lighting groups. In the
+Lehigh Apple Home, check
 the new accessory's room and display name, make sure it appears once, and
 confirm that toggling it changes the intended physical load. Verify existing
 accessories and restore the load's starting state. Review voice exposure

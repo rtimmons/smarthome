@@ -540,6 +540,27 @@ pilot baseline. Home Assistant read Office and Guest Room as Off, Bedroom
 in Heat at 70°F, Living Room in Heat at 73°F, and the Cabin Nest in Heat at
 60°F. The owner accepted the Living Room control trial as representative.
 
+### Lehigh lighting and inventory reconciliation
+
+December 7, 2026. The guarded package added **Inside Lights**, **Bedroom
+Closet**, **Kitchen Seating** and **Yard Lights** to the existing bridge.
+The package retained the pairing and fourteen prior accessory IDs. Kitchen
+Lights kept its existing ID and added the four confirmed lamp outlets to
+its fourteen bulbs. Home Assistant followed a reversible Kitchen Countertop
+light-adapter command and restored the outlet to off. The Home Assistant
+inventory was refreshed after the verified room and name assignments. The
+owner confirmed Spiral Lamp is in Office and Cabin Light is in Living Room.
+
+The connection failures on Kitchen Overhead 1, Dining Nook, and Spiral Lamp
+began around 9:56 p.m. Eastern, before these changes. They did not accept
+local TCP connections on the expected lamp port. Kitchen Overhead 6 accepted
+the connection and returned an unknown Home Assistant state. The other
+kitchen bulbs also reported unavailable. Closing the phone apps and
+reloading Kitchen Overhead 1 did not restore connectivity. This limits the
+fixture and Siri acceptance.
+Apple Home client room assignments and voice verification are tracked in
+`smarthome-bjg`.
+
 ## Release gates
 
 - Repeat the named, authenticated Newark HA read from the Newark trusted LAN as

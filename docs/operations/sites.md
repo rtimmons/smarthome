@@ -152,20 +152,25 @@ key, API token, host or browser session.
 | Secrets and native state | The Newark installation owns runtime `secrets.yaml`, `.storage`, UI config entries and pairing. The controller's private `secrets.yaml` is a recovery input. | The cabin installation owns runtime `secrets.yaml`, `.storage`, UI config entries, Tuya Local settings and the separate HomeKit pairing. |
 | Custom integrations and backups | The host owns installed custom integrations and native backups. Controller backup directories and inventory snapshots are private recovery or discovery evidence. | The cabin host owns the approved custom integration installation. Record its version and archive checksum and preserve native configuration in a protected backup. |
 
-The Lehigh package defines Kitchen Lights as a native light group for the 14
-Tuya Local kitchen fixtures, with group brightness and color control. The cabin
-HomeKit bridge exports Kitchen Lights as one accessory alongside the two
-physically verified FlowDec6 Tuya Local outlets. Their bridge entries remain
-in place while the plug is out of use. Dining Nook is a separate dimmable
-Tuya Local light with white-temperature control. Cabin Light, Kitchen Fancy
-and Kitchen Countertop have individual Tuya Local 3.1 outlet controls, with
-their matching cloud entities disabled. Kitchen Countertop and Kitchen
-Seating use Kitchen Foo channels 3 and 4 respectively. Both are enabled in
-Home Assistant. Only Countertop is on the bridge. The other strip controls
-are disabled in Home Assistant.
-Kitchen Under Cabinet uses a Merkury MI-WW102 outlet through Tuya Local 3.1.
-Spiral Lamp uses a Merkury BW904 bulb through Tuya Local 3.3. The bridge
-exports each separately.
+The paired **Lehigh Cabin Bridge** exports **Kitchen Lights** with the 14
+Tuya Local fixtures and four lamp outlets. The lamp outlets are Kitchen Fancy,
+Kitchen Countertop, Kitchen Seating and Kitchen Under Cabinet. The bulbs can
+also be controlled individually in Home Assistant. Kitchen Countertop and
+Kitchen Seating use Kitchen Foo channels 3 and 4. The strip's protected
+power feeds remain outside the lighting groups.
+
+**Inside Lights** includes Kitchen Lights, Dining Nook, Spiral Lamp, Cabin
+Light and Bedroom Closet. **Yard Lights** is a separate on/off accessory
+backed by the Ring MQTT transformer. FlowDec6's two sockets retain their
+paired accessories while out of use. Yard Lights, the inactive Stair Lights
+fixture and the pilot sockets are outside the indoor group scope.
+Spiral Lamp is in Office, and Cabin Light is in Living Room.
+
+Use “Hey Siri, turn on Inside Lights” for the indoor group and “Hey Siri,
+turn on Kitchen Lights” for the kitchen. A HomePod can interpret “turn on the
+lights” in its own room. Apple Home manages room assignments and cached
+accessory names. Match the bridge accessories to the physical rooms there.
+[Apple's Siri control guide](https://support.apple.com/en-us/105027)
 
 Close Smart Life and Geeni on phones connected to the cabin LAN before a
 Core restart. If the outlets show unavailable afterward, close the apps and

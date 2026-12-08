@@ -1,3 +1,10 @@
+homeassistant:
+  customize:
+    light.yard_lights:
+      friendly_name: Yard Lights
+    switch.kitchen_seating:
+      friendly_name: Kitchen Seating
+
 light:
   - platform: group
     name: Kitchen Lights
@@ -17,6 +24,91 @@ light:
       - light.kitchen_overhead_10
       - light.kitchen_overhead_11
       - light.kitchen_overhead_12
+      - light.kitchen_fancy_lamp
+      - light.kitchen_countertop_lamp
+      - light.kitchen_seating_lamp
+      - light.kitchen_under_cabinet_lamp
+
+template:
+  # The strip channels below power lamps. The protected feeds stay outside this group.
+  - light:
+      - name: Kitchen Fancy Light
+        unique_id: lehigh_kitchen_fancy_light
+        default_entity_id: light.kitchen_fancy_lamp
+        availability: "{{ has_value('switch.kitchen_fancy') }}"
+        state: "{{ is_state('switch.kitchen_fancy', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.kitchen_fancy}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.kitchen_fancy}
+      - name: Kitchen Countertop Light
+        unique_id: lehigh_kitchen_countertop_light
+        default_entity_id: light.kitchen_countertop_lamp
+        availability: "{{ has_value('switch.kitchen_countertop') }}"
+        state: "{{ is_state('switch.kitchen_countertop', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.kitchen_countertop}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.kitchen_countertop}
+      - name: Kitchen Seating Light
+        unique_id: lehigh_kitchen_seating_light
+        default_entity_id: light.kitchen_seating_lamp
+        availability: "{{ has_value('switch.kitchen_seating') }}"
+        state: "{{ is_state('switch.kitchen_seating', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.kitchen_seating}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.kitchen_seating}
+      - name: Kitchen Under Cabinet Light
+        unique_id: lehigh_kitchen_under_cabinet_light
+        default_entity_id: light.kitchen_under_cabinet_lamp
+        availability: "{{ has_value('switch.kitchen_under_cabinet') }}"
+        state: "{{ is_state('switch.kitchen_under_cabinet', 'on') }}"
+        turn_on:
+          action: switch.turn_on
+          target: {entity_id: switch.kitchen_under_cabinet}
+        turn_off:
+          action: switch.turn_off
+          target: {entity_id: switch.kitchen_under_cabinet}
+  - switch:
+      - name: Inside Lights
+        unique_id: lehigh_inside_lights
+        default_entity_id: switch.inside_lights
+        icon: mdi:lightbulb-group
+        variables:
+          members: &inside_lights
+            - light.kitchen_lights
+            - light.dining_nook
+            - light.spiral_lamp
+            - switch.cabin_light
+            - switch.bedroom_closet
+        availability: "{{ expand(members) | selectattr('state', 'in', ['on', 'off']) | list | count > 0 }}"
+        state: "{{ expand(members) | selectattr('state', 'eq', 'on') | list | count > 0 }}"
+        turn_on:
+          action: homeassistant.turn_on
+          target:
+            entity_id: *inside_lights
+        turn_off:
+          action: homeassistant.turn_off
+          target:
+            entity_id: *inside_lights
+      - name: Yard Lights
+        unique_id: lehigh_yard_lights_switch
+        default_entity_id: switch.yard_lights
+        availability: "{{ has_value('light.yard_lights') }}"
+        state: "{{ is_state('light.yard_lights', 'on') }}"
+        turn_on:
+          action: light.turn_on
+          target: {entity_id: light.yard_lights}
+        turn_off:
+          action: light.turn_off
+          target: {entity_id: light.yard_lights}
 
 homekit:
   - name: Lehigh Cabin Bridge
@@ -32,12 +124,16 @@ homekit:
         - light.dining_nook
         - light.kitchen_lights
         - light.spiral_lamp
+        - switch.bedroom_closet
         - switch.cabin_light
         - switch.flowdec6_switch_1
         - switch.flowdec6_switch_2
+        - switch.inside_lights
         - switch.kitchen_countertop
         - switch.kitchen_fancy
+        - switch.kitchen_seating
         - switch.kitchen_under_cabinet
+        - switch.yard_lights
     entity_config:
       climate.a_living_room:
         name: Living Room LG
@@ -53,6 +149,9 @@ homekit:
         type: heater_cooler
       climate.cabin_cabin:
         type: thermostat
+      switch.bedroom_closet:
+        name: Bedroom Closet
+        type: outlet
       switch.cabin_light:
         name: Cabin Light
         type: outlet
@@ -67,6 +166,9 @@ homekit:
         type: outlet
       switch.kitchen_fancy:
         name: Kitchen Fancy
+        type: outlet
+      switch.kitchen_seating:
+        name: Kitchen Seating
         type: outlet
       switch.kitchen_under_cabinet:
         name: Kitchen Under Cabinet
