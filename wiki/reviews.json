@@ -1,8 +1,8 @@
 {
   "audio": {
-    "fingerprint": "e4202c5b42d9b997738848158a0cbc4cb0489be37036bc6525faec5c6fbea24c",
-    "reason": "Reviewed body-parser for the active Sonos API and music-metadata for the retained Node rollback. The documented routing and disabled legacy status still apply.",
-    "reviewed_at": "2026-11-11"
+    "fingerprint": "1ee721bb323603b473696bb0c35d8b3c7b39da5c35cf78a30beeb658781caf44",
+    "reason": "Review the disabled Sonos rollback image pin on Node 22.24.0 and continued separate manifest ownership.",
+    "reviewed_at": "2026-12-09"
   },
   "dashboard": {
     "fingerprint": "36793a7382bea080efb352afbb1e0a29455a39e9cbe546b22cd0d676bf921cb6",
@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "303dfd23680adae88aa145a6558067539498fbdbee0de34a35a9f8c62fe0eb56",
-    "reason": "Review Forgejo 15.0.12 LTS pin and the isolated restore rehearsal instructions against committed module sources.",
+    "fingerprint": "b5bc101b62d6fd020f4025a9de2444ed7427b613508ad85eaa73bdb353025fac",
+    "reason": "Review supported Node 24.24.0 workspace builds together with the Forgejo 15.0.12 pin and verified restore rehearsal.",
     "reviewed_at": "2026-12-09"
   },
   "media": {

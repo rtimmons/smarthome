@@ -442,7 +442,7 @@ def read_runtime_versions() -> Dict[str, str]:
         versions["node"] = node_version.lstrip("v")
         versions["node_major"] = node_version.lstrip("v").split(".")[0]
     else:
-        versions["node"] = "24.18.0"
+        versions["node"] = "24.24.0"
         versions["node_major"] = "24"
 
     python_version_path = REPO_ROOT / ".python-version"

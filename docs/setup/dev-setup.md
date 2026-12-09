@@ -110,7 +110,7 @@ The setup script will automatically install:
 - **Homebrew**: macOS package manager
 - **nvm**: Node Version Manager (via Homebrew)
 - **pyenv**: Python Version Manager (via Homebrew)
-- **Node.js**: v24.18.0 (via nvm)
+- **Node.js**: v24.24.0 (via nvm)
 - **Python**: 3.14.6 (via pyenv)
 - **npm**: Comes with Node.js
 - **uv**: Python package manager

@@ -527,7 +527,7 @@ run_env:
 ### Version Management
 
 Talos reads runtime versions from:
-- **`.nvmrc`** - Node.js version (e.g., `v24.18.0`)
+- **`.nvmrc`** - Node.js version (e.g., `v24.24.0`)
 - **`.python-version`** - Python version (e.g., `3.14.6`)
 
 These files control:

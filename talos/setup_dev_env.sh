@@ -152,7 +152,7 @@ NVM_USE_SCRIPT="$REPO_ROOT/talos/scripts/nvm_use.sh"
 
 # Use self-contained nvm directory (not in user's home)
 export NVM_DIR="$REPO_ROOT/build/nvm"
-REQUIRED_NODE_VERSION="v24.18.0"
+REQUIRED_NODE_VERSION="v24.24.0"
 if [ -f "$NVM_VERSION_FILE" ]; then
     REQUIRED_NODE_VERSION=$(tr -d '[:space:]' < "$NVM_VERSION_FILE")
 fi

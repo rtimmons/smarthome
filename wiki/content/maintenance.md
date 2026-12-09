@@ -17,6 +17,8 @@ for the paired indoor and kitchen controls, Tuya reconnect behavior and the
 wall-switch startup test.
 
 Use `just setup` for the pinned runtimes and `just dev` for local development. Validate the affected component with `just test <addon>` and use the documented deployment recipes. A backup of source does not replace backups of application state.
+See the [runtime version guide](../../docs/setup/version-management.md) for the
+workspace pins, per-app overrides and standalone images.
 
 Clone `printer`, `usenet-infra`, and `identity-infra` inside each Smarthome
 workspace. Check status in every affected Git repository and record each commit ID

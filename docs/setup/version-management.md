@@ -2,10 +2,10 @@
 
 ## Overview
 
-This project uses **single source of truth** files for runtime versions to ensure consistency across all environments:
-
-- **`.nvmrc`** - Defines Node.js version for all environments
-- **`.python-version`** - Defines Python version for all environments
+The workspace uses `.nvmrc` for local Node.js development and the default
+Talos Node image. It uses `.python-version` for local Python development and
+the Talos Python image. Standalone images and private modules can carry their
+own pins.
 
 ## Architecture Diagram
 
@@ -15,7 +15,7 @@ This project uses **single source of truth** files for runtime versions to ensur
 │                                                              │
 │   .nvmrc                     .python-version                 │
 │   ┌──────────┐              ┌───────────┐                   │
-│   │ v24.18.0 │              │  3.14.6  │                   │
+│   │ v24.24.0 │              │  3.14.6  │                   │
 │   └──────────┘              └───────────┘                   │
 └─────────────────────────────────────────────────────────────┘
                         │
@@ -49,7 +49,7 @@ This project uses **single source of truth** files for runtime versions to ensur
 
 ### `.nvmrc`
 ```
-v24.18.0
+v24.24.0
 ```
 
 Controls Node.js version for:
@@ -77,7 +77,7 @@ Controls Python version for:
 ### Local Development
 
 **Setup script (`just setup`):**
-1. Installs nvm (via Homebrew) if not available
+1. Installs the pinned nvm into `build/nvm` if needed
 2. Reads `.nvmrc` to determine required Node.js version
 3. Uses nvm to install and activate that version
 4. Installs pyenv (via Homebrew) if not available
@@ -96,28 +96,29 @@ Controls Python version for:
 1. `talos addon build` reads `.nvmrc` and `.python-version`
 2. Passes versions to Dockerfile template
 3. Dockerfile uses specific base images:
-   - Node addons: `FROM node:24.18.0-alpine`
-   - Python addons: `FROM python:3.14-alpine`
+   - Node addons: `FROM node:24.24.0-alpine`
+   - Python addons: `FROM python:3.14.6-alpine`
 
 **Resulting Dockerfiles include version comments:**
 ```dockerfile
 # Version pinning based on .nvmrc and .python-version
-# Node.js version: 24.18.0 (from .nvmrc)
+# Node.js version: 24.24.0 (from .nvmrc)
 # Python version: 3.14.6 (from .python-version)
 
-FROM node:24.18.0-alpine
+FROM node:24.24.0-alpine
 ```
 
 ## Upgrading Runtime Versions
 
-To upgrade Node.js or Python across **all environments**, simply update the version files:
-
 ### Upgrade Node.js
 
-```bash
-# Update .nvmrc
-echo "v20.19.0" > .nvmrc
+For a Node 24 patch, update the root and Grid Dashboard `.nvmrc` files, the
+local add-on kit base image, and the matching Talos and setup defaults. Update
+the retained Sonos Node 22 pin independently in
+`node-sonos-http-api/addon.yaml`. Check that the exact Alpine image tags
+exist for amd64 and arm64 and build the affected add-on packages before rollout.
 
+```bash
 # Rebuild locally
 just setup  # Installs new Node version via nvm
 just dev    # Uses new version
@@ -142,19 +143,11 @@ just ha-addon  # Generates Dockerfiles with new version
 just deploy    # Deploys to Home Assistant
 ```
 
-## Version Consistency Guarantees
+## Version Consistency
 
-### Guaranteed Consistency
-
-- **Node.js version** in Docker exactly matches `.nvmrc`
-- **Python version** in Docker exactly matches `.python-version` (minor version)
-- **Local development** uses same versions as Docker (when nvm/pyenv available)
-- **Per-app runtime overrides** are explicit in `addon.yaml`
-
-### 📝 Minor Version Matching
-
-- Python Docker images use minor version (3.14) from `.python-version` (3.14.6)
-- This allows patch updates in Docker base images while maintaining compatibility
+- Talos uses the exact patch version from the workspace pin in generated Alpine images.
+- Per-app Node overrides are explicit in `addon.yaml`.
+- Standalone Dockerfiles select their own tags or digests. Review them separately.
 
 ## Verification
 
@@ -172,8 +165,8 @@ cat build/home-assistant-addon/sonos_api/Dockerfile | head -10
 
 Output should show:
 ```dockerfile
-# Node.js version: 24.18.0 (from .nvmrc)
-FROM node:24.18.0-alpine
+# Node.js version: 24.24.0 (from .nvmrc)
+FROM node:24.24.0-alpine
 ```
 
 ## Benefits
@@ -203,11 +196,11 @@ just ha-addon all
 ### Version file doesn't exist
 
 The build system uses defaults if files are missing:
-- Node.js: 24.18.0
+- Node.js: 24.24.0
 - Python: 3.14.6
 
 Create the files to override:
 ```bash
-echo "v24.18.0" > .nvmrc
+echo "v24.24.0" > .nvmrc
 echo "3.14.6" > .python-version
 ```
