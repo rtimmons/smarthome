@@ -15,19 +15,21 @@ from config import context
 
 REGISTRATIONS = {"unifi": "newark", "unifi_lehigh": "lehigh"}
 LAUNCHER = DIRECTORY / "run.sh"
+TEMPLATE = DIRECTORY / "codex.toml"
+TEMPLATE_LAUNCHER = Path("/absolute/path/to/smarthome") / LAUNCHER.relative_to(ROOT)
 
 
 class PreflightError(ValueError):
     pass
 
 
-def check_registration(name, registration, site, credential):
+def check_registration(name, registration, site, credential, *, launcher=LAUNCHER):
     if not isinstance(registration, dict):
         raise PreflightError(f"{name}: registration missing")
     command = registration.get("command")
     if (not isinstance(command, str) or not Path(command).is_absolute()
-            or Path(command) != LAUNCHER):
-        raise PreflightError(f"{name}: set command to {LAUNCHER}")
+            or Path(command) != launcher):
+        raise PreflightError(f"{name}: set command to {launcher}")
     if ("url" in registration or registration.get("args", []) != []
             or registration.get("enabled", True) is not True):
         raise PreflightError(f"{name}: enable the stdio launcher with no arguments")
@@ -49,14 +51,14 @@ def check_tool_list(site, credential, state):
         "SMARTHOME_STATE_DIR": str(state),
         "SMARTHOME_UNIFI_FIXTURE_AUDIT_PATH": str(audit),
         "UV_OFFLINE": "true",
-        credential: "synthetic-unifi-preflight-token",
+        credential: f"synthetic-unifi-{site}-preflight-token",
     })
     result = subprocess.run(
         [str(LAUNCHER), "--check"], env=environment,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
     )
     if result.returncode:
-        raise PreflightError(f"{site}: offline tool-list check failed. Check the pinned uvx cache and launcher tests.")
+        raise PreflightError(f"{site}: offline protocol check failed. Check the pinned uvx cache and launcher tests.")
     if not audit.parent.is_dir():
         raise PreflightError(f"{site}: launcher did not select the fixture's site audit directory")
 
@@ -66,11 +68,12 @@ def preflight(path):
         registrations = tomllib.load(file).get("mcp_servers", {})
     if not isinstance(registrations, dict):
         raise PreflightError("Expected a Codex mcp_servers table")
+    launcher = TEMPLATE_LAUNCHER if path.resolve() == TEMPLATE else LAUNCHER
     profiles = []
     for name, site in REGISTRATIONS.items():
         profile = context(site)
         credential = profile["unifi_credential_env"]
-        enrolled = check_registration(name, registrations.get(name), site, credential)
+        enrolled = check_registration(name, registrations.get(name), site, credential, launcher=launcher)
         audit = Path(profile["unifi_audit_path"])
         private = Path(profile["private_root"])
         if (private.parts[-3:] != ("tree", "sites", site)
@@ -89,14 +92,17 @@ def preflight(path):
             setting = "declared" if enrolled else "add in owner settings"
             print(f"  Credential setting {credential} ({setting}).")
             print(f"  Audit path {profile['unifi_audit_path']}")
+            print("  Verified fixture inventory and wrong-site and credential rejection.")
             if site == "lehigh":
                 print("  Verified read-only tool list with the pinned package.")
+            else:
+                print("  Verified network update preview and unconfirmed write rejection.")
     print("Offline preflight passed. Verify each enrolled connector with a read on its trusted LAN.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("registration", type=Path, nargs="?", default=DIRECTORY / "codex.toml")
+    parser.add_argument("registration", type=Path, nargs="?", default=TEMPLATE)
     args = parser.parse_args()
     try:
         preflight(args.registration)

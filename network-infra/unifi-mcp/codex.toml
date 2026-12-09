@@ -1,7 +1,8 @@
 # Merge this table into the existing user configuration; preserve other servers.
+# Replace each command with the absolute launcher path in your checkout.
 # Preserve UBIQUITI_API_KEY supplied through the owner's MCP environment settings.
 [mcp_servers.unifi]
-command = "/Users/rtimmons/Projects/smarthome/network-infra/unifi-mcp/run.sh"
+command = "/absolute/path/to/smarthome/network-infra/unifi-mcp/run.sh"
 args = []
 startup_timeout_sec = 120
 
@@ -10,7 +11,7 @@ SITE = "newark"
 
 # Supply UBIQUITI_LEHIGH_API_KEY only through this server's owner-managed settings.
 [mcp_servers.unifi_lehigh]
-command = "/Users/rtimmons/Projects/smarthome/network-infra/unifi-mcp/run.sh"
+command = "/absolute/path/to/smarthome/network-infra/unifi-mcp/run.sh"
 args = []
 startup_timeout_sec = 120
 

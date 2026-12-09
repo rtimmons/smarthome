@@ -12,6 +12,7 @@
     "get_dynamic_dns",
     "get_network_details",
     "get_network_statistics",
+    "get_site_inventory",
     "get_subnet_info",
     "get_voucher",
     "get_wlan_statistics",

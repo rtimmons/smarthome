@@ -16,6 +16,11 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --check ) ]]; then
   exit 2
 fi
 
+if [[ -z "${SITE:-}" ]]; then
+  echo 'UniFi MCP: set SITE=newark or SITE=lehigh explicitly.' >&2
+  exit 1
+fi
+
 # Resolve controller and credential name together. The output contains no key.
 site_environment="$(bash "$repo_root/tools/sites/run" unifi-shell)"
 eval "$site_environment"
@@ -29,6 +34,8 @@ export UNIFI_API_KEY
 unset UBIQUITI_API_KEY UBIQUITI_LEHIGH_API_KEY
 export UNIFI_API_TYPE=local
 export UNIFI_LOCAL_HOST="$SMARTHOME_UNIFI_HOST"
+# The selected private console must never be reached through an ambient proxy.
+export NO_PROXY="$UNIFI_LOCAL_HOST" no_proxy="$UNIFI_LOCAL_HOST"
 export UNIFI_LOCAL_PORT=443
 export UNIFI_LOCAL_VERIFY_SSL=false
 export UNIFI_DEFAULT_SITE="$SMARTHOME_UNIFI_SITE_ID"

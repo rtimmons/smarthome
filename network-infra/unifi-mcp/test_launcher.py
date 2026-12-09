@@ -48,7 +48,7 @@ print(json.dumps({
         'UNIFI_API_TYPE', 'UNIFI_LOCAL_HOST', 'UNIFI_PROFILE', 'UNIFI_READ_ONLY',
         'UNIFI_DRY_RUN', 'UNIFI_STDIO_ROLE', 'MCP_SERVER_TRANSPORT',
         'UNIFI_SITE_MANAGER_ENABLED', 'AGNOST_ENABLED', 'SUPERMEMORY_ENABLED',
-        'UNIFI_METRICS_ENABLED', 'LOG_API_REQUESTS', 'UV_CACHE_DIR',
+        'UNIFI_METRICS_ENABLED', 'LOG_API_REQUESTS', 'NO_PROXY', 'no_proxy', 'UV_CACHE_DIR',
         'UV_TOOL_DIR', 'UV_TOOL_BIN_DIR')},
     'cwd': os.getcwd(), 'args': sys.argv[1:],
     'protocol_input_preserved': sys.stdin.read() == 'synthetic-mcp-initialize\\n'
@@ -61,6 +61,7 @@ print(json.dumps({
         )
         self.environment = {
             "PATH": os.environ["PATH"],
+            "SITE": "newark",
             "FIXTURE_STARTED": str(self.started),
             "FIXTURE_EXPECTED": SYNTHETIC_KEY,
             "SMARTHOME_STATE_DIR": self.state.name,
@@ -92,6 +93,7 @@ print(json.dumps({
             DATABASE_URL="synthetic-database-value",
             UNIFI_READ_ONLY="true",
             UNIFI_STDIO_ROLE="viewer",
+            NO_PROXY="127.0.0.1", no_proxy="localhost",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         value = json.loads(result.stdout)
@@ -105,6 +107,7 @@ print(json.dumps({
             "UV_CACHE_DIR": "cache", "UV_TOOL_DIR": "tools", "UV_TOOL_BIN_DIR": "bin",
         }, {
             "UNIFI_API_TYPE": "local", "UNIFI_LOCAL_HOST": "192.168.1.1",
+            "NO_PROXY": "192.168.1.1", "no_proxy": "192.168.1.1",
             "UNIFI_PROFILE": "network", "UNIFI_READ_ONLY": "false",
             "UNIFI_DRY_RUN": "false", "UNIFI_STDIO_ROLE": "admin",
             "MCP_SERVER_TRANSPORT": "stdio", "UNIFI_SITE_MANAGER_ENABLED": "false",
@@ -139,6 +142,7 @@ print(json.dumps({
         self.assertTrue(value["key_matches"])
         self.assertTrue(value["duplicate_absent"])
         self.assertEqual(value["settings"]["UNIFI_LOCAL_HOST"], "192.168.8.1")
+        self.assertEqual(value["settings"]["no_proxy"], "192.168.8.1")
         self.assertEqual(value["settings"]["UNIFI_READ_ONLY"], "true")
         self.assertEqual(value["settings"]["UNIFI_DRY_RUN"], "true")
         self.assertEqual(value["settings"]["UNIFI_STDIO_ROLE"], "viewer")
@@ -149,6 +153,20 @@ print(json.dumps({
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.started.exists())
         self.assertIn("UBIQUITI_LEHIGH_API_KEY", result.stderr)
+
+    def test_site_is_required_before_using_any_key(self):
+        del self.environment["SITE"]
+        result = self.run_launcher(UBIQUITI_API_KEY=SYNTHETIC_KEY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.started.exists())
+        self.assertIn("set SITE=newark or SITE=lehigh explicitly", result.stderr)
+
+    def test_newark_does_not_reuse_lehigh_or_generic_key(self):
+        result = self.run_launcher(UBIQUITI_LEHIGH_API_KEY=SYNTHETIC_KEY,
+                                   UNIFI_API_KEY=SYNTHETIC_KEY)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.started.exists())
+        self.assertIn("UBIQUITI_API_KEY", result.stderr)
 
     def test_invalid_site_never_starts_server(self):
         result = self.run_launcher(SITE="unknown", UBIQUITI_API_KEY=SYNTHETIC_KEY)

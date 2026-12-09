@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "8a508958be6e4a520897a3294f92955de24c40290f05c21aceaeaff27b8fb7ae",
-    "reason": "Verified Python 3.14.11 builds for DNS discovery and Home ACME and workspace Python selection in the directory-route tests.",
+    "fingerprint": "42ae49346caf5eac8314895168c01a4c23bd2b69d3eb67f09ddafeebf3c1eff4",
+    "reason": "Reviewed the combined DNS and directory-route runtime changes and verified UniFi inventory, resource access and the approval boundary with offline fixtures.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {

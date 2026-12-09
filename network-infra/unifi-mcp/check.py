@@ -30,6 +30,8 @@ async def verify_protocol(server):
             raise ValueError("Lehigh must be read-only")
         if names != set(policy["read_tools"] + policy["write_tools"]):
             raise ValueError("Tool registry differs from repository policy")
+        if await client.list_resources() or await client.list_resource_templates():
+            raise ValueError("The connector must expose controller access through the tool policy")
 
 
 def main():
@@ -43,7 +45,6 @@ def main():
         # its transport or call the gateway. Do not print settings or exceptions.
         import server
         server.configure()
-        asyncio.run(verify_protocol(server))
         fixture_audit = os.environ.get("SMARTHOME_UNIFI_FIXTURE_AUDIT_PATH")
         if fixture_audit and (
             os.environ.get("UNIFI_AUDIT_LOG_PATH") != fixture_audit
@@ -51,6 +52,10 @@ def main():
             or os.environ.get("UNIFI_AUDIT_FAIL_CLOSED") != "true"
         ):
             raise ValueError("Unexpected fixture audit settings")
+        asyncio.run(verify_protocol(server))
+        if fixture_audit:
+            from check_fixture import verify_fixture
+            asyncio.run(verify_fixture(server))
     except Exception as error:
         print(
             f"UniFi MCP package or tool-list check failed ({type(error).__name__}).",
