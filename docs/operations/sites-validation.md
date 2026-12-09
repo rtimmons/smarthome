@@ -409,8 +409,11 @@ the renewed production wildcard expiring March 8, 2027. Auth returned HTTP
 200 and the anonymous Grid Dashboard check returned HTTP 401 as expected.
 Fresh Newark gateway queries also confirmed the cabin A and empty AAAA
 answers over both transports, and the published LDAP and Kerberos SRV records.
-Inheritance of a new owner-published name remains open.
+The later owner-published canary resolved through system DNS and both gateway
+transports from the Newark DHCP Mac. The record was removed and the normal
+controls recovered.
 [Certificate renewal](household-identity.md#names-and-certificate-trust) ·
+[Owner-published DNS test](home-dns.md#lehigh-owner-published-name-test) ·
 [Lehigh DNS receiver check](#lehigh-dns-receiver-check)
 
 ### Lehigh DNS receiver check

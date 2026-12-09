@@ -70,11 +70,13 @@ The three `home.arpa` failure and recovery drills passed on December 8.
 Newark verified a fresh production DNS-01 renewal on December 8. On December
 9 the Newark DHCP client passed the shared acceptance suite. The Lehigh
 gateway capture confirmed receipt and replies for the Newark `cabindomain`
-forwarder over UDP and TCP. Inheritance of a new owner-published record
-remains open.
+forwarder over UDP and TCP. A temporary name published at Lehigh also resolved
+through Newark's existing forwarder and the DHCP client's system DNS. The
+record was removed and both sites' controls recovered.
 [Certificate renewal](household-identity.md#names-and-certificate-trust) ·
 [Newark DHCP acceptance](sites-validation.md#newark-dhcp-acceptance) ·
 [Lehigh DNS receiver check](sites-validation.md#lehigh-dns-receiver-check) ·
+[Owner-published DNS test](home-dns.md#lehigh-owner-published-name-test) ·
 [Lehigh drill evidence](sites-validation.md#lehigh-dns-and-tunnel-failure-drills)
 [Site Magic mesh](unifi-post-migration.md#lehigh-site-magic-mesh) ·
 [Cross-site DNS](home-dns.md#cabin-lehigh-access) ·

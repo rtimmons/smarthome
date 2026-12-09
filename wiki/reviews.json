@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "1411c7124855eedfa453820e8a9e461a02d4953391754d92eaafd29d58437f3d",
-    "reason": "Record the new Newark-only HA backup and age envelope alongside Lehigh recovery.",
+    "fingerprint": "15228f5a3566a6e4743f76951b0888bf1d39a39fc685875ca4388b68e48eed8c",
+    "reason": "Update both site acceptance runbooks with the successful owner-published DNS test.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "6d7bbb3c9aa607a38af5180bbe75a7fbca387337b5cb8ad776995ee08f927128",
-    "reason": "Record the canary result, restored gateway state, and confirmed Lehigh Supervisor DNS recovery.",
+    "fingerprint": "5ad2903d911713f0be93f7b17b6b08a5bdcbf94ca56808b93a49dbb1dc39f392",
+    "reason": "Record the passing Lehigh owner-published canary and verified removal and DNS recovery.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {

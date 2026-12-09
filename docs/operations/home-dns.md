@@ -332,7 +332,9 @@ and a fresh name under `cabindomain`. Verify Newark's wiki and auth answers,
 public DNS, and pinned cabin HA HTTP. Recheck Lehigh's local HA and public
 DNS/HTTPS using its normal client path.
 
-On December 9, a temporary native Host (A) record under `cabindomain` with
+<a id="lehigh-owner-published-name-test"></a>
+
+On December 9, 2026, an initial temporary native Host (A) record under `cabindomain` with
 a 15-second TTL tested owner publication. Newark's DHCP gateway returned
 the new record over UDP and TCP through its existing forwarder. The Mac's
 normal resolver still had a negative result during the test. Lehigh DNS briefly
@@ -346,8 +348,27 @@ transports. Newark's shared acceptance checks passed after removal. The
 Lehigh Home Assistant internal resolver retained an `NXDOMAIN` with a public
 root SOA and about 26 minutes left on its TTL. Restarting only the Supervisor
 DNS service cleared it, and cabin HA and public HTTPS returned HTTP 200 by
-name from Lehigh. Leave owner-name inheritance open until ordinary client
-resolution and local DNS controls pass together.
+name from Lehigh. A retry of the same name hit a cached negative answer at
+the Newark gateway with about 15 minutes left on its TTL.
+
+The passing test used `canary-20261209-02.cabindomain` with a 15-second TTL
+on **2117 Lehigh UDM**. At 4:26:30 p.m. Eastern, Lehigh's gateway returned
+`192.168.8.137` over UDP and TCP. Only then did a Newark trusted DHCP Mac query
+the name. Newark's existing forwarder returned the same address on both
+transports, and the Mac's normal resolver returned it as well. The operator
+removed the canary through the direct Lehigh gateway session and verified
+that all five original DNS policies were back in place. By 4:27:31 p.m.,
+Newark's gateway returned `NXDOMAIN` on both transports and macOS returned no
+address. Lehigh's gateway and Home Assistant's internal resolver also returned
+`NXDOMAIN` for the removed name after recovery.
+
+Provisioning briefly interrupted Lehigh DNS during the approved test. All 24
+sampled public HTTPS checks passed, and the observed default routes matched
+before and after the test. A restart of only Lehigh's Supervisor DNS service
+cleared its stale negative cache. Both named Home Assistant endpoints and
+public HTTPS returned HTTP 200 from Lehigh. Newark passed all 31 required
+shared checks. Use a fresh name for any repeat, and wait for the owner to
+answer on both transports before the first consumer query.
 
 On December 7, 2026, **2117 Lehigh UDM** enabled two native **Forward Domain**
 policies, first `home.arpa` and then `home.rytim.com`. Both point to Newark NAS
