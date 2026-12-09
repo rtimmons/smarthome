@@ -47,7 +47,20 @@ just zwave-verify-instant-ramps
 
 `just zwave-inventory` writes a timestamped snapshot under `new-hass-configs/inventory_snapshots/zwave-scene-audits/`.
 
-Connection failures are stage-specific. Use the ignored repository identity explicitly with `ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@homeassistant.local`. `SSH_HOSTNAME_RESOLUTION_FAILED` means `homeassistant.local` failed before authentication: retry the same hostname-based command once outside the Codex sandbox, never substitute an IP, and report mDNS/network failure if it persists. `SSH_AUTHENTICATION_FAILED` means the host was reached: stop and ask Ryan to rerun the human-only `just ha-ssh-key-copy`; do not fall back to 1Password or alternate credentials.
+Check the Newark profile with `SITE=newark just --no-dotenv site-info`.
+The direct SSH path uses `hass.home.arpa` and the dedicated Newark identity.
+
+```bash
+SITE=newark bash tools/sites/run verify-ha-dns &&
+  ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes \
+    -o IdentityAgent=none -o BatchMode=yes root@hass.home.arpa
+```
+
+If the Codex sandbox cannot resolve the hostname, retry the same hostname
+and identity once outside it. Stop on a foreign address or a second resolution
+failure. If authentication fails, ask Ryan to rerun the human-only
+`SITE=newark just ha-ssh-key-copy`.
+[Site targets and identities](sites.md#home-assistant-and-deployment)
 
 ## Standard Workflow
 
@@ -268,6 +281,39 @@ Lights.Scene
 - The dashboard server coalesces identical scene requests received within one second. This catches duplicate browser/touch delivery while preserving intentional retries after the window; Home Assistant's restart-mode wrapper makes the newest accepted request authoritative.
 - The authenticated add-on path starts a fast-scene wrapper through the Core API and returns promptly. Standalone development can use `HASS_WEBHOOK_BASE`; that fallback retains its request timeout, but generated webhook automations now use the same restart/latest-intent path.
 - Validate at least one live dashboard pair after deployment: click Sun, verify the intended `script.fast_scene_*_high` `last_triggered`, click Moon, and confirm every target is off.
+
+## Qualify a Z-Wave JS app update
+
+Record the installed app, driver and server versions and capture a fresh
+`just zwave-inventory` snapshot before the update. Confirm the old and proposed
+app images are available for the host architecture. Review the release notes
+for changes to the installed hardware and the driver behavior this runbook
+depends on.
+
+1. At an approved quiet time, export the controller NVM through **Settings →
+   Connectivity → Z-Wave → Download backup**. Store a protected copy off the
+   host and verify the downloaded image parses and matches the current
+   controller and included node set. Keep the NVM copy and network keys private.
+   [Z-Wave backup documentation](https://www.home-assistant.io/integrations/zwave_js/#backing-up-your-z-wave-network)
+2. Create a separate protected Supervisor partial backup selecting only
+   `core_zwave_js`. Match the off-host checksum, authenticate the encrypted app
+   payload, and verify the saved app version, settings, plugin registration,
+   and priority device files in an isolated restore. Preserve the backup's
+   recovery password in its separate private envelope.
+   [Partial backup and restore API](https://contributors.home-assistant.io/apps/supervisor-api/backups/#post-backupsnewpartial)
+3. Check whether the installed driver activated the backport using its exact
+   version and persistent log. Evaluate the candidate against the existing
+   regression and physical acceptance checks before retiring the registration.
+   Run the Core and radio changes as separate steps with a health checkpoint
+   between them if they share a window.
+4. After the radio update, verify the reported versions, fresh node inventory,
+   route preferences, persistent logs, and representative `script.fast_scene_*`
+   responses. Confirm the intended aggregate RGBW output physically and restore
+   the starting lighting state. Keep the established node exclusions.
+5. If the radio app fails acceptance, use the verified native partial backup to
+   restore only `core_zwave_js` and check the restored version, settings and
+   devices. Reserve NVM restore for controller recovery after verifying the
+   backup and deciding that the adapter state needs to be restored.
 
 ## Persistent Logs and Route Maintenance
 

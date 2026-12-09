@@ -20,8 +20,8 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "eb6cfc32a12ac32460ee11322f29f05f3c831f7fdab2e47014c6f48930f2d579",
-    "reason": "Verify root-invocable Newark Z-Wave commands with the pinned Node wrapper and component Justfile.",
+    "fingerprint": "8125163d8e21d2c787d8019e9a5c137e66ee49b0006e33a0c88ae521763430c3",
+    "reason": "Review the pinned Newark SSH route and the Z-Wave JS app backup, acceptance and rollback procedure.",
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
