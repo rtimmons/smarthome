@@ -409,9 +409,26 @@ the renewed production wildcard expiring March 8, 2027. Auth returned HTTP
 200 and the anonymous Grid Dashboard check returned HTTP 401 as expected.
 Fresh Newark gateway queries also confirmed the cabin A and empty AAAA
 answers over both transports, and the published LDAP and Kerberos SRV records.
-The client checks leave Lehigh receiver attribution and new owner-published
-name inheritance open.
-[Certificate renewal](household-identity.md#names-and-certificate-trust)
+Inheritance of a new owner-published name remains open.
+[Certificate renewal](household-identity.md#names-and-certificate-trust) ·
+[Lehigh DNS receiver check](#lehigh-dns-receiver-check)
+
+### Lehigh DNS receiver check
+
+December 9, 2026, 3:23–3:24 p.m. Eastern. A Mac on Newark's trusted DHCP LAN
+sent queries to `192.168.1.1`, its advertised resolver. A bounded capture
+at the **2117 Lehigh UDM** recorded eight matching packets on its Site Magic
+interface. The forwarder's source was `192.168.0.1` and the receiver was
+`192.168.8.1:53`. The receiver replied `NXDOMAIN` to a different fresh test
+name on each transport and returned `192.168.8.137` for
+`homeassistant.cabindomain` over both UDP and TCP. The TCP positive ran after
+the UDP answer's five-second TTL elapsed. Newark saw the same responses.
+
+Both Home Assistants returned HTTP 200 by name and Newark's public DNS and
+verified HTTPS controls passed. The capture stopped after its time limit and
+the debug console was closed. DNS, DHCP, routing and firewall settings stayed
+as configured.
+[DNS ownership and rollback](home-dns.md#cabin-lehigh-access)
 
 ### Lehigh recovery drill
 

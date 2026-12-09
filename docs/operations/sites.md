@@ -68,11 +68,13 @@ needs concrete approval. The DNS runbook records each active rule and its
 pause-only rollback. Lehigh has two forwarders for both Newark suffixes.
 The three `home.arpa` failure and recovery drills passed on December 8.
 Newark verified a fresh production DNS-01 renewal on December 8. On December
-9 the Newark DHCP client passed the shared acceptance suite. Lehigh-side
-attribution of the reverse `cabindomain` forwarding and inheritance of a new
-owner-published record remain open.
+9 the Newark DHCP client passed the shared acceptance suite. The Lehigh
+gateway capture confirmed receipt and replies for the Newark `cabindomain`
+forwarder over UDP and TCP. Inheritance of a new owner-published record
+remains open.
 [Certificate renewal](household-identity.md#names-and-certificate-trust) ·
 [Newark DHCP acceptance](sites-validation.md#newark-dhcp-acceptance) ·
+[Lehigh DNS receiver check](sites-validation.md#lehigh-dns-receiver-check) ·
 [Lehigh drill evidence](sites-validation.md#lehigh-dns-and-tunnel-failure-drills)
 [Site Magic mesh](unifi-post-migration.md#lehigh-site-magic-mesh) ·
 [Cross-site DNS](home-dns.md#cabin-lehigh-access) ·

@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "d53bc073a92101de18e41e79d3f3f56919ddbc948a00a4afa0574f138463f404",
-    "reason": "Record verified December 9 Newark cross-site client controls and distinguish the remaining receiver and publication checks.",
+    "fingerprint": "aaff4ccc147af50b18024a8e47e3cdacfa0687d17912e3babf3f3b742102a156",
+    "reason": "Record verified Lehigh DNS receiver evidence for the Newark DHCP test.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "b94a3cd3c9444893772fcd4b0880c7262018dcb7f360db20cd413b9949eeebaf",
-    "reason": "Record verified December 9 Newark DHCP acceptance and the completed production DNS-01 renewal.",
+    "fingerprint": "5bcbd96671ef5cc1cfa86b55c2b38f74974db6538d6f82b729755de76575ab10",
+    "reason": "Record the December 9 destination-observed Lehigh DNS forwarding source and UDP/TCP replies.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {

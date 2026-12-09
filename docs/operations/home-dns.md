@@ -317,9 +317,12 @@ on DNS port 53. Newark's four existing household forwarders stayed active.
 Wired queries to Newark's own gateway confirmed the expected cabin answers
 and negatives. On December 9, a Newark DHCP client got the expected cabin HA
 address through system DNS and both gateway transports, then reached cabin HA
-by name. The source and replies at the Lehigh receiver remain to be verified.
+by name. A capture on the Lehigh gateway's Site Magic interface confirmed that
+the Newark forwarder sent the questions from `192.168.0.1` to `192.168.8.1`
+and that the Lehigh gateway sent the expected replies over UDP and TCP.
 [Pilot evidence](sites-validation.md#newark-dns-pilot) ·
-[Newark DHCP acceptance](sites-validation.md#newark-dhcp-acceptance)
+[Newark DHCP acceptance](sites-validation.md#newark-dhcp-acceptance) ·
+[Lehigh DNS receiver check](sites-validation.md#lehigh-dns-receiver-check)
 
 To roll back, open the **Forward Domain** policies for **300 Newark Cloud
 Gateway Max** in Safari and pause only `cabindomain` → `192.168.8.1`. From the
