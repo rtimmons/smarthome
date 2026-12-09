@@ -81,9 +81,9 @@ new-hass-configs/
 
 ### Prerequisites
 
-- Passwordless SSH access to `hass.home.arpa` on port 22
-- `just` command runner installed
-- Node.js 18+ (for TypeScript generator)
+- The dedicated Newark SSH key for `root@hass.home.arpa` on port 22
+- `just` and the pinned Node.js runtime from workspace setup
+- Local Podman or Docker for `just check`, with a running Podman machine on macOS or a Docker context using a local Unix socket
 
 ### Basic Commands
 
@@ -97,10 +97,10 @@ just generate
 # Capture a timestamped Z-Wave scene/network audit snapshot
 just zwave-inventory
 
-# Validate config and show diff (dry-run, no changes)
+# Preview the deployment and validate in isolated Core
 just check
 
-# Deploy validated config to Home Assistant
+# Deploy the reviewed config to Home Assistant
 just deploy
 
 # Create timestamped backup
@@ -112,6 +112,14 @@ just backups
 # Restore from backup
 just restore <timestamp>
 ```
+
+### Previewing a configuration change
+
+From a prepared checkout, run `just -f new-hass-configs/Justfile check` from the workspace root, or `just check` in this directory. The recipe requires `SITE=newark`.
+
+The preview regenerates the same local files used for deployment and reports file changes against live `/config` by checksum. Dedicated SSH reads the installed Core version and the live inputs the checker needs, including `secrets.yaml`, configuration registries, custom components, and preserved blueprint templates. It overlays the generated candidate on a private temporary directory and runs Home Assistant's configuration checker in a matching local Core container with networking disabled and the staged configuration mounted read-only. Run the preview with container endpoint override variables unset.
+
+Configuration errors and warnings fail the preview. The command summarizes validation failures and removes the temporary files, since detailed checker output can include configuration values. An unavailable runtime or a failed transfer also fails the preview. A successful preview covers configuration parsing and validation. Deployment remains a separate step. [Home Assistant configuration checker](https://www.home-assistant.io/docs/tools/check_config/)
 
 ---
 
@@ -615,8 +623,7 @@ Z-Wave JS uses device IDs instead of entity IDs for triggers. The generator must
 ### Testing Strategy
 
 ```bash
-# Validate generated YAML syntax
-just generate
+# Generate and validate the deployment candidate in isolated Core
 just check
 
 # Test the generator contract, deploy, and exercise the real fast-scene path
@@ -634,10 +641,9 @@ just zwave-exercise-scene --scene office_high --scene office_off
 
 ### `just check` fails validation
 
-1. Check YAML syntax: `yamllint scenes.yaml`
-2. Review Home Assistant logs on server
-3. Validate entity IDs exist in HA
-4. Check for duplicate IDs
+1. Confirm the local Podman or Docker engine can run the reported Core image.
+2. Check generated and manual YAML for syntax errors and duplicate IDs.
+3. Check the candidate's entity IDs against the Newark inventory.
 
 ### `just deploy` restarts but scenes don't work
 

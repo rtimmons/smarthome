@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "afaa7ea7f56aa9701d0547f4a10233e4b52c82bc04ff79bf7c3cb41e463d93c8",
-    "reason": "Updated the Pebble Assist guide to use the registered routed Newark hostname and recorded the Lehigh authentication challenge.",
-    "reviewed_at": "2026-12-08"
+    "fingerprint": "9df1e36e46bb7e9f24d3d2b18b7b6513adc472b215a7abcd7b525b4e1c17c51a",
+    "reason": "Review Newark Z-Wave preview instructions for the generated candidate and isolated local Core checker.",
+    "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "b5bc101b62d6fd020f4025a9de2444ed7427b613508ad85eaa73bdb353025fac",
-    "reason": "Review supported Node 24.24.0 workspace builds together with the Forgejo 15.0.12 pin and verified restore rehearsal.",
+    "fingerprint": "147f17e3c7395365375456190dc48b4702b0f01e335ff251b8126d8c1a634bd1",
+    "reason": "Review the network-disabled read-only Newark preview, supported Node images and Forgejo restore for this combined source.",
     "reviewed_at": "2026-12-09"
   },
   "media": {

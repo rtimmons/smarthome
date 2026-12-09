@@ -58,6 +58,23 @@ DEPLOY_FILTERS=(
   "--exclude=*"
 )
 
+# Receiver-owned inputs needed by Core's checker. Keep authentication storage,
+# media and runtime databases out of the temporary local copy.
+PREVIEW_INPUT_FILTERS=(
+  "--include=/secrets.yaml"
+  "--include=/.storage/"
+  "--include=/.storage/core.config_entries"
+  "--include=/.storage/core.area_registry"
+  "--include=/.storage/core.device_registry"
+  "--include=/.storage/core.entity_registry"
+  "--include=/.storage/repairs.issue_registry"
+  "--exclude=__pycache__/"
+  "--include=/custom_components/***"
+  "--include=/blueprints/"
+  "--include=/blueprints/template/***"
+  "--exclude=*"
+)
+
 monotonic_ms() {
   python3 -c 'import time; print(round(time.monotonic() * 1000))'
 }
@@ -145,6 +162,116 @@ needed() {
   fi
 }
 
+preview() (
+  cd "$CONFIG_DIR"
+  local core_version staging check_status machine endpoint
+  local -a runtime=()
+  if [[ -n "${DOCKER_HOST+x}${DOCKER_CONTEXT+x}${CONTAINER_HOST+x}${CONTAINER_CONNECTION+x}" ]]; then
+    echo "Unset container endpoint overrides to preview on a local engine." >&2
+    return 1
+  fi
+
+  if command -v podman >/dev/null; then
+    case "$(uname -s)" in
+      Linux)
+        if [[ "$(podman --remote=false info --format '{{.Host.ServiceIsRemote}}' 2>/dev/null)" == false ]]; then
+          runtime=(podman --remote=false)
+        fi
+        ;;
+      Darwin)
+        # Pin the running local machine's forwarded socket, regardless of the
+        # system connection default, which can name a remote SSH endpoint.
+        if machine="$(podman machine info --format '{{.Host.CurrentMachine}}' 2>/dev/null)" &&
+           endpoint="$(podman machine inspect --format '{{if eq .State "running"}}{{.ConnectionInfo.PodmanSocket.Path}}{{end}}' -- "$machine" 2>/dev/null)" &&
+           [[ "$endpoint" == /* && -S "$endpoint" ]]; then
+          runtime=(podman --url "unix://$endpoint")
+        fi
+        ;;
+    esac
+  fi
+  if [[ ${#runtime[@]} -eq 0 ]] && command -v docker >/dev/null &&
+     endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)" &&
+     [[ "$endpoint" == unix:///* && -S "${endpoint#unix://}" ]]; then
+    runtime=(docker --host "$endpoint")
+  fi
+  if [[ ${#runtime[@]} -eq 0 ]]; then
+    echo "Start a local Podman engine or select a Docker context with a local Unix socket." >&2
+    return 1
+  fi
+
+  if ! core_version="$(ssh "${HA_SSH_ARGS[@]}" "$REMOTE" 'ha core info --raw-json' |
+    python3 -c 'import json, sys; print(json.load(sys.stdin)["data"]["version"])')"; then
+    echo "Could not read the installed Newark Core version." >&2
+    return 1
+  fi
+  if [[ ! "$core_version" =~ ^[0-9]{4}[.][0-9]{1,2}[.][0-9]{1,2}$ ]]; then
+    echo "The installed Core version does not identify a supported release image." >&2
+    return 1
+  fi
+
+  generate
+  umask 077
+  staging="$(mktemp -d "${TMPDIR:-/tmp}/smarthome-config-preview.XXXXXX")"
+  trap 'rm -rf -- "$staging"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  mkdir "$staging/candidate" "$staging/config"
+  rsync_config -a . "$staging/candidate/"
+
+  echo "Changes against Newark /config (dry run):"
+  rsync_config -a --dry-run --itemize-changes --checksum --delete \
+    -e "$HA_RSYNC_SHELL" "$staging/candidate/" "$REMOTE:/config/"
+
+  rsync -rt --prune-empty-dirs "${PREVIEW_INPUT_FILTERS[@]}" \
+    -e "$HA_RSYNC_SHELL" "$REMOTE:/config/" "$staging/config/"
+  rsync -a "$staging/candidate/" "$staging/config/"
+  # The owner-only parent protects the staged copy. The read-only
+  # bind is readable under either rootful or rootless UID mappings.
+  chmod -R a+rX "$staging/config"
+
+  echo "Checking the candidate with isolated Core $core_version..."
+  if "${runtime[@]}" run --rm --network none --cap-drop ALL \
+    --security-opt no-new-privileges --log-driver none \
+    --volume "$staging/config:/config:ro" --entrypoint python3 \
+    "ghcr.io/home-assistant/home-assistant:$core_version" -c '
+import os
+import sys
+from importlib.metadata import version
+
+if version("homeassistant") != sys.argv[1]:
+    sys.exit(65)
+os.execv(sys.executable, [sys.executable, "-m", "homeassistant", "--script", "check_config",
+                          "--config", "/config", "--json", "--fail-on-warnings"])
+    ' "$core_version" >"$staging/results.json" 2>"$staging/check.stderr"; then
+    echo "Isolated Core configuration check passed."
+  else
+    check_status=$?
+    if [[ "$check_status" -ne 1 ]]; then
+      echo "Matching Core could not run the configuration checker (exit $check_status)." >&2
+      return "$check_status"
+    fi
+
+    # Checker output may include resolved secret values. Report counts only.
+    python3 -c '
+import json
+from pathlib import Path
+import sys
+
+results, diagnostics = map(Path, sys.argv[1:])
+try:
+    data = json.loads(results.read_text())
+    errors, warnings = int(data["total_errors"]), int(data["total_warnings"])
+except (ValueError, KeyError, TypeError):
+    # Core can exit before emitting JSON when it cannot load the YAML.
+    if any("Fatal error while loading config" in path.read_text(errors="replace")
+           for path in (results, diagnostics)):
+        sys.exit("Core could not load the candidate YAML. Check includes and secret references.")
+    sys.exit("The isolated Core checker failed before returning validation results.")
+sys.exit(f"Isolated Core configuration check failed (errors {errors}, warnings {warnings}).")
+' "$staging/results.json" "$staging/check.stderr"
+  fi
+)
+
 apply_config() {
   source "${SCRIPT_DIR}/ha-ssh.sh"
   cd "$CONFIG_DIR"
@@ -192,10 +319,11 @@ main() {
   case "${1:-}" in
     precheck) precheck ;;
     needed) needed ;;
+    preview) preview ;;
     apply) apply_config ;;
     deploy) deploy ;;
     *)
-      echo "Usage: $0 {precheck|needed|apply|deploy}" >&2
+      echo "Usage: $0 {precheck|needed|preview|apply|deploy}" >&2
       exit 2
       ;;
   esac

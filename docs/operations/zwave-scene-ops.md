@@ -239,7 +239,7 @@ Transition duration is a command option, not a persisted state attribute, so the
 ZHA color-temperature lights report the Kelvin equivalent of a whole-mired value. For example, the bathroom bulbs report 2702 K after a 2700 K request. The dispatcher and exerciser accept that exact round trip for Zigbee targets so a matching bulb does not receive an extra turn-on command during convergence.
 The exerciser reads one bulk Home Assistant state snapshot per poll and records `targetTimings` for each entity. Its console prints first/median/last response for targets that actually changed. Overall settle time includes the two-second convergence window; use the changed-target timing to judge visible responsiveness and settle time to judge end-to-end correctness.
 
-`new-hass-configs/scripts.yaml` is a merged deployment artifact produced by `just generate`. It is ignored and untracked; edit `config-generator/src/scene-generation.ts` and related TypeScript sources, and review `generated/scripts.yaml` when inspecting output. `just check` and deployment prechecks regenerate the root file before syncing it.
+`new-hass-configs/scripts.yaml` is a merged deployment artifact produced by `just generate`. It is ignored and untracked; edit `config-generator/src/scene-generation.ts` and related TypeScript sources, and review `generated/scripts.yaml` when inspecting output. In `new-hass-configs`, `just check` regenerates the root file and validates it in an isolated local Core container. Deployment prechecks regenerate the same file before a deployment.
 The intent helpers are generated at `new-hass-configs/generated/input_text.yaml` and included by `configuration.yaml`; do not edit helper names or values manually.
 
 ## Grid Dashboard Lighting Contract
