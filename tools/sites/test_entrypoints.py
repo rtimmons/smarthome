@@ -212,6 +212,29 @@ class EntrypointFixture(unittest.TestCase):
 
 
 class EntrypointTests(EntrypointFixture):
+    def test_live_deploy_requires_a_site_before_preflight(self):
+        self.env.pop("SITE")
+        commands = [
+            self.just_command("deploy"),
+            self.just_command("deploy-verbose"),
+            self.just_command("_deploy-newark", "normal", "all"),
+            self.just_command("talos-deploy", "normal", "all"),
+            self.just_command("deploy-force", "--backup"),
+            self.just_command("deploy", child=True),
+            self.just_command("deploy-apply", child=True),
+            self.just_command("deploy-force", "--backup", child=True),
+        ]
+        script = self.checkout / "new-hass-configs/sync-tools/deploy-config.sh"
+        commands.extend([str(self.bin / "bash"), str(script), mode] for mode in ("apply", "deploy"))
+        driver = self.checkout / "tools/sites/lehigh_deploy.py"
+        commands.extend([str(self.python), str(driver), mode] for mode in ("normal", "verbose"))
+        for command in commands:
+            for env, message in (({}, "requires explicit SITE"), ({"SITE": ""}, "requires explicit SITE"),
+                                 ({"SITE": "unknown"}, "SITE must be newark or lehigh")):
+                with self.subTest(command=command[1:], env=env):
+                    self.assert_rejected(command, env, message)
+                    self.assertEqual(self.records(self.dns_events), [])
+
     def test_root_newark_recipes_reject_before_any_downstream_work(self):
         recipes = (
             ("talos-deploy", "normal", "all"),
@@ -310,17 +333,27 @@ class LehighDeployEntrypointTests(EntrypointFixture):
                     self.assertNotIn(self.lehigh_ha["address"], args)
                     self.assertIn("IdentityAgent=none", args)
 
-    def test_default_newark_and_cabin_addon_refusal(self):
+    def test_newark_write_selection_and_default_preview(self):
         (self.bin / "just").unlink()
         self.write_executable(self.bin / "just", 'if [[ "$*" == deploy-preflight ]]; then exit 0; fi\n'
                               + 'exec ' + shlex.quote(self.just) + ' "$@"\n')
-        default = self.run_command(self.just_command("deploy", "printer", "--custom"),
-                                   env={"FIXTURE_NEWARK_ROUTE": "1"})
-        self.assertNotEqual(default.returncode, 0)
+        self.env.pop("SITE")
+        default = self.run_command(self.just_command("deploy-dry-run"), env={"FIXTURE_NEWARK_ROUTE": "1"})
         events = self.records(self.events)
-        self.assertEqual([event["tool"] for event in events], ["modules", "checkout-prepare", "wiki"])
-        self.assertEqual(events[-1]["args"], ["with-deployment", "--scope", "home-assistant", "--",
-                                              "just", "talos-deploy", "normal", "printer", "--custom"])
+        self.assertEqual([event["tool"] for event in events], ["modules", "checkout-prepare", "node-runtime"],
+                         default.stdout + default.stderr)
+
+        for selector, env in (((), {"SITE": "newark"}), (("SITE=newark",), {"SITE": "lehigh"})):
+            with self.subTest(selector=selector):
+                result = self.run_command(self.just_command(*selector, "deploy", "printer", "--custom"),
+                                          env=env | {"FIXTURE_NEWARK_ROUTE": "1"})
+                self.assertNotEqual(result.returncode, 0)
+                events = self.records(self.events)
+                self.assertEqual([event["tool"] for event in events], ["modules", "checkout-prepare", "wiki"])
+                self.assertEqual(events[-1]["args"], ["with-deployment", "--scope", "home-assistant", "--",
+                                                      "just", "talos-deploy", "normal", "printer", "--custom"])
+
+    def test_cabin_addon_refusal(self):
         for recipe in ("deploy", "deploy-verbose", "deploy-dry-run", "deploy-dry-run-verbose"):
             self.assert_rejected(self.just_command("SITE=lehigh", recipe, "printer"), {}, "Add-on and legacy")
             self.assertEqual(self.records(self.dns_events), [])

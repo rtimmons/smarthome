@@ -31,16 +31,16 @@ The enhanced deployment system provides robust, production-ready deployment capa
 
 ```bash
 # Deploy single add-on (clean output)
-just deploy grid-dashboard
+SITE=newark just deploy grid-dashboard
 
 # Deploy multiple add-ons
-just deploy grid-dashboard sonos-api mongodb
+SITE=newark just deploy grid-dashboard sonos-api mongodb
 
 # Deploy all discovered add-ons
-just deploy
+SITE=newark just deploy
 
 # Verbose deployment with detailed output
-just deploy-verbose grid-dashboard
+SITE=newark just deploy-verbose grid-dashboard
 
 # Dry-run preview (no changes made)
 just deploy-dry-run grid-dashboard
@@ -54,7 +54,7 @@ just deploy-dry-run-verbose grid-dashboard
 ```bash
 # From add-on directory
 cd grid-dashboard
-just deploy
+SITE=newark just deploy
 
 # Dry-run from add-on directory
 cd grid-dashboard
@@ -86,13 +86,13 @@ just fetch-config
 just reconcile scenes.yaml
 
 # Force deploy (skip sync checks)
-just deploy-force
+SITE=newark just deploy-force
 
 # Force deploy with backup
-just deploy-force --backup
+SITE=newark just deploy-force --backup
 ```
 
-> **Note**: Standard `just deploy` now includes automatic sync checking. If UI-modified configurations are detected, deployment will be blocked with resolution options. See [Configuration Sync Guide](../development/configuration-sync.md) for details.
+> **Note**: Standard `SITE=newark just deploy` now includes automatic sync checking. If UI-modified configurations are detected, deployment will be blocked with resolution options. See [Configuration Sync Guide](../development/configuration-sync.md) for details.
 
 ## Architecture
 
@@ -198,7 +198,7 @@ Enable debug mode for maximum verbosity:
 ```bash
 # Set debug environment variable
 export TALOS_DEBUG=1
-just deploy-verbose grid-dashboard
+SITE=newark just deploy-verbose grid-dashboard
 ```
 
 ## Best Practices
@@ -234,8 +234,8 @@ just deploy-verbose grid-dashboard
 The deployment system is designed for CI/CD integration:
 
 ```bash
-# CI-friendly deployment with structured output
-just deploy --ci-mode grid-dashboard
+# Write deployment timings for a CI job
+SITE=newark just deploy grid-dashboard --metrics-json /tmp/grid-dashboard-deploy.json
 
 # Exit codes:
 # 0 = Success
@@ -249,8 +249,8 @@ just deploy --ci-mode grid-dashboard
 Deployment events can be monitored:
 
 ```bash
-# JSON output for monitoring systems
-just deploy --json-output grid-dashboard
+# Write deployment timing events in JSON
+SITE=newark just deploy grid-dashboard --metrics-json /tmp/grid-dashboard-deploy.json
 ```
 
 ## Security

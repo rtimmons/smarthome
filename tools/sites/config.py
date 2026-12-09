@@ -70,9 +70,11 @@ def load_registry(path=REGISTRY):
     return data["sites"]
 
 
-def context(site=None, *, env=None, registry=None, root=ROOT):
+def context(site=None, *, explicit=False, env=None, registry=None, root=ROOT):
     env = os.environ if env is None else env
-    name = env.get("SITE", "newark") if site is None else site
+    if explicit and not (env.get("SITE") if site is None else site):
+        raise SiteError("Live deployment requires explicit SITE=newark or SITE=lehigh")
+    name = (env.get("SITE") or "newark") if site is None else site
     profiles = load_registry() if registry is None else registry
     if name not in profiles:
         raise SiteError("SITE must be newark or lehigh")
@@ -180,18 +182,24 @@ def network_observations(ctx, runner=subprocess.run):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["show", "value", "check", "require-newark", "require-ha", "verify-ha-dns", "network", "unifi-shell", "ha-shell"])
+    parser.add_argument(
+        "command",
+        choices=["show", "value", "check", "require-newark", "require-newark-deploy",
+                 "deploy-site", "require-ha", "verify-ha-dns", "network", "unifi-shell", "ha-shell"],
+    )
     parser.add_argument("field", nargs="?")
     args = parser.parse_args(argv)
-    ctx = context()
-    if args.command == "unifi-shell":
+    ctx = context(explicit=args.command in {"deploy-site", "require-newark-deploy"})
+    if args.command == "deploy-site":
+        print(ctx["site"])
+    elif args.command == "unifi-shell":
         for field in ("site", "unifi_host", "unifi_site_id", "unifi_credential_env", "unifi_audit_path"):
             print(f"SMARTHOME_{field.upper()}={shlex.quote(ctx[field])}")
     elif args.command == "ha-shell":
         verify_ha_ssh(ctx)
         print(f"HASS_SSH_IDENTITY={shlex.quote(ctx['ha_ssh_identity'])}")
         print(f"HASS_CONFIG_REMOTE={shlex.quote(ctx['ha_host'])}")
-    elif args.command == "require-newark":
+    elif args.command in {"require-newark", "require-newark-deploy"}:
         require_newark(ctx)
     elif args.command in {"require-ha", "verify-ha-dns"}:
         require_ha(ctx, resolve=args.command == "verify-ha-dns")

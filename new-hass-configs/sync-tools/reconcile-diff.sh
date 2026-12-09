@@ -126,10 +126,10 @@ show_resolution_options() {
     echo "RESOLUTION OPTIONS"
     echo "=========================================="
     echo
-    echo "1. ACCEPT REPOSITORY VERSION (default for 'just deploy')"
+    echo "1. ACCEPT REPOSITORY VERSION (default for 'SITE=newark just deploy')"
     echo "   - Overwrites live system with repository version"
     echo "   - ⚠️  WILL LOSE any UI-created changes"
-    echo "   - Use: just deploy --force"
+    echo "   - Use: SITE=newark just deploy-force"
     echo
     echo "2. KEEP LIVE SYSTEM CHANGES"
     echo "   - Fetches live system changes into repository"
@@ -144,7 +144,7 @@ show_resolution_options() {
     echo "4. BACKUP AND PROCEED"
     echo "   - Creates backup of live system first"
     echo "   - Then proceeds with repository deployment"
-    echo "   - Use: just deploy --backup"
+    echo "   - Use: SITE=newark just deploy-force --backup"
     echo
 }
 

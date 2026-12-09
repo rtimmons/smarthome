@@ -101,7 +101,7 @@ talos addon build grid-dashboard
 #### Deploy Add-on
 
 ```bash
-talos addon deploy <name> [options]
+SITE=newark talos addon deploy <name> [options]
 ```
 
 Internal builds and `talos addon deploy-external` package sources differently,
@@ -126,10 +126,10 @@ Both paths share upload/remote error reporting; external failures now use
 **Example:**
 ```bash
 # Deploy with defaults
-talos addon deploy printer
+SITE=newark talos addon deploy printer
 
-# Deploy to custom host
-talos addon deploy printer --ha-host 192.168.1.100 --ha-user admin
+# Deploy to the registered Newark host
+SITE=newark talos addon deploy printer --ha-host hass.home.arpa
 
 # Dry run to see what would happen
 talos addon deploy printer --dry-run
@@ -159,7 +159,7 @@ talos addon test grid-dashboard
 #### Enhanced Batch Deployment
 
 ```bash
-talos addons deploy [addon1 addon2 ...]
+SITE=newark talos addons deploy [addon1 addon2 ...]
 ```
 
 Deploy multiple add-ons with enhanced error handling, progress tracking, and comprehensive validation.
@@ -167,13 +167,13 @@ Deploy multiple add-ons with enhanced error handling, progress tracking, and com
 **Examples:**
 ```bash
 # Deploy all add-ons with enhanced deployment system
-talos addons deploy
+SITE=newark talos addons deploy
 
 # Deploy specific add-ons
-talos addons deploy grid-dashboard sonos-api
+SITE=newark talos addons deploy grid-dashboard sonos-api
 
 # Deploy with verbose output for troubleshooting
-talos addons deploy --verbose
+SITE=newark talos addons deploy --verbose
 
 # Preview deployment without making changes
 talos addons deploy --dry-run
@@ -327,7 +327,7 @@ just test
 just ha-addon grid-dashboard
 
 # Deploy to Home Assistant
-just deploy grid-dashboard
+SITE=newark just deploy grid-dashboard
 ```
 
 ### Build and Deploy All Add-ons
@@ -337,7 +337,7 @@ just deploy grid-dashboard
 just ha-addon
 
 # Deploy all (also deploys Home Assistant configs)
-just deploy
+SITE=newark just deploy
 ```
 
 ### Test Before Deploy
@@ -379,7 +379,7 @@ just setup
 just ha-addon
 
 # Deploy
-just deploy
+SITE=newark just deploy
 ```
 
 ## Add-on Configuration

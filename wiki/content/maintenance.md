@@ -2,11 +2,11 @@
 
 ## Work from the repository
 
-Commands default to `SITE=newark`. Use `SITE=lehigh just site-info` to inspect
-the cabin profile and `site-network` for local network observations. At Lehigh,
-`just deploy-dry-run` previews the cabin package and `just deploy` applies an
-approved candidate after protected backup validation. Add-on deployment,
-HomeKit reconciliation and private infrastructure modules require Newark.
+Read-only site workflows default to Newark. Use `SITE=lehigh just site-info`
+to inspect the cabin profile and `site-network` for local network observations.
+`SITE=lehigh just deploy-dry-run` previews the cabin package.
+`SITE=lehigh just deploy` applies a reviewed candidate after protected backup validation.
+Add-on deployment, HomeKit reconciliation and private infrastructure modules require Newark.
 Generic HA reads use the selected site's verified endpoint. Follow the
 [multi-site runbook](../../docs/operations/sites.md#deploy-the-lehigh-package)
 for cabin deployment and rollback.
@@ -75,9 +75,9 @@ Open Home Assistant database containment, full recovery, deployment rollback, ha
 ## Disposable workstation checkout
 
 Durable controller credentials, recovery evidence and local database state live
-outside the repository. `just deploy` recreates compatibility links before
+outside the repository. `SITE=newark just deploy` recreates compatibility links before
 rebuilding missing runtimes, so a provisioned controller can run
-`git clean -dfx && just deploy`. New source files must already be tracked.
+`git clean -dfx && SITE=newark just deploy`. New source files must already be tracked.
 The [workstation recovery guide](../../docs/setup/disposable-checkout.md) explains
 the external state directory, separate age master for 1Password, authenticated
 restore drill and remaining controller prerequisites. The older SOPS recovery

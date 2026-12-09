@@ -310,6 +310,14 @@ deploy() {
 }
 
 main() {
+  case "${1:-}" in
+    apply|deploy) bash "${CONFIG_DIR}/../tools/sites/run" require-newark-deploy ;;
+    precheck|needed|preview) ;;
+    *)
+      echo "Usage: $0 {precheck|needed|preview|apply|deploy}" >&2
+      exit 2
+      ;;
+  esac
   source "${SCRIPT_DIR}/ha-ssh.sh"
   # The outermost deployment prepares and publishes documentation exactly once.
   if [[ -z "${SMARTHOME_WIKI_DEPLOY_ACTIVE:-}" && ( "${1:-}" == deploy || "${1:-}" == apply ) ]]; then
@@ -322,10 +330,6 @@ main() {
     preview) preview ;;
     apply) apply_config ;;
     deploy) deploy ;;
-    *)
-      echo "Usage: $0 {precheck|needed|preview|apply|deploy}" >&2
-      exit 2
-      ;;
   esac
 }
 

@@ -12,7 +12,7 @@ of private-path links. Directory links keep
 future writes in the external tree. Individual private files beside tracked
 source retain compatibility links; code that atomically replaces such a file
 must reconcile that replacement into the external tree before another clean.
-`just deploy` and its dry-run variants prepare these links before checking or
+`SITE=newark just deploy` and its dry-run variants prepare these links before checking or
 rebuilding pinned runtimes, including the wiki generator dependencies. Terraform
 runs in an external working directory so atomic state replacements stay outside Git. The infrastructure Justfile reads its inventory directly from the external tree
 and its dotenv through the compatibility link. Other standalone tools may need `just checkout-prepare`
@@ -21,7 +21,7 @@ first on a new checkout.
 The supported command on an already provisioned controller is:
 
 ```sh
-git clean -dfx && just deploy
+git clean -dfx && SITE=newark just deploy
 ```
 
 Git, Just, uv, pyenv and system build/container prerequisites are controller

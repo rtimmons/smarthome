@@ -13,13 +13,7 @@ This will create the add-on package in `build/home-assistant-addon/node_sonos_ht
 ## Deploying
 
 ```bash
-just deploy
-```
-
-Or with custom Home Assistant host:
-
-```bash
-HA_HOST=homeassistant.local just deploy
+SITE=newark just deploy
 ```
 
 ## Configuration

@@ -4,7 +4,7 @@ Read [repository guidance](../AGENTS.md) and [add-on development references](../
 
 - App code is in `ExpressServer/`; configuration belongs in [`addon.yaml`](addon.yaml).
 - From this directory, use `just setup`, `just dev`, and `just test` (tests and TypeScript checks).
-- Use root `just ha-addon grid-dashboard`, `just deploy grid-dashboard`, and `just test grid-dashboard` for packaging, deployment, and container checks.
+- Use root `just ha-addon grid-dashboard`, `SITE=newark just deploy grid-dashboard`, and `just test grid-dashboard` for packaging, deployment, and container checks.
 
 ## Lighting Scene Contract
 

@@ -115,7 +115,7 @@ def test_external_dry_run_never_packages_or_connects(tmp_path, monkeypatch):
     external_addon.deploy_external_addon(tmp_path, tmp_path / "ha-addon", "fixture.local", 22, "root", dry_run=True)
 
 
-def test_external_cli_reports_shared_deployment_error(monkeypatch):
+def test_external_cli_reports_shared_deployment_error(monkeypatch, canonical_ha):
     from talos import addon_builder, external_addon
     def fail(*args, **kwargs):
         raise addon_builder.DeploymentError("fixture upload failed", error_type="UPLOAD_FAILED")

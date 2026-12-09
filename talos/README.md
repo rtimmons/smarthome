@@ -18,7 +18,7 @@ just dev
 just ha-addon grid-dashboard
 
 # Deploy an add-on
-just deploy grid-dashboard
+SITE=newark just deploy grid-dashboard
 ```
 
 All `just` commands automatically ensure talos is built.
@@ -41,13 +41,13 @@ The build uses its own virtualenv under `talos/build/venv` and syncs it from
 - `talos addon list` — list all discovered add-ons
 - `talos addon names [--json]` — output add-on names (optionally as JSON array)
 - `talos addon build <name>` — render an add-on payload to `build/home-assistant-addon/`
-- `talos addon deploy <name>` — scp + install the add-on on Home Assistant
+- `SITE=newark talos addon deploy <name>` — scp + install the add-on on Home Assistant
 - `talos addon test <name>` — run add-on-defined test hooks
 - `talos addon package-external --app-dir . --addon-dir ha-addon` — package an external app repo as a local add-on
-- `talos addon deploy-external --app-dir . --addon-dir ha-addon` — deploy an external app repo as a local add-on
+- `SITE=newark talos addon deploy-external --app-dir . --addon-dir ha-addon` — deploy an external app repo as a local add-on
 
 ### Batch Operations
-- `talos addons deploy [addons…]` — enhanced batch deployment with progress tracking and error handling
+- `SITE=newark talos addons deploy [addons…]` — enhanced batch deployment with progress tracking and error handling
 - `talos addons run <recipe> [addons…]` — run a Just recipe for each add-on (used by `just ha-addon`, `just test`)
 
 ### Development
@@ -72,7 +72,7 @@ Talos discovers add-ons by globbing for `*/addon.yaml` files at the repository r
 - Zero-config addition of new add-ons
 
 External app repositories do not need to participate in root auto-discovery. Use
-`talos addon deploy-external --app-dir /path/to/app --addon-dir /path/to/app/ha-addon`
+`SITE=newark talos addon deploy-external --app-dir /path/to/app --addon-dir /path/to/app/ha-addon`
 when a separate repo already contains a standard Home Assistant add-on wrapper.
 
 ### Single Source of Truth

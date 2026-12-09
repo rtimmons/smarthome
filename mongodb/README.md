@@ -18,10 +18,10 @@ Build and deploy the add-on to Home Assistant:
 
 ```bash
 # From project root
-just deploy mongodb
+SITE=newark just deploy mongodb
 
 # Or from mongodb directory
-just deploy
+SITE=newark just deploy
 ```
 
 ### Local Development (macOS)

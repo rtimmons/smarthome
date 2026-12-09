@@ -301,7 +301,7 @@ main() {
         info "Next steps:"
         info "1. Try: just detect-changes"
         info "2. Try: just fetch-config"
-        info "3. Try: just deploy (with automatic sync checking)"
+        info "3. Try: SITE=newark just deploy (with automatic sync checking)"
         return 0
     else
         error "Some tests failed. Please review the issues above."

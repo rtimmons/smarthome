@@ -1,19 +1,19 @@
 # Enhanced Deployment System Guide
 
-This guide covers the improved `just deploy` workflow with enhanced error handling, **much cleaner output**, and deployment safety features. The deployment system now provides professional, concise output by default with verbose modes available when detailed information is needed.
+This guide covers the improved `SITE=newark just deploy` workflow with enhanced error handling, **much cleaner output**, and deployment safety features. The deployment system now provides professional, concise output by default with verbose modes available when detailed information is needed.
 
 ## Quick Start
 
 ### Basic Deployment
 ```bash
 # Deploy all add-ons with enhanced features
-just deploy
+SITE=newark just deploy
 
 # Deploy specific add-on
-just deploy grid-dashboard
+SITE=newark just deploy grid-dashboard
 
 # Deploy with verbose output for troubleshooting
-just deploy-verbose
+SITE=newark just deploy-verbose
 
 # Preview deployment without making changes (clean, concise output)
 just deploy-dry-run
@@ -25,13 +25,13 @@ just deploy-dry-run-verbose
 ### Advanced Options
 ```bash
 # Deploy with verbose output
-just deploy all --verbose
+SITE=newark just deploy all --verbose
 
 # Dry run to see what would be deployed
-just deploy all --dry-run
+just deploy-dry-run
 
 # Deploy specific add-ons with options
-just deploy grid-dashboard sonos-api --verbose
+SITE=newark just deploy grid-dashboard sonos-api --verbose
 ```
 
 ## Key Improvements
@@ -65,14 +65,14 @@ just deploy grid-dashboard sonos-api --verbose
 ## Command Reference
 
 ### Main Commands
-- `just deploy [addon]` - Enhanced deployment with safety checks
-- `just deploy-verbose [addon]` - Deployment with detailed output
+- `SITE=newark just deploy [addon]` - Enhanced deployment with safety checks
+- `SITE=newark just deploy-verbose [addon]` - Deployment with detailed output
 - `just deploy-dry-run [addon]` - Preview deployment without changes
 
 ### Talos Commands
-- `talos addon deploy <name>` - Deploy single add-on
-- `talos addons deploy [names...]` - Deploy multiple add-ons
-- `talos addons deploy --verbose` - Verbose batch deployment
+- `SITE=newark talos addon deploy <name>` - Deploy single add-on
+- `SITE=newark talos addons deploy [names...]` - Deploy multiple add-ons
+- `SITE=newark talos addons deploy --verbose` - Verbose batch deployment
 - `talos addons deploy --dry-run` - Dry run batch deployment
 
 ## Error Handling
@@ -163,7 +163,7 @@ deployment:
 
 ### Deployment Logs
 The wiki deployment wrapper prints a private log path under `build/wiki/logs/`.
-It saves combined command output and the final exit status for `just deploy` and
+It saves combined command output and the final exit status for `SITE=newark just deploy` and
 `just wiki-deploy`. Root setup steps before the wrapper are not captured. Earlier
 deployments did not automatically create the `/tmp/deployment-*.log` files that
 this guide previously described. See [wiki operations](../operations/wiki.md).
@@ -177,14 +177,12 @@ Post-deployment health checks include:
 
 ## Migration from Old System
 
-The enhanced deployment system is backward compatible:
-- Existing `just deploy` commands work unchanged
-- Old deployment scripts continue to function
-- Gradual migration to new features is supported
+Update live deployment commands to pass `SITE=newark` or `SITE=lehigh`.
+Choose the site's preview before applying the change.
 
 ### Recommended Migration Steps
 1. Test with `just deploy-dry-run` to preview changes
-2. Use `just deploy-verbose` for detailed output during transition
+2. Use `SITE=newark just deploy-verbose` for detailed output during transition
 3. Update any custom deployment scripts to use new error handling
 4. Adopt new batch deployment features for multiple add-ons
 

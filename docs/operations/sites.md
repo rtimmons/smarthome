@@ -110,13 +110,21 @@ Use the same token removal and `--no-dotenv` for Lehigh `ha-state` and
 selected site's private directory and preserves the legacy Newark generator
 input files and existing inventory snapshots.
 
-`SITE=newark just deploy` uses the Newark add-on and configuration deployment
-with wiki publication. Talos, config fetch/reconciliation, Z-Wave, area/catalog,
-HomeKit reconciliation, NAS/DNS and private-module workflows require Newark.
-Lehigh's `deploy` and `deploy-dry-run` recipes and their verbose variants use
-the cabin package driver. The driver accepts the dedicated cabin SSH identity
-and the registered hostname. Add-on arguments and legacy force workflows are
-refused at Lehigh.
+Supply `SITE=newark` or `SITE=lehigh` for a live Home Assistant deployment.
+Both `SITE=newark just deploy` and `just SITE=newark deploy` select Newark.
+The same requirement applies to verbose deployment, direct Talos deployment,
+and Newark's direct config apply and force-deploy commands. Read-only site
+workflows and deployment previews keep the Newark default.
+
+| Operation | Newark | Lehigh |
+| --- | --- | --- |
+| Prepare a fresh checkout | `just checkout-prepare` recreates controller links and checks private modules before deployment. | The package driver uses tracked cabin sources and the cabin's external backup and identity paths. |
+| Fetch configuration | `just fetch-config` uses the dedicated Newark key and preserves generated and private inputs. | The package preview reads the live bootstrap and managed package over the cabin's dedicated SSH connection. |
+| Preview and validate | `just deploy-dry-run` previews the add-on plan. `just -f new-hass-configs/Justfile check` compares generated config and validates it in isolated matching Core. | `SITE=lehigh just deploy-dry-run-verbose` shows the package candidate. `SITE=lehigh just lehigh-deploy-validate` authenticates a protected backup and validates the candidate in matching Core. |
+| Apply | `SITE=newark just deploy` runs the Newark add-on and config prechecks, deploys changes, and publishes the wiki. | `SITE=lehigh just deploy` applies the approved package and its managed include after a protected backup has been validated. Add-on arguments and force deployment are refused. |
+
+Talos, config fetch and reconciliation, Z-Wave, area and catalog tools,
+HomeKit reconciliation, NAS and DNS tools, and private modules require Newark.
 
 ## Credentials, private state and backups
 

@@ -31,7 +31,7 @@ This directory manages Home Assistant configuration using a modern TypeScript-ba
 
 - **Production**: Home Assistant at `hass.home.arpa` (SSH port 22)
 - **Source of truth**: TypeScript generator + manual overrides
-- **Deployment flow**: `just generate`, `just check`, `just deploy`
+- **Deployment flow**: `just generate`, `just check`, `SITE=newark just deploy`
 
 ---
 
@@ -101,7 +101,7 @@ just zwave-inventory
 just check
 
 # Deploy the reviewed config to Home Assistant
-just deploy
+SITE=newark just deploy
 
 # Create timestamped backup
 just backup
@@ -145,7 +145,7 @@ just zwave-inventory
 just check
 
 # 6. Deploy to production (now includes sync protection)
-just deploy
+SITE=newark just deploy
 ```
 
 ---
@@ -158,7 +158,7 @@ The configuration system includes bidirectional sync protection to prevent accid
 
 ```bash
 # Standard deployment now includes automatic sync checking
-just deploy
+SITE=newark just deploy
 ```
 
 If UI-modified configurations are detected, deployment is blocked with resolution options.
@@ -169,13 +169,13 @@ If UI-modified configurations are detected, deployment is blocked with resolutio
 # Option 1: Fetch UI changes into repository (recommended)
 just fetch-config
 git diff && git add . && git commit -m "Sync live HA changes"
-just deploy
+SITE=newark just deploy
 
 # Option 2: Force deploy (loses UI changes)
-just deploy-force
+SITE=newark just deploy-force
 
 # Option 3: Force deploy with backup
-just deploy-force --backup
+SITE=newark just deploy-force --backup
 
 # Option 4: Manual reconciliation
 just reconcile scenes.yaml
@@ -229,7 +229,7 @@ export const scenes = {
 ```bash
 just generate  # Generate YAML
 just check     # Validate
-just deploy    # Deploy
+SITE=newark just deploy    # Deploy
 ```
 
 ### Adding a New Automation
@@ -349,7 +349,7 @@ See detailed guide in [config-generator/README.md](config-generator/README.md) a
 2. Add scenes to `config-generator/src/scenes.ts` (can use helper functions)
 3. Add webhook automations to `config-generator/src/automations.ts` (can use helper functions)
 4. Verify room in dashboard `config.js`
-5. Run `just generate && just deploy`
+5. Run `just generate && SITE=newark just deploy`
 
 **Example using helpers:**
 ```typescript
@@ -513,7 +513,7 @@ generate:
 
 ### Automatic Backups
 
-- Run before every `just deploy`
+- Run before every `SITE=newark just deploy`
 - Stored locally in `backups/` directory
 - Timestamped: `backups/YYYYMMDD-HHMMSS/`
 - Includes full `/config/` directory
@@ -554,7 +554,7 @@ just restore 20250118-143022 --check
 
 ### Emergency Recovery
 
-If Home Assistant fails to start after `just deploy`:
+If Home Assistant fails to start after `SITE=newark just deploy`:
 
 1. From the repository root, SSH into Home Assistant: `ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@hass.home.arpa`
 2. Check logs: `ha core logs`
@@ -628,7 +628,7 @@ just check
 
 # Test the generator contract, deploy, and exercise the real fast-scene path
 just test
-just deploy
+SITE=newark just deploy
 just zwave-exercise-scene --scene office_high --scene office_off
 
 # Test automation trigger
@@ -645,7 +645,7 @@ just zwave-exercise-scene --scene office_high --scene office_off
 2. Check generated and manual YAML for syntax errors and duplicate IDs.
 3. Check the candidate's entity IDs against the Newark inventory.
 
-### `just deploy` restarts but scenes don't work
+### `SITE=newark just deploy` restarts but scenes don't work
 
 1. Verify entity IDs match current HA installation
 2. Check device capabilities (RGBW vs dimmer)
@@ -677,4 +677,4 @@ just zwave-exercise-scene --scene office_high --scene office_off
 ## Notes
 
 - The legacy `HomeAssistantConfig/` and `MetaHassConfig/` directories have been removed; the TypeScript generator plus manual overrides are the active source of truth.
-- `just generate`, `just check`, and `just deploy` remain the supported workflow, with `just backup`/`just restore` available for safety.
+- `just generate`, `just check`, and `SITE=newark just deploy` remain the supported workflow, with `just backup`/`just restore` available for safety.

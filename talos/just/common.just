@@ -25,7 +25,8 @@ talos_bin := repo_root + "/talos/build/bin/talos"
 build_dir := repo_root + "/build"
 
 # Home Assistant connection settings
-export SITE := env_var_or_default("SITE", "newark")
+# Preserve an unspecified site for live deploy guards. Site reads default in the registry.
+export SITE := env_var_or_default("SITE", "")
 # The existing add-on pipeline owns Newark configuration. Lehigh is guarded
 # before deployment; generic HA reads use the site registry instead.
 ha_host := env_var_or_default("HA_HOST", "hass.home.arpa")

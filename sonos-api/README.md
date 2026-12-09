@@ -30,7 +30,7 @@ This creates the add-on package in `build/home-assistant-addon/sonos_api/`.
 ### Deploy to Home Assistant
 
 ```bash
-just deploy
+SITE=newark just deploy
 ```
 
 This will:
@@ -38,11 +38,7 @@ This will:
 2. Copy it to your Home Assistant host (via SSH)
 3. Install and start the add-on
 
-By default, it deploys to `homeassistant.local`. Override with environment variables:
-
-```bash
-HA_HOST=smarterhome5.local just deploy
-```
+The deployment uses the registered Newark hostname and its dedicated SSH identity.
 
 ## Configuration
 

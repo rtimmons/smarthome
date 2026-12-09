@@ -18,7 +18,7 @@ Check each affected working tree for coordinated changes. See the
 - `just dev` runs local services; see [local development](docs/development/local-development.md).
 - `just test` runs repository checks, add-on tests and container checks.
 - `just --list` lists commands; `just addons` discovers add-ons from their manifests.
-- `just deploy [addon]` deploys add-ons and Home Assistant configuration; follow the [contributor rules](AGENTS.md) for credentials and validation.
+- `SITE=newark just deploy [addon]` deploys add-ons and Home Assistant configuration. Follow the [contributor rules](AGENTS.md) for credentials and validation.
 
 ## Documentation
 

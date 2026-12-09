@@ -92,7 +92,7 @@ Controls Python version for:
 
 ### Docker/Production
 
-**Build process (`just ha-addon`, `just deploy`):**
+**Build process (`just ha-addon`, `SITE=newark just deploy`):**
 1. `talos addon build` reads `.nvmrc` and `.python-version`
 2. Passes versions to Dockerfile template
 3. Dockerfile uses specific base images:
@@ -125,7 +125,7 @@ just dev    # Uses new version
 
 # Rebuild Docker images
 just ha-addon  # Generates Dockerfiles with new version
-just deploy    # Deploys to Home Assistant
+SITE=newark just deploy    # Deploys to Home Assistant
 ```
 
 ### Upgrade Python
@@ -140,7 +140,7 @@ just dev    # Uses new version
 
 # Rebuild Docker images
 just ha-addon  # Generates Dockerfiles with new version
-just deploy    # Deploys to Home Assistant
+SITE=newark just deploy    # Deploys to Home Assistant
 ```
 
 ## Version Consistency

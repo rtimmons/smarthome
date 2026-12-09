@@ -69,7 +69,7 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
 - Create the ignored, repository-local Home Assistant SSH key with `just ha-ssh-key-create`. A human installs it on Home Assistant once with `just ha-ssh-key-copy`; agents must not run the copy recipe.
 - Run the whole stack locally: `just dev`; free conflicting ports with `just kill`. Read the relevant add-on’s `AGENTS.md`; manifests and the generated wiki service reference own ports and dependencies.
 - Build add-ons: `just ha-addon [addon]`; list discovered add-ons with `just addons` (discovery is by `*/addon.yaml`).
-- Deploy: `just deploy [addon]` builds via `talos` and deploys, then rolls out `new-hass-configs`. Use `just printer-image` to preflight the printer container build.
+- Deploy: `SITE=newark just deploy [addon]` builds via `talos` and deploys, then rolls out `new-hass-configs`. Use `just printer-image` to preflight the printer container build.
 - Tests: `just test [addon]` runs add-on tests plus container build checks.
 - `talos` lives at `talos/build/bin/talos`; build it with `./talos/build.sh` if a recipe complains.
 

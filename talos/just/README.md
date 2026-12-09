@@ -131,7 +131,7 @@ To migrate an existing addon Justfile:
 3. Use helper functions: `ensure-talos`, `validate-addon`
 4. Add recipe groups: `[group: 'deploy']`
 5. Add `@` prefixes to suppress command echoing
-6. Test with `just info` and `just deploy`
+6. Test with `just info` and `SITE=newark just deploy`
 
 ## 📖 Examples
 

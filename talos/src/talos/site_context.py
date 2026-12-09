@@ -8,10 +8,10 @@ _sites = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_sites)
 
 
-def require_newark(host=None):
+def require_newark(host=None, *, explicit=False):
     import click
     try:
-        ctx = _sites.context()
+        ctx = _sites.context(explicit=explicit)
         _sites.require_newark(ctx)
         if host is not None and host != ctx["ha_hostname"]:
             raise ValueError("Deployment host conflicts with SITE=newark")

@@ -247,8 +247,17 @@ ha-addon addon="all": modules-check talos-build
 	fi
 
 [private]
-talos-deploy mode addon *args: _site-newark
+_site-newark-deploy mode:
+	@case {{quote(mode)}} in \
+	    dry-run|dry-run-verbose) {{site_run}} require-newark ;; \
+	    normal|verbose) {{site_run}} require-newark-deploy ;; \
+	    *) echo 'Unknown deployment mode' >&2; exit 2 ;; \
+	esac
+
+[private]
+talos-deploy mode addon *args:
 	@set -e; \
+	just _site-newark-deploy {{quote(mode)}}; \
 	REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"; \
 	export NVM_DIR="$$REPO_ROOT/build/nvm"; \
 	{{nvm_use}} >/dev/null 2>&1; \
@@ -297,7 +306,11 @@ lehigh-deploy-validate:
 _deploy-site mode addon *args:
 	#!/usr/bin/env bash
 	set -euo pipefail
-	selected="$({{site_run}} value site)"
+	case "$1" in
+	    dry-run|dry-run-verbose) selected="$({{site_run}} value site)" ;;
+	    normal|verbose) selected="$({{site_run}} deploy-site)" ;;
+	    *) echo 'Unknown deployment mode' >&2; exit 2 ;;
+	esac
 	if [[ "$selected" == lehigh ]]; then
 		if [[ "$2" != all || "$#" != 2 ]]; then
 			echo 'SITE=lehigh supports only the cabin package. Add-on and legacy deployment arguments are refused.' >&2
@@ -309,9 +322,11 @@ _deploy-site mode addon *args:
 
 [private]
 [positional-arguments]
-_deploy-newark mode addon *args: _site-newark checkout-prepare
+_deploy-newark mode addon *args:
 	#!/usr/bin/env bash
 	set -euo pipefail
+	just _site-newark-deploy "$1"
+	just checkout-prepare
 	just deploy-preflight >/dev/null 2>&1
 	if [ ! -x "{{talos_bin}}" ]; then ./talos/build.sh >/dev/null 2>&1; fi
 	case "$1" in
@@ -545,8 +560,8 @@ reconcile FILE: _site-newark
 
 # Force deploy with optional backup (skips sync checks)
 [group: 'deploy']
-deploy-force *args="": _site-newark
-	@cd new-hass-configs && just deploy-force {{args}}
+deploy-force *args="":
+	@{{site_run}} require-newark-deploy && cd new-hass-configs && just deploy-force {{args}}
 
 # ============================================================================
 # USENET CATALOG

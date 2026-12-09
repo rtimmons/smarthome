@@ -323,7 +323,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["normal", "verbose", "dry-run", "dry-run-verbose", "validate"])
     args = parser.parse_args()
-    ctx = context()
+    ctx = context(explicit=args.mode in {"normal", "verbose"})
     key = connection(ctx)
     source, package, nonempty = review_source(ctx)
     ssh = ssh_transport(ctx, key)

@@ -10,9 +10,9 @@
     "reviewed_at": "2026-12-09"
   },
   "home": {
-    "fingerprint": "35ebcf7102f1e572f008db0db7464d800090b0f8a39d75597e90c64484df9076",
-    "reason": "Added the cabin device pairing entry and labeled the separate Home Assistant sites and Newark device catalog.",
-    "reviewed_at": "2026-12-07"
+    "fingerprint": "968067bdbccd3be3b94726d419f3747c0c06ba79517d8249d9d6334177b4d3b8",
+    "reason": "Reviewed the explicit Newark deployment command in the workspace guide.",
+    "reviewed_at": "2026-12-09"
   },
   "integrations": {
     "fingerprint": "6a7d61a2bc587ca5e29de2688f738900109f22ad9f9a17d46c08f5c34edfbb77",
@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "8125163d8e21d2c787d8019e9a5c137e66ee49b0006e33a0c88ae521763430c3",
-    "reason": "Review the pinned Newark SSH route and the Z-Wave JS app backup, acceptance and rollback procedure.",
+    "fingerprint": "28d24bafb30d842e6ebfb365eb5c4f427cdfa2f2a67f61482d11dccb63f6d23e",
+    "reason": "Reviewed Newark site selection for published HA config examples and the Z-Wave backup, acceptance and rollback procedure.",
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "1095d21551c635d93e6032c8e28ed0cb2a9ecded91064da6e96733759b29ad91",
-    "reason": "Reviewed and tested the Soup Sieve 4.1.4 lock for wiki dependency security; normal Beautiful Soup selectors and wiki checks pass.",
+    "fingerprint": "79bf152ee0fb3566cbdc70b02aa55959461174f7fefc0369d7f45155d3c7f32a",
+    "reason": "Verified explicit deployment site selection in offline fixtures, updated both operator procedures, and tested the Soup Sieve 4.1.4 wiki lock.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "42ae49346caf5eac8314895168c01a4c23bd2b69d3eb67f09ddafeebf3c1eff4",
-    "reason": "Reviewed the combined DNS and directory-route runtime changes and verified UniFi inventory, resource access and the approval boundary with offline fixtures.",
+    "fingerprint": "e47f69263619829174186f301bad533b83c93c68c53ec4acdb9eaf9f91393d8d",
+    "reason": "Verified both site-bound UniFi inventory fixtures and reviewed explicit Newark site selection for identity deployment.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {
@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-09"
   },
   "utilities": {
-    "fingerprint": "9e859785850c99b4ec5bec4f06c66d295cefa23b3cd436070eba2892e549811c",
-    "reason": "Verified the Newark MongoDB host listener through the registered name and recorded the existing Lehigh boundary and add-on client paths.",
+    "fingerprint": "9be54751c227f70218ef66040764f1dda94b441e52c7f7e66ceb86e730e9d6dc",
+    "reason": "Verified Newark MongoDB host diagnostics, the Lehigh listener boundary, and the explicit Newark add-on deployment examples.",
     "reviewed_at": "2026-12-09"
   }
 }

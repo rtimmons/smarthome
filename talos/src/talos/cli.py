@@ -83,7 +83,7 @@ def addon_build(addon: str) -> None:
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed output.")
 def addon_deploy(addon: str, ha_host: str, ha_port: int, ha_user: str, dry_run: bool, verbose: bool) -> None:
     """Deploy a single add-on with enhanced error handling."""
-    require_newark(ha_host)
+    require_newark(ha_host, explicit=not dry_run)
     try:
         addon_builder.deploy_addon(addon, ha_host=ha_host, ha_port=ha_port, ha_user=ha_user, dry_run=dry_run, verbose=verbose)
     except addon_builder.DeploymentError as e:
@@ -122,7 +122,7 @@ def addon_deploy_external(
     verbose: bool,
 ) -> None:
     """Deploy an external app repository as a Home Assistant local add-on."""
-    require_newark(ha_host)
+    require_newark(ha_host, explicit=not dry_run)
     try:
         external_addon.deploy_external_addon(
             app_dir,
@@ -171,7 +171,7 @@ def addons() -> None:
 @click.argument("addons", nargs=-1)
 def addons_run(recipe: str, addons: tuple[str, ...]) -> None:
     if recipe not in {"test", "container-test", "ha-addon", "build"}:
-        require_newark()
+        require_newark(explicit=recipe in {"deploy", "deploy-verbose", "deploy-force", "deploy-apply"})
     addons_runner.run_recipes(recipe, addons)
 
 
@@ -206,7 +206,7 @@ def addons_deploy(
     no_timings: bool
 ) -> None:
     """Deploy multiple add-ons with enhanced error handling and progress tracking."""
-    require_newark(ha_host)
+    require_newark(ha_host, explicit=not dry_run)
     timer = DeployTimer(addons_runner.console, enabled=not no_timings)
     addons_runner.run_enhanced_deployment(addons, ha_host, ha_port, ha_user, dry_run, verbose, jobs=jobs, verify=verify, timer=timer)
     timer.print_summary()
@@ -234,6 +234,7 @@ def config_needed(verbose: bool) -> None:
 @config_cmd.command("apply")
 @click.option("--verbose", "-v", is_flag=True, help="Show command output.")
 def config_apply(verbose: bool) -> None:
+    require_newark(explicit=True)
     hass_config.apply(verbose=verbose)
 
 
@@ -270,7 +271,7 @@ def deploy_cmd(
     no_timings: bool,
 ) -> None:
     """Deploy Home Assistant configs and add-ons."""
-    require_newark(ha_host)
+    require_newark(ha_host, explicit=not dry_run)
     timer = DeployTimer(addons_runner.console, enabled=not no_timings)
     deploy_started = time.perf_counter()
     deploy_status = "ok"

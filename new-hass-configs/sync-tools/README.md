@@ -34,9 +34,9 @@ just detect-changes
 
 **Usage**:
 ```bash
-# Automatically called by 'just deploy'
+# Automatically called by 'SITE=newark just deploy'
 # Can be bypassed with force mode
-FORCE_DEPLOY=true just deploy
+FORCE_DEPLOY=true SITE=newark just deploy
 ```
 
 **What it does**:
@@ -86,7 +86,7 @@ just reconcile automations.yaml
 ### Normal Deployment
 ```bash
 # This now includes automatic sync checking
-just deploy
+SITE=newark just deploy
 ```
 
 If conflicts are detected, deployment is blocked with clear instructions.
@@ -105,16 +105,16 @@ git diff
 git add . && git commit -m "Sync live HA changes"
 
 # Deploy normally
-just deploy
+SITE=newark just deploy
 ```
 
 #### Option 2: Force Deploy (Loses Live Changes)
 ```bash
 # Force deploy, losing live changes
-just deploy-force
+SITE=newark just deploy-force
 
 # Or with backup
-just deploy-force --backup
+SITE=newark just deploy-force --backup
 ```
 
 #### Option 3: Manual Reconciliation
@@ -189,6 +189,6 @@ The system falls back to standard diff if `auggie` is not installed.
 ## Integration Points
 
 - **Root Justfile**: `just fetch-config`, `just detect-changes`, `just reconcile`
-- **Config Justfile**: `just sync-check`, `just deploy-force`
+- **Config Justfile**: `just sync-check`, `SITE=newark just deploy-force`
 - **Deployment**: Automatic pre-deployment checks
 - **Git Workflow**: Protection against uncommitted changes

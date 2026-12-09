@@ -8,12 +8,12 @@ The bidirectional sync system protects against accidental overwrites of user-cre
 
 ```bash
 # Normal deployment (now includes automatic sync checking)
-just deploy
+SITE=newark just deploy
 
 # If conflicts are detected, you have options:
 just fetch-config          # Fetch UI changes into repo (recommended)
-just deploy-force          # Force deploy, losing UI changes
-just deploy-force --backup # Force deploy with backup
+SITE=newark just deploy-force          # Force deployment over conflicting UI edits
+SITE=newark just deploy-force --backup # Force deploy with backup
 just reconcile scenes.yaml # Manual conflict resolution
 ```
 
@@ -26,7 +26,7 @@ The system compares live Home Assistant configuration files with repository vers
 - Source-aware monitoring of scenes, automations, and configuration plus deployment comparison for generated `scripts.yaml`
 
 ### Pre-deployment Protection
-- Automatically runs before `just deploy`
+- Automatically runs before `SITE=newark just deploy`
 - Blocks deployment if configuration drift is detected
 - Provides clear resolution options with examples
 - Shows deployment summary with file statistics
@@ -41,7 +41,7 @@ The system compares live Home Assistant configuration files with repository vers
 
 ### Protected Deployment (Default)
 ```bash
-just deploy
+SITE=newark just deploy
 ```
 This now includes automatic sync checking. If conflicts are detected, deployment is blocked with clear instructions.
 
@@ -59,16 +59,16 @@ git diff
 git add . && git commit -m "Sync live HA changes"
 
 # Deploy normally
-just deploy
+SITE=newark just deploy
 ```
 
 #### Option 2: Force Deploy
 ```bash
 # Force deploy, losing live changes
-just deploy-force
+SITE=newark just deploy-force
 
 # Or with backup for safety
-just deploy-force --backup
+SITE=newark just deploy-force --backup
 ```
 
 #### Option 3: Manual Reconciliation
@@ -106,7 +106,7 @@ auggie merge scenes.yaml /tmp/live-scenes.yaml > merged-scenes.yaml
 just fetch-config [--force]  # Fetch live HA config changes
 just detect-changes          # Check for configuration drift
 just reconcile FILE          # Show diff and resolution options
-just deploy-force [--backup] # Force deploy with optional backup
+SITE=newark just deploy-force [--backup] # Force deploy with optional backup
 ```
 
 ### Config Justfile Commands
@@ -116,7 +116,7 @@ just sync-check             # Pre-deployment protection check
 just detect-changes         # Change detection
 just fetch-config [--force] # Configuration fetching
 just reconcile FILE         # Diff reconciliation
-just deploy-force [--backup] # Force deployment
+SITE=newark just deploy-force [--backup] # Force deployment
 ```
 
 ### Aliases
@@ -160,7 +160,7 @@ new-hass-configs/
 ```
 
 ### Integration Points
-- **Deployment**: `just deploy` → `sync-check` → `pre-deploy-check.sh`
+- **Deployment**: `SITE=newark just deploy` → `sync-check` → `pre-deploy-check.sh`
 - **Change Detection**: Automatic before deployment, manual via `detect-changes`
 - **Configuration Management**: Integrates with existing config-generator system
 - **Backup System**: Uses existing backup infrastructure with timestamped directories

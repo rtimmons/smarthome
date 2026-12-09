@@ -114,7 +114,7 @@ presets. Keep brightness and transition values for lights that support them.
 4. Run `npm run generate` to create YAML files
 5. Generated files output to `../generated/`
 6. Parent `just generate` rebuilds merged deployment files, including ignored/untracked `scripts.yaml`
-7. Use `just test`, `just check`, and `just deploy` to validate and deploy
+7. Use `just test`, `just check`, and `SITE=newark just deploy` to validate and deploy
 
 ---
 
@@ -276,7 +276,7 @@ just generate
 just check
 
 # Deploy to Home Assistant
-just deploy
+SITE=newark just deploy
 ```
 
 ---
@@ -623,7 +623,7 @@ npm run build
    ```bash
    cd /path/to/new-hass-configs
    just generate
-   just deploy
+   SITE=newark just deploy
    ```
 
 3. **Check Home Assistant logs**
@@ -715,7 +715,7 @@ switches: {
 - [ ] Verify the display name and lighting scene family in `home-model/rooms.json`
 - [ ] Run `just generate`
 - [ ] Run `just check` (optional)
-- [ ] Run `just deploy`
+- [ ] Run `SITE=newark just deploy`
 - [ ] Test scene buttons in dashboard
 
 ### File Locations

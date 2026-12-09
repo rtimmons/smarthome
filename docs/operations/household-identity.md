@@ -539,7 +539,7 @@ the checkout. The stopped NAS copy remains at
 `/share/Container/home-identity/dc-state`; do not restart it. The controller's
 `ha-cutover.json` selects HA for verification and backups. The NAS-side cutover
 guard makes `just usenet identity deploy` refuse the retired container.
-Use `just deploy directory` and `just deploy directory-route` for HA app updates.
+Use `SITE=newark just deploy directory` and `SITE=newark just deploy directory-route` for HA app updates.
 Startup refuses to reprovision existing or incomplete state.
 Restoration uses the preserved cold state or a Samba domain backup, never a new
 domain with the same name. Cold HA backup shutdown saves portable SYSVOL ACLs;
