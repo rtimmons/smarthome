@@ -38,7 +38,7 @@ own pins.
 │   .nvmrc)        │          │ templates        │
 │                  │          │                  │
 │ • talos/scripts/ │          │ FROM node:{{ ... │
-│   pyenv_use.sh   │          │ FROM python:{{ ..│
+│   python_use.sh  │          │ FROM python:{{ ..│
 │   (installs      │          │                  │
 │   Python from    │          │                  │
 │   .python-ver)   │          │                  │

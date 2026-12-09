@@ -2,6 +2,15 @@
 
 This guide helps you set up the local development environment for the first time.
 
+## Controller prerequisites
+
+On macOS, have Git, Homebrew and `just` on `PATH` before running the setup
+recipe. If needed, install the recipe runner with `brew install just`.
+[Homebrew installation](https://brew.sh/)
+
+Prepare the external controller state using the
+[disposable checkout guide](disposable-checkout.md).
+
 ## Private workspace modules
 
 From a fresh smarthome clone or worktree, clone the private Forgejo repositories
@@ -36,12 +45,14 @@ for coordinated validation and publication.
 
 ## Home Assistant Development Standards
 
-This project follows Home Assistant add-on development standards. **Read the official documentation first:**
+The links below point to the pinned reference submodules. From the repository
+root, use `git submodule update --init --recursive reference-repos` to read them
+before running `just setup`.
 
-- **[Home Assistant Development Environment](../reference-repos/developers.home-assistant/docs/development_environment.mdx)** — Official dev environment setup
-- **[Add-on Development Guide](../reference-repos/developers.home-assistant/docs/add-ons.md)** — Add-on development standards
-- **[Add-on Testing](../reference-repos/developers.home-assistant/docs/add-ons/testing.md)** — Testing with devcontainer (recommended)
-- **[Supervisor Development](../reference-repos/developers.home-assistant/docs/supervisor/development.md)** — Supervisor API reference
+- **[Home Assistant Development Environment](../../reference-repos/developers.home-assistant/docs/development_environment.mdx)** — Official dev environment setup
+- **[Add-on Development Guide](../../reference-repos/developers.home-assistant/docs/add-ons.md)** — Add-on development standards
+- **[Add-on Testing](../../reference-repos/developers.home-assistant/docs/add-ons/testing.md)** — Testing with devcontainer (recommended)
+- **[Supervisor Development](../../reference-repos/developers.home-assistant/docs/supervisor/development.md)** — Supervisor API reference
 
 ## Development Approaches
 
@@ -49,7 +60,7 @@ This project follows Home Assistant add-on development standards. **Read the off
 
 The **recommended** approach for Home Assistant add-on development is using the official devcontainer:
 
-1. Follow the [official devcontainer setup guide](../reference-repos/developers.home-assistant/docs/add-ons/testing.md)
+1. Follow the [official devcontainer setup guide](../../reference-repos/developers.home-assistant/docs/add-ons/testing.md)
 2. Copy the [devcontainer.json](https://github.com/home-assistant/devcontainer/raw/main/addons/devcontainer.json) to `.devcontainer/devcontainer.json`
 3. Copy the [tasks.json](https://github.com/home-assistant/devcontainer/raw/main/addons/tasks.json) to `.vscode/tasks.json`
 4. Open in VS Code and "Rebuild and Reopen in Container"
@@ -72,22 +83,22 @@ This repository provides a **custom local development environment** for faster i
 just setup
 ```
 
-This will automatically:
-- ✓ Check for and install Homebrew (if on macOS)
-- ✓ Check for and install system dependencies (cairo)
-- ✓ Check for and install `nvm` (Node Version Manager) via Homebrew
-- ✓ Check for and install `pyenv` (Python Version Manager) via Homebrew
-- ✓ Install correct Node.js version (from `.nvmrc`) via nvm
-- ✓ Install correct Python version (from `.python-version`) via pyenv
-- ✓ Install `uv` package manager via Homebrew or pip
-- ✓ Clone node-sonos-http-api upstream repository
-- ✓ Install all npm dependencies for each service
-- ✓ Sync Python dependencies with uv
-- ✓ Create Python virtual environment
+The recipe initializes Git submodules and installs any missing system libraries
+through Homebrew. It installs the pinned nvm in `build/nvm` and reads
+`.nvmrc` for Node.js. It uses pyenv and `.python-version` for Python and
+installs pyenv and uv if needed. It builds Talos in an isolated virtual
+environment, checks the local container runtime and runs the add-on setup
+recipes. Use the [runtime version guide](version-management.md) to find and
+verify the pins.
 
-**No shell profile modifications required** - the setup script handles nvm/pyenv initialization automatically.
+Full setup includes Newark add-on setup and checks dedicated-key SSH access to
+Newark Home Assistant. For a controller that only needs to manage the Lehigh
+package, use the local toolchain steps below to install prerequisites and
+select Python through Talos. Follow [site setup](homeassistant-installation.md#select-the-site)
+for the cabin package and dedicated SSH identity.
 
-If the setup completes successfully, you're ready to run `just dev`!
+The setup recipes load their runtime tools directly. After setup, run
+`just dev` from the workspace root.
 
 **Benefits:**
 - Fast iteration without containers
@@ -102,96 +113,69 @@ If the setup completes successfully, you're ready to run `just dev`!
 
 ## Manual Setup (If Needed)
 
-If `just setup` encounters issues or you prefer manual setup:
-
-### Prerequisites (All Installed by `just setup`)
-
-The setup script will automatically install:
-- **Homebrew**: macOS package manager
-- **nvm**: Node Version Manager (via Homebrew)
-- **pyenv**: Python Version Manager (via Homebrew)
-- **Node.js**: v24.24.0 (via nvm)
-- **Python**: 3.14.6 (via pyenv)
-- **npm**: Comes with Node.js
-- **uv**: Python package manager
-- **cairo**: System library for printer service
+Run these commands from the repository root.
 
 ### 1. Install System Dependencies
 
+On macOS with Homebrew already available, install any missing dependencies.
+Use the repository's nvm wrapper to install and select the root Node pin.
+
 ```bash
-# Install Homebrew (macOS)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Install system dependencies
-brew install cairo nvm pyenv xz
-
-# Install the correct Node version
-# Note: nvm and pyenv are initialized automatically by just commands - no shell profile setup needed
+brew install jpeg libtiff libpng cairo xz pyenv uv
+bash -c 'source talos/scripts/nvm_use.sh && node --version'
 ```
+
+The Talos build loads the pinned Python release through pyenv.
 
 ### 2. Build the Talos Tooling
 
-Talos is the isolated Python toolchain that handles add-on builds and orchestration. See `talos/README.md` for details, but the quick path is:
-
-```bash
-cd talos
-./build.sh
-export PATH="$PWD/build/bin:$PATH"  # optional convenience
-cd ..
-```
+From the workspace root, build the isolated Talos toolchain with
+`just talos-build`. See [Talos](../../talos/README.md) for build and
+orchestration details.
 
 ### 3. Set Up Each Add-on
 
 #### node-sonos-http-api (Special Case)
 
-Use its setup recipe so the upstream commit, compatibility overlay, and
-production-only lockfile are all verified:
+When verifying the retained rollback add-on, use its setup recipe to check
+the upstream commit, compatibility overlay and production-only lockfile.
 
 ```bash
-cd node-sonos-http-api
-just setup
-cd ../..
+(cd node-sonos-http-api && just setup)
 ```
 
 #### sonos-api
 
 ```bash
-cd sonos-api
-just setup
-cd ..
+(cd sonos-api && just setup)
 ```
 
 #### grid-dashboard
 
 ```bash
-cd grid-dashboard
-just setup
-cd ..
+(cd grid-dashboard && just setup)
 ```
 
 #### printer
 
 ```bash
-cd printer
-uv sync
-cd ..
+just module printer setup
 ```
 
 ## Running the Development Environment
 
-Once setup is complete, you can start all services:
+From the repository root, start the enabled local add-ons.
 
 ```bash
 just dev
 ```
 
-This command uses the Talos CLI installed under `talos/build/bin`, so there's no need to activate a
-virtualenv manually.
-see a port conflict, run `just kill` to terminate any leftover processes that are holding the add-on
-ports open, then retry `just dev`.
+This command uses the Talos CLI installed under `talos/build/bin`. If a
+leftover development process holds an add-on port open, use the
+[port troubleshooting steps](#port-already-in-use), then retry `just dev`.
 
 This will:
-- Discover all add-ons
+- Discover enabled add-ons
 - Check prerequisites
 - Start services in dependency order
 - Display unified logs with timestamps
@@ -201,35 +185,24 @@ Press `Ctrl+C` to stop all services.
 
 ## Troubleshooting
 
-### Service won't start - missing node_modules
+### Missing local dependencies
 
-```bash
-cd <addon-directory>
-just setup
-```
-
-### Service won't start - missing Python dependencies
-
-```bash
-cd <addon-directory>
-uv sync
-```
+Run the [add-on setup recipe](#3-set-up-each-add-on) for the affected app. The
+printer recipe prepares its Python environment and native dependencies.
 
 ### node-sonos-http-api not found
 
-Run the repository setup recipe; do not manually clone a moving upstream ref:
+For the retained rollback app, use its setup recipe to check out the reviewed
+upstream commit and install the locked dependencies.
 
 ```bash
-cd node-sonos-http-api
-just setup
+(cd node-sonos-http-api && just setup)
 ```
 
-### node-sonos-http-api never discovers speakers on macOS
+### Legacy Sonos multicast check fails on macOS
 
-Symptoms:
-
-- `just dev` leaves the Node Sonos HTTP API spamming `No system has yet been discovered.`
-- `node node-sonos-http-api/tools/check_sonos_multicast.js` (run automatically from `just setup` via the add-on's `pre_setup` hook) reports `EHOSTUNREACH` when it tries to send SSDP probes.
+The retained add-on's `pre_setup` hook can report `EHOSTUNREACH` while sending
+SSDP probes. The hook runs during that add-on's `just setup`.
 
 Modern macOS VPN / ZeroTrust clients (Tailscale, WARP, enterprise VPNs, etc.) install `utun` interfaces that steal the 239.255.255.250 and 255.255.255.255 routes. When that happens, macOS refuses to send the broadcast packets that Sonos uses for discovery and the HTTP API never sees your players even though you can `curl` them by IP.
 
@@ -237,8 +210,7 @@ Fix:
 
 1. Disconnect or pause the VPN/ZeroTrust client so the extra `utun*` routes disappear **or** update its settings so it does not own multicast/broadcast traffic on your LAN interface.
 2. On macOS Sonoma+, also disable **Private Wi-Fi Address** _and_ **Limit IP Address Tracking** for your current Wi-Fi network (System Settings → Wi-Fi → Details…). These features quietly route packets through Apple’s network extension and block SSDP.
-3. Re-run `just setup` (or manually `node node-sonos-http-api/tools/check_sonos_multicast.js`) until it reports `SSDP probe ... sent`.
-4. Retry `just dev`.
+3. From the repository root, rerun `(cd node-sonos-http-api && just setup)` and check for `SSDP probe ... sent`.
 
 If you cannot disable the VPN, add static routes pointing 239.255.255.250/32 and 255.255.255.255/32 at your Wi-Fi interface (e.g. `en0`). That requires administrator privileges (`sudo route -nv change ...`) and is outside this repo's tooling, but the new setup check will confirm when the fix works.
 
