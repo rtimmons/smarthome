@@ -97,8 +97,7 @@ package, use the local toolchain steps below to install prerequisites and
 select Python through Talos. Follow [site setup](homeassistant-installation.md#select-the-site)
 for the cabin package and dedicated SSH identity.
 
-The setup recipes load their runtime tools directly. After setup, run
-`just dev` from the workspace root.
+After setup, run `just dev` from the workspace root.
 
 **Benefits:**
 - Fast iteration without containers
