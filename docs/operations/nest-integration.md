@@ -65,6 +65,69 @@ just ha-inventory
 
 Healthy climate entities should be available and include current temperature, humidity, target temperature, HVAC action, fan mode, and preset mode.
 
+## Newark Home Assistant recovery
+
+Git and the Newark deploy workflow rebuild `configuration.yaml`, packages,
+manual automations, and the generated scripts, scenes, automations and helpers.
+Home Assistant owns the live UI automations and `.storage` accounts,
+application credentials, integration entries, device and entity registries,
+and HomeKit pairing and accessory IDs. Recover the controller's SSH identity
+and YAML secrets from SOPS. Recover the Nest application credential and
+refresh grant from the native archive. [Site ownership table](sites.md#lehigh-configuration-and-recovery) ·
+[Home Assistant credential recovery](household-identity.md#home-assistant-credential-recovery)
+
+1. Verify `SITE=newark`, `hass.home.arpa`, and the dedicated Newark SSH key.
+   Before editing an integration or bridge, create a protected native partial
+   backup at the local Supervisor location. Select only Home Assistant and
+   exclude the active recorder database. Copy the archive into
+   `tree/sites/newark/backups` under the external smarthome state directory
+   and compare its SHA-256 with the Supervisor original. Match the archive
+   filename stem to its verification receipt and to the password's `.age`
+   envelope under `tree/sites/newark/recovery/native-backup-keys`. Use the
+   separate workstation recovery master to open the envelope directly into
+   the verifier and check the receipt's archive hash before recovery.
+   [Supervisor backup API](https://contributors.home-assistant.io/apps/supervisor-api/backups/#post-backupsnewpartial)
+2. Authenticate the Home Assistant payload with SecureTar. Restore and
+   inspect the required YAML and native state in an owner-only temporary
+   filesystem with networking disabled. Verify the Nest entry links to its
+   application credential, the expected thermostats link to their device
+   entries, and the paired HomeKit bridge retains its identity and accessory
+   allocations. Keep credential values and pairing data out of logs. Keep
+   the verified encrypted archive and password envelope in their separate
+   locations. Use the [add-on state backup workflow](addon-state-backups.md)
+   when the recovery scope includes apps or shared folders.
+3. For loss of HA-owned state, stage the native partial restore on an isolated
+   HAOS installation with compatible Core and enough space. Select Home
+   Assistant only. A native restore replaces Core configuration and restarts
+   Core. Verify the restored Nest and HomeKit entries and the bridge's
+   pairing state before reconnecting the recovered Newark installation.
+   If Google has revoked the grant, open the existing Nest entry under
+   **Settings → Devices & services → Nest** and follow its reauthentication
+   prompt. Use the same Newark OAuth client and production consent screen,
+   the existing Newark Device Access project, and its documented Pub/Sub
+   topic and subscription. Confirm the four thermostat entities are available
+   and Home Assistant receives one expected state update. If reads work and
+   updates stop, check the Newark subscription and use the entry's
+   **Reconfigure** flow if the subscription needs repair.
+   Use the [HomeKit recovery procedure](homekit.md#recovery) for changes to
+   the live bridge's export selection. [Home Assistant restore documentation](https://www.home-assistant.io/common-tasks/general/backups/#restoring-a-backup) ·
+   [Nest authentication and subscription troubleshooting](https://www.home-assistant.io/integrations/nest/#troubleshooting)
+
+The December 9, 2026 drill verified backup `50c9a5e5` from Core 2026.11.2.
+The Mac's 45,598,720-byte encrypted copy matched the Supervisor SHA-256.
+The separate age password envelope opened, SecureTar authenticated the HA
+payload, and an incorrect password was rejected. A network-disabled container
+restored 21 files into RAM and matched them to the live source hashes.
+Validation covered the YAML, account data, populated area/device/entity
+registries, Nest application credential and integration entry, all four
+thermostats, and the existing HomeKit entries and paired bridge. The active
+recorder database and its sidecars were absent. The native archive also
+holds separately encrypted Supervisor metadata and a legacy recorder repair
+file inside the encrypted HA payload. The isolated check restored neither.
+Core returned HTTP 200 before and after capture. The isolated check ran only
+the file verifier and had no device access. The private archive and receipt
+share the stem `newark-ha-config-20261209T202137Z`.
+
 ## Maintenance
 
 - Reauthorize from **Settings → Devices & services → Nest** if Google revokes the grant or Home Assistant reports an authentication issue.

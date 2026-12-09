@@ -126,7 +126,7 @@ Paths are relative to `SMARTHOME_STATE_DIR`, which defaults to
 | Dedicated HA key | `tree/.ssh/id_ed25519_codex_smarthome` (preserved identity) | `tree/sites/lehigh/ssh/id_ed25519` |
 | Inventories | `tree/sites/newark/inventory` | `tree/sites/lehigh/inventory` |
 | Native backups | `tree/sites/newark/backups` | `tree/sites/lehigh/backups` |
-| Cabin backup password envelopes | — | `tree/sites/lehigh/recovery/native-backup-keys` |
+| Scoped HA backup password envelopes | `tree/sites/newark/recovery/native-backup-keys` | `tree/sites/lehigh/recovery/native-backup-keys` |
 | UniFi audit | `tree/sites/newark/unifi/audit.jsonl` | `tree/sites/lehigh/unifi/audit.jsonl` |
 
 Newark's existing `.ssh` compatibility link remains valid. Historical backups,
@@ -136,6 +136,11 @@ under Newark's site directory. It remains a Newark-only operation because its
 add-on selection is based on Newark's installed repository stack.
 The legacy YAML config-backup recipes still use their existing Newark-only
 `new-hass-configs/backups` directory.
+
+The Newark HA-only native backup follows the same archive and separate age
+envelope pattern as Lehigh. The December 9 isolated restore verified the YAML,
+Nest credential and thermostat entries, registries, and HomeKit pairing.
+[Newark recovery runbook](nest-integration.md#newark-home-assistant-recovery)
 
 The new private directories are created only when their operation needs them.
 `checkout-state backup` includes them because it captures the external `tree`.

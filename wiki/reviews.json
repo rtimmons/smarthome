@@ -15,9 +15,9 @@
     "reviewed_at": "2026-12-07"
   },
   "integrations": {
-    "fingerprint": "7b6f37df2261d25a7b8bc24994a233157151133aca5fba93074e3c239448ce40",
-    "reason": "Scoped the existing Nest topology, entity and schedule runbook to Newark and linked the separate Lehigh HVAC workflow.",
-    "reviewed_at": "2026-12-08"
+    "fingerprint": "6a7d61a2bc587ca5e29de2688f738900109f22ad9f9a17d46c08f5c34edfbb77",
+    "reason": "Document authenticated scoped Newark backup recovery and Nest reauthorization.",
+    "reviewed_at": "2026-12-09"
   },
   "lighting": {
     "fingerprint": "afaa7ea7f56aa9701d0547f4a10233e4b52c82bc04ff79bf7c3cb41e463d93c8",
@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "aaff4ccc147af50b18024a8e47e3cdacfa0687d17912e3babf3f3b742102a156",
-    "reason": "Record verified Lehigh DNS receiver evidence for the Newark DHCP test.",
+    "fingerprint": "1411c7124855eedfa453820e8a9e461a02d4953391754d92eaafd29d58437f3d",
+    "reason": "Record the new Newark-only HA backup and age envelope alongside Lehigh recovery.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "5bcbd96671ef5cc1cfa86b55c2b38f74974db6538d6f82b729755de76575ab10",
-    "reason": "Record the December 9 destination-observed Lehigh DNS forwarding source and UDP/TCP replies.",
+    "fingerprint": "f7bb2cb705e9a6c2e1b28faaafa2d001eabb9ebea09c4cb9376e1015e5ace79d",
+    "reason": "Document Newark scoped backup password recovery alongside the existing site credential paths.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {
