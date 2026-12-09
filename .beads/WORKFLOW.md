@@ -20,6 +20,8 @@ Use focused checks that exercise the changed behavior. Delegate only for useful 
 A cop is a cold sub-agent task, script, or prompt that looks for actionable work and files its findings as beads. `Run Cops` runs every cop listed below. A request naming a cop runs just that cop. The invocation authorizes discovery and Beads triage. Fixes follow the ordinary scoped-work or autopilot workflow.
 
 - [Runbook cop](cops/runbook.md) checks Home Assistant runbooks against the current root Justfile and site registry.
+- [Version and update coverage cop](cops/version-and-update-coverage.md) checks supported versions, applicable advisories, and update ownership for repository and module pins.
+- [Deployment and configuration drift cop](cops/deployment-and-configuration-drift.md) compares intended settings with dated deployment and recovery evidence for Newark, Lehigh, and hosted services.
 
 ### Schedule or run a cop
 

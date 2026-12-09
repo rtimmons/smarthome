@@ -9,3 +9,5 @@
 !/cops/
 /cops/*
 !/cops/runbook.md
+!/cops/version-and-update-coverage.md
+!/cops/deployment-and-configuration-drift.md
