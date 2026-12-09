@@ -3,6 +3,7 @@
 
 # Import shared libraries
 import "../talos/just/common.just"
+import "../talos/just/nvm.just"
 
 # ============================================================================
 # ADDON-SPECIFIC VARIABLES
@@ -22,58 +23,45 @@ ensure_deps := "if [ ! -d 'node_modules' ]; then just setup; fi"
 [group: 'setup']
 setup:
     @echo "🔧 Setting up Snapshot Service..."
-    @set -e
-    @npm ci
+    @{{nvm_use}} && npm ci
     @echo "✅ Snapshot Service setup complete"
 
 # Run development server
 [group: 'dev']
 dev:
     @echo "🚀 Starting Snapshot Service development server on port {{port}}..."
-    @set -e
-    @{{ensure_deps}}
-    @PORT={{port}} npm run dev
+    @{{nvm_use}} && {{ensure_deps}} && PORT={{port}} npm run dev
 
 # Run tests
 [group: 'test']
 test:
     @echo "🧪 Running Snapshot Service tests..."
-    @set -e
-    @{{ensure_deps}}
-    @npm run test
+    @{{nvm_use}} && {{ensure_deps}} && npm run test
     @echo "✅ Tests passed"
 
 # Run linter
 [group: 'lint']
 lint:
     @echo "🔍 Running linter..."
-    @set -e
-    @{{ensure_deps}}
-    @npm run lint
+    @{{nvm_use}} && {{ensure_deps}} && npm run lint
 
 # Format code
 [group: 'format']
 fmt:
     @echo "✨ Formatting code..."
-    @set -e
-    @{{ensure_deps}}
-    @npm run fmt
+    @{{nvm_use}} && {{ensure_deps}} && npm run fmt
 
 # Run type checker
 [group: 'lint']
 typecheck:
     @echo "🔍 Running type checker..."
-    @set -e
-    @{{ensure_deps}}
-    @npm run typecheck
+    @{{nvm_use}} && {{ensure_deps}} && npm run typecheck
 
 # Build production bundle
 [group: 'build']
 build:
     @echo "🏗️  Building production bundle..."
-    @set -e
-    @{{ensure_deps}}
-    @npm run build
+    @{{nvm_use}} && {{ensure_deps}} && npm run build
     @echo "✅ Build complete"
 
 # ============================================================================

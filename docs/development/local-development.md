@@ -93,7 +93,7 @@ A new development orchestrator (Python script or Justfile recipes) will:
 5. Handle graceful shutdown of all services
 
 ### Runtime Management
-- **Node.js**: Managed by `talos/scripts/nvm_use.sh` (sources nvm itself) to ensure v24.24.0 from `.nvmrc` without shell profile tweaks
+- **Node.js**: Managed by `talos/scripts/nvm_use.sh` (sources nvm itself) to ensure v24.24.0 from `.nvmrc` without shell profile tweaks. The Grid Dashboard, Snapshot Service, Sonos API, and TinyURL recipes activate nvm in the shell that runs Node or npm. Dashboard package commands select `grid-dashboard/ExpressServer/.nvmrc`.
 - **Python**: Use `uv` or venv with Python 3.10+ (from `.python-version` and pyproject.toml)
 
 ### File Watching

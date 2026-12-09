@@ -24,28 +24,24 @@ no_update := "NO_UPDATE_NOTIFIER=1"
 [group: 'setup']
 setup:
     @echo "🔧 Setting up Grid Dashboard..."
-    @{{nvm_use}}
-    @cd {{express_dir}} && npm ci
+    @cd {{express_dir}} && {{nvm_use}} && npm ci
     @echo "✅ Grid Dashboard setup complete"
 
 # Run tests with specific configuration
 [group: 'test']
 test: icons-check
     @echo "🧪 Running Grid Dashboard tests..."
-    @{{nvm_use}}
-    @cd {{express_dir}} && mkdir -p .config && {{no_update}} {{config_env}} npm test && {{no_update}} {{config_env}} npm run check
+    @cd {{express_dir}} && {{nvm_use}} && mkdir -p .config && {{no_update}} {{config_env}} npm test && {{no_update}} {{config_env}} npm run check
     @echo "✅ Tests passed"
 
 # Generate the precise action symbols that share the artwork palette.
 [group: 'build']
 icons-generate:
-    @{{nvm_use}}
-    @node tools/generate-control-icons.cjs
+    @{{nvm_use}} && node tools/generate-control-icons.cjs
 
 [group: 'test']
 icons-check:
-    @{{nvm_use}}
-    @node tools/generate-control-icons.cjs --check
+    @{{nvm_use}} && node tools/generate-control-icons.cjs --check
 
 # Generate diagnostic report
 [group: 'debug']
@@ -59,8 +55,7 @@ report:
 [group: 'dev']
 dev: setup
     @echo "🚀 Starting Grid Dashboard development server..."
-    @{{nvm_use}}
-    @cd {{express_dir}} && npm run dev
+    @cd {{express_dir}} && {{nvm_use}} && npm run dev
 
 # ============================================================================
 # COMMON ADDON RECIPES (using shared functions)

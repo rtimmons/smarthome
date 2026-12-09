@@ -13,26 +13,23 @@ import "../talos/just/nvm.just"
 [group: 'setup']
 setup:
     @echo "🔧 Setting up Sonos API..."
-    @{{nvm_use}}
-    @npm ci
+    @{{nvm_use}} && npm ci
     @echo "✅ Sonos API setup complete"
 
 # Build the project (test equivalent)
 [group: 'test']
 test:
     @echo "🧪 Running Sonos API tests..."
-    @{{nvm_use}}
-    @npm test
+    @{{nvm_use}} && npm test
     @echo "🏗️  Building Sonos API..."
-    @npm run build
+    @{{nvm_use}} && npm run build
     @echo "✅ Sonos API checks completed successfully"
 
 # Run development server
 [group: 'dev']
 dev: setup
     @echo "🚀 Starting Sonos API development server..."
-    @{{nvm_use}}
-    @npm run dev
+    @{{nvm_use}} && npm run dev
 
 # ============================================================================
 # COMMON ADDON RECIPES (using shared functions)

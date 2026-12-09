@@ -125,4 +125,10 @@ if ! nvm use --silent "$required" >/dev/null 2>&1; then
   nvm use --silent "$required" >/dev/null || error_exit ${LINENO} "nvm use failed after reinstall"
 fi
 
+# A login shell can move a package manager's bin directory ahead of an
+# existing nvm entry. nvm use can replace that entry in place.
+if [ "${PATH%%:*}" != "$NVM_BIN" ]; then
+  export PATH="$NVM_BIN:$PATH"
+fi
+
 debug "Successfully initialized Node.js $(node --version 2>/dev/null || echo 'unknown')"

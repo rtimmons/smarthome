@@ -1,13 +1,13 @@
 {
   "audio": {
-    "fingerprint": "1ee721bb323603b473696bb0c35d8b3c7b39da5c35cf78a30beeb658781caf44",
-    "reason": "Review the disabled Sonos rollback image pin on Node 22.24.0 and continued separate manifest ownership.",
+    "fingerprint": "9f85bafbb195306de1fb2436b4295a476c9cd67be5f923fbbc407746c7d61473",
+    "reason": "Sonos API setup, tests, builds and development run on the existing workspace Node pin.",
     "reviewed_at": "2026-12-09"
   },
   "dashboard": {
-    "fingerprint": "36793a7382bea080efb352afbb1e0a29455a39e9cbe546b22cd0d676bf921cb6",
-    "reason": "Reviewed explicit Newark ownership of room, area and HomeKit reconciliation; catalog behavior and existing accessories are retained.",
-    "reviewed_at": "2026-12-06"
+    "fingerprint": "725a0de19e5be55c44c97b993719d9e0f953a62af57a57a9fdbe635a2a7e99d1",
+    "reason": "Dashboard package recipes select their local Node pin before npm runs; icon tools use the workspace pin.",
+    "reviewed_at": "2026-12-09"
   },
   "home": {
     "fingerprint": "35ebcf7102f1e572f008db0db7464d800090b0f8a39d75597e90c64484df9076",
@@ -40,13 +40,13 @@
     "reviewed_at": "2026-12-09"
   },
   "printing": {
-    "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",
-    "reason": "Reviewed existing private printer commit 8f80eb6, its README, reusable-label runbook and review routes; documented nonprinting imports, independent approval, immediate pair printing, editable shared dates and uncertain-outcome handling. Snapshot Service is unchanged.",
-    "reviewed_at": "2026-11-20"
+    "fingerprint": "b5279a8e62345bb8243fa9f30fac182c4247b72fbf19418cb626b5999f7cdf38",
+    "reason": "Snapshot Service setup, tests and local commands select the existing workspace Node pin.",
+    "reviewed_at": "2026-12-09"
   },
   "utilities": {
-    "fingerprint": "2d8c2ce5a85a1afb3ddacf024fa0de3efc0e250ed8f7b9a09c9c8ebcdefc5cca",
-    "reason": "Reviewed TinyURL dependency fixes for Fastify, static assets, Zod, URI parsing, and tests. The documented routing, access, and MongoDB configuration still apply.",
-    "reviewed_at": "2026-11-11"
+    "fingerprint": "2121972a6c4060c2d3965b690840a6bffb30cfd66c641e7508c739e571691f30",
+    "reason": "TinyURL selects the workspace Node pin before dependency installation and local commands.",
+    "reviewed_at": "2026-12-09"
   }
 }

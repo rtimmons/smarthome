@@ -23,66 +23,51 @@ ensure_deps := "if [ ! -x node_modules/.bin/tsc ]; then npm ci --include=dev; fi
 [group: 'setup']
 setup:
     @echo "🔧 Setting up TinyURL Service..."
-    @{{nvm_use}}
-    @npm ci --include=dev
+    @{{nvm_use}} && npm ci --include=dev
     @echo "✅ TinyURL Service setup complete"
 
 # Run development server
 [group: 'dev']
 dev:
     @echo "🚀 Starting TinyURL Service development server on port {{port}}..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @PORT={{port}} npm run dev
+    @{{nvm_use}} && {{ensure_deps}} && PORT={{port}} npm run dev
 
 # Run comprehensive tests
 [group: 'test']
 test:
     @echo "🧪 Running TinyURL Service tests..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @{{no_update}} {{config_env}} npm run check
+    @{{nvm_use}} && {{ensure_deps}} && {{no_update}} {{config_env}} npm run check
     @echo "✅ Tests passed"
 
 # Run linter
 [group: 'lint']
 lint:
     @echo "🔍 Running linter..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @{{no_update}} {{config_env}} npm run lint
+    @{{nvm_use}} && {{ensure_deps}} && {{no_update}} {{config_env}} npm run lint
 
 # Format code
 [group: 'format']
 fmt:
     @echo "✨ Formatting code..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @{{no_update}} {{config_env}} npm run fmt
+    @{{nvm_use}} && {{ensure_deps}} && {{no_update}} {{config_env}} npm run fmt
 
 # Run type checker
 [group: 'lint']
 typecheck:
     @echo "🔍 Running type checker..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @{{no_update}} {{config_env}} npm run typecheck
+    @{{nvm_use}} && {{ensure_deps}} && {{no_update}} {{config_env}} npm run typecheck
 
 # Run all checks (lint + typecheck + test)
 [group: 'test']
 check:
     @echo "🔍 Running all checks..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @{{no_update}} {{config_env}} npm run check
+    @{{nvm_use}} && {{ensure_deps}} && {{no_update}} {{config_env}} npm run check
 
 # Build production bundle
 [group: 'build']
 build:
     @echo "🏗️  Building production bundle..."
-    @{{nvm_use}}
-    @{{ensure_deps}}
-    @npm run build
+    @{{nvm_use}} && {{ensure_deps}} && npm run build
     @echo "✅ Build complete"
 
 # Run container locally for testing
