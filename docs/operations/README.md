@@ -18,6 +18,8 @@ For the generated directory of published runbooks, use the [wiki](https://wiki.h
 - [UniFi MCP](../../network-infra/unifi-mcp/README.md) — Pinned launcher with explicit approval required for writes using the MCP settings environment
 - [unifi-apple-tv-remote.md](unifi-apple-tv-remote.md) — Evidence-first UniFi, Bonjour, and Apple TV Remote troubleshooting
 - [nest-integration.md](nest-integration.md) — Google Nest OAuth, Device Access, Pub/Sub, entity naming, and verification
+- [blinds-controller.md](blinds-controller.md) — Historical I²C relay mapping and recovery checks
+- [nuheat-integration.md](nuheat-integration.md) — Equipment and operating checks for recovering bathroom heating controls
 - [zwave-scene-ops.md](zwave-scene-ops.md) — Z-Wave scene responsiveness diagnostics and inventory workflow
 - [sonoff-zigbee-thread.md](sonoff-zigbee-thread.md) — Shared Sonoff Zigbee and Thread configuration, restore fix, and recovery
 - [esphome-fancontrollers.md](esphome-fancontrollers.md) — ESPHome fan controller inventory and setup workflow
