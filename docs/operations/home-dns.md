@@ -315,9 +315,11 @@ On December 7, 2026, **300 Newark Cloud Gateway Max** enabled one native
 **Forward Domain** policy for the whole `cabindomain` suffix to `192.168.8.1`
 on DNS port 53. Newark's four existing household forwarders stayed active.
 Wired queries to Newark's own gateway confirmed the expected cabin answers
-and negatives. An unpinned by-name HTTP check passed from the wired NAS using
-its configured resolvers. Receiver attribution and a Newark DHCP client check
-remain pending. [Pilot evidence](sites-validation.md#newark-dns-pilot)
+and negatives. On December 9, a Newark DHCP client got the expected cabin HA
+address through system DNS and both gateway transports, then reached cabin HA
+by name. The source and replies at the Lehigh receiver remain to be verified.
+[Pilot evidence](sites-validation.md#newark-dns-pilot) ·
+[Newark DHCP acceptance](sites-validation.md#newark-dhcp-acceptance)
 
 To roll back, open the **Forward Domain** policies for **300 Newark Cloud
 Gateway Max** in Safari and pause only `cabindomain` → `192.168.8.1`. From the
@@ -352,8 +354,10 @@ and the IPv4 tunnel interruption.
 A second `home.rytim.com` forwarder to `192.168.1.163:53` was added later on
 December 8. Both NAS entries remain active. The tunnel capture showed HA
 AdGuard answering protected-zone TCP queries and both Newark resolvers
-answering the UDP control. Production DNS-01 renewal remains pending.
+answering the UDP control. Newark completed production DNS-01 renewal on
+December 8 and checked the renewed certificate from Newark DHCP on December 9.
 [Protected-domain batch evidence](sites-validation.md#lehigh-protected-dns-and-newark-listener-batch)
+[Certificate renewal](household-identity.md#names-and-certificate-trust)
 
 To roll back, open the **Forward Domain** policies for **2117 Lehigh UDM**
 in Safari and pause only the rule being rolled back. From a Lehigh DHCP

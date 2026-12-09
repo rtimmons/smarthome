@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "2d4f20037da6426c346efda59cfbb8ba7dfb74e98c1d18e84bc6b74eb10c032d",
-    "reason": "Record the completed Newark production certificate renewal in the multi-site maintenance status.",
-    "reviewed_at": "2026-12-08"
+    "fingerprint": "d53bc073a92101de18e41e79d3f3f56919ddbc948a00a4afa0574f138463f404",
+    "reason": "Record verified December 9 Newark cross-site client controls and distinguish the remaining receiver and publication checks.",
+    "reviewed_at": "2026-12-09"
   },
   "media": {
     "fingerprint": "d7ead144d5680f1d6ae7a1f284396fd6bed692d773732cf45d71235f734acc55",
@@ -35,9 +35,9 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "9542d422a2d5fda9788cfcf2a09b5d4a3810e18f11f6b4c28e0a85e38c3b50bd",
-    "reason": "Document the verified Newark production DNS-01 renewal and the DreamHost API v1 credential and publication workflow.",
-    "reviewed_at": "2026-12-08"
+    "fingerprint": "b94a3cd3c9444893772fcd4b0880c7262018dcb7f360db20cd413b9949eeebaf",
+    "reason": "Record verified December 9 Newark DHCP acceptance and the completed production DNS-01 renewal.",
+    "reviewed_at": "2026-12-09"
   },
   "printing": {
     "fingerprint": "76a4b1dccfe7169718ce1a6947b8bbc226a6a8ee16bb61155e6271b255314d36",

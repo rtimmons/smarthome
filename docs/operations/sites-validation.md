@@ -248,8 +248,9 @@ HA returned HTTP 200 at `192.168.8.137` and Newark HA returned HTTP 200 at
 `192.168.1.163:8123`. Public HTTPS passed certificate verification and returned
 200. The NAS uses custom resolver settings without an explicit Newark gateway
 entry. The explicit gateway queries above verify the pilot's DNS behavior at
-Newark's gateway. Receiver attribution and a Newark DHCP client check remain
-pending.
+Newark's gateway. At that point receiver attribution and a Newark DHCP client
+check were still open.
+[Newark DHCP follow-up](#newark-dhcp-acceptance) ·
 [DNS rollback](home-dns.md#cabin-lehigh-access)
 
 ### Lehigh DNS pilot
@@ -303,8 +304,12 @@ ET. The following controls passed. A separate follow-up watch passed all
 
 By-name application smoke checks passed with normal TLS verification. The
 public baseline yielded no stable positive DNS-01 delegation record for
-comparison. Receiver attribution, a redundant backend, DNS-01 renewal
-verification, and containment and failover exercises remain pending.
+comparison. The second backend, receiver observations, and renewal followed on
+December 8. The containment and failover drills that day exercised
+`home.arpa` and the IPv4 tunnel.
+[Protected DNS follow-up](#lehigh-protected-dns-and-newark-listener-batch) ·
+[Failure drills](#lehigh-dns-and-tunnel-failure-drills) ·
+[Certificate renewal](household-identity.md#names-and-certificate-trust) ·
 [Pause-only rollback](home-dns.md#cabin-lehigh-access)
 
 ### Lehigh second-resolver pilot
@@ -373,8 +378,9 @@ Before the change, the wired Newark NAS verified exact A and empty AAAA
 answers from both AdGuards for five protected names over UDP and TCP.
 Newark's gateway returned the expected cabin HA A and empty AAAA over both
 transports. The NAS reached cabin HA at its registered address. Its system
-resolver failed to resolve the cabin name in this follow-up. A trusted Newark
-DHCP client still needs to verify system DNS and by-name HTTP.
+resolver failed to resolve the cabin name in this follow-up. The December 9
+DHCP check verified system DNS and by-name HTTP from a Newark client.
+[Newark DHCP follow-up](#newark-dhcp-acceptance)
 
 After the change, HA AdGuard logged three fresh protected-zone UDP queries
 from the Lehigh gateway. A capture showed HA AdGuard answering two fresh TCP
@@ -389,6 +395,23 @@ Lehigh. The continuous monitor recorded one isolated public UDP DNS miss and
 zero cabin HA misses. The wired NAS reached the raw dashboard and Newark HA
 and received the expected sign-in redirect from the protected dashboard.
 [Policy scope and rollback](home-dns.md#cabin-lehigh-access)
+
+### Newark DHCP acceptance
+
+December 9, 2026. A Mac on the 300 Newark trusted LAN used `192.168.1.1` as
+its DHCP-advertised resolver. `just --no-dotenv site-acceptance newark shared`
+passed all 31 required checks. System DNS and both gateway transports
+returned the registered cabin HA address. Newark and cabin Home Assistant
+and both wiki names responded by name. Public DNS and verified HTTPS passed.
+
+The separate certificate check confirmed that Auth and Grid Dashboard served
+the renewed production wildcard expiring March 8, 2027. Auth returned HTTP
+200 and the anonymous Grid Dashboard check returned HTTP 401 as expected.
+Fresh Newark gateway queries also confirmed the cabin A and empty AAAA
+answers over both transports, and the published LDAP and Kerberos SRV records.
+The client checks leave Lehigh receiver attribution and new owner-published
+name inheritance open.
+[Certificate renewal](household-identity.md#names-and-certificate-trust)
 
 ### Lehigh recovery drill
 
