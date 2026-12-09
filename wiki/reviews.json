@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "b3b359468fce7a0f2e93754717952c143b81f60d0da6af964cf645d7aa92cdc4",
-    "reason": "Reviewed and tested the Python 3.14.11 image patches for DNS discovery and Home ACME while retaining their distribution versions and the ACME manifest pin.",
+    "fingerprint": "8a508958be6e4a520897a3294f92955de24c40290f05c21aceaeaff27b8fb7ae",
+    "reason": "Verified Python 3.14.11 builds for DNS discovery and Home ACME and workspace Python selection in the directory-route tests.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {
