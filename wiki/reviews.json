@@ -40,13 +40,13 @@
     "reviewed_at": "2026-12-09"
   },
   "printing": {
-    "fingerprint": "b5279a8e62345bb8243fa9f30fac182c4247b72fbf19418cb626b5999f7cdf38",
-    "reason": "Snapshot Service setup, tests and local commands select the existing workspace Node pin.",
+    "fingerprint": "5f7be9602960d1a124be82b25449e59f3613e9df1554f19357855953ea29c0b9",
+    "reason": "Reviewed the Snapshot Node recipe and verified the locked ESLint dependency updates with existing tests and the add-on build.",
     "reviewed_at": "2026-12-09"
   },
   "utilities": {
-    "fingerprint": "2121972a6c4060c2d3965b690840a6bffb30cfd66c641e7508c739e571691f30",
-    "reason": "TinyURL selects the workspace Node pin before dependency installation and local commands.",
+    "fingerprint": "387e968065b1b2bb2dde105c03e530cb04cbd3fc1f9e1c807a5137d629b15e83",
+    "reason": "Reviewed the TinyURL pinned Node recipes and verified the updated MongoDB client through create, redirect, reset and delete against an isolated MongoDB 8.2.12.",
     "reviewed_at": "2026-12-09"
   }
 }
