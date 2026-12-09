@@ -31,6 +31,7 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   with its verified result.
 - Run `just beads-init` on first use or after cleaning or restoring a checkout. Reuse hook-loaded context, or run `bd prime` if it is missing or stale. The local Dolt store is authoritative and private. Keep its issues, memories, exports, and backups out of Git and off remotes. The tracker covers this workspace. Independent modules retain their own issue and Git policies.
 - Use an ordinary scoped request for one meaningful increment. `start` enables [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative. `resume` or `keep going` continues that initiative, and `stop` reconciles it for handoff. Follow the same Git scope, signing, module sequencing, and live-operation authorization rules for each command.
+- `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
 - Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
 
 ## Paired printer repository and private infrastructure modules

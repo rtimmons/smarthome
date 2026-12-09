@@ -6,3 +6,6 @@
 !/README.md
 !/WORKFLOW.md
 !/config.yaml
+!/cops/
+/cops/*
+!/cops/runbook.md

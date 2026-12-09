@@ -15,6 +15,26 @@ bd --actor <actor> update <id> --claim
 
 Use focused checks that exercise the changed behavior. Delegate only for useful independent progress or to resolve a concrete review question. Give each worker explicit ownership, a candidate or base when relevant, and the expected evidence. Choose the model and effort according to the uncertainty and consequences. Reuse checks on the same candidate unless its relevant environment changed or a concrete concern calls for another run.
 
+## Run Cops
+
+A cop is a cold sub-agent task, script, or prompt that looks for actionable work and files its findings as beads. `Run Cops` runs every cop listed below. A request naming a cop runs just that cop. The invocation authorizes discovery and Beads triage. Fixes follow the ordinary scoped-work or autopilot workflow.
+
+- [Runbook cop](cops/runbook.md) checks Home Assistant runbooks against the current root Justfile and site registry.
+
+### Schedule or run a cop
+
+When asked to schedule a run, reuse or create a `task` labeled `cop-run`. Record the cop name, prompt path, and requested scope and timing. Use `--defer` for the earliest start, `--due` for a requested deadline, and a dependency for a requested prerequisite. For example, `Schedule the runbook cop for next Monday` queues a run with `--defer 'next monday'`. The bead becomes eligible for normal queue selection when ready. When an authorized queue selects it, follow the same procedure as a direct invocation.
+
+For each selected cop, reuse and claim its ready run bead or create and claim one for a direct run. Give the cop the checkout and revision to inspect, its prompt, the run bead ID, and any scope from the request. Use the current committed revision by default. For a prompt-based cop, start a fresh sub-agent without inherited chat history. The worker reads the repository instructions and uses its own Beads actor. Keep calls to the embedded tracker from overlapping if it is contended.
+
+Each cop files actionable findings as open, unassigned beads labeled `cop-finding` with a `discovered-from` link to its run bead (`--deps discovered-from:<run-id>`). Include the evidence, impact, and a concrete acceptance check. Search Beads first and return existing IDs with supporting evidence when they already cover the work. The cop reports new and existing bead IDs, coverage, and any gaps. Its workspace writes are limited to filing findings in Beads.
+
+### Triage and queue findings
+
+1. The caller reviews findings from this invocation and any untriaged findings from earlier runs. Use the discovery links to recover findings from interrupted runs. Compare them with existing work across the tracker. Keep one canonical bead per fix, add new evidence there, and close redundant findings that have no active owner with the canonical ID in the reason. Preserve existing owners and work already organized under another initiative.
+2. Put standalone fixes under the relevant open `epic` labeled `cop-fix`, or create one if there is work to group. Reuse findings as fix beads and group related work with parent links. Set priorities on the epic and its runnable children relative to other ready work, including non-cop epics. Add real dependencies and record any requested deferral. A run with no new fixes needs no new epic.
+3. Record coverage, canonical finding IDs, and any epic or scheduling decision on the run bead. Close completed runs after triage. Record partial coverage or blockers on unfinished runs so a retry can pick up the remaining work.
+
 ## Commit and close out
 
 Scoped Beads-tracked work carries standing permission to stage changes and
