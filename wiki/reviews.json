@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "5ad2903d911713f0be93f7b17b6b08a5bdcbf94ca56808b93a49dbb1dc39f392",
-    "reason": "Record the passing Lehigh owner-published canary and verified removal and DNS recovery.",
+    "fingerprint": "b3b359468fce7a0f2e93754717952c143b81f60d0da6af964cf645d7aa92cdc4",
+    "reason": "Reviewed and tested the Python 3.14.11 image patches for DNS discovery and Home ACME while retaining their distribution versions and the ACME manifest pin.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {

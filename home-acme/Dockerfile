@@ -1,5 +1,5 @@
 FROM docker.io/goacme/lego:v5.8.2@sha256:35bc1a435059c2404229a97485668e74c1152dd0233fbe896bfc18c3961e6392 AS lego
-FROM docker.io/library/python:3.14-alpine@sha256:601e99e090cb08c2784a42395487709500bc39930307fe72f3f11a8f3c430762
+FROM docker.io/library/python:3.14.11-alpine3.24@sha256:1f1c76639ff21e4f10a23a20bfff1a9a091ccad835232faa7c9e0570416fa91f
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH
 LABEL io.hass.version="${BUILD_VERSION}" io.hass.type="app" io.hass.arch="${BUILD_ARCH}"
