@@ -25,18 +25,20 @@ vanity-left as relays. Edison-top was a child of above-sauna. These observations
 do not establish the cause of earlier unavailable periods or prove that an
 intermittent device fault is repaired.
 
-From the repo root:
+From a Bash shell at the repository root, load the pinned Node runtime and run the relevant command.
 
 ```bash
+source talos/scripts/nvm_use.sh
 just zwave-diagnose
 just zwave-inventory
 just zwave-apply-instant-ramps
 just zwave-verify-instant-ramps
 ```
 
-From [`new-hass-configs/Justfile`](../../new-hass-configs/Justfile):
+To invoke the component recipes directly, enter `new-hass-configs` from the same Bash shell.
 
 ```bash
+cd new-hass-configs
 just zwave-diagnose --scene living_room_high --scene all_off
 just zwave-inventory
 just zwave-apply-instant-ramps
@@ -226,10 +228,11 @@ The layers are intentionally separate:
 - Native `scene.<scene_id>` entities remain generated for Home Assistant UI/compatibility, but operational controls, diagnostics, automations, and tests must activate `script.fast_scene_<scene_id>`. Calling `scene.turn_on` bypasses health filtering, bounded Z-Wave batching, skipped-target reporting, and latest-intent cancellation.
 - Never turn off an outlet that supplies a smart bulb. Mark it `includeInAllOff: false` and `allowSceneTurnOff: false`, leave it out of room-off/low scenes, and turn the bulb entity off instead. The generator rejects any future scene that tries to cut a protected outlet.
 
-After changing this path, test both a scene and its opposite in one exercise, for example:
+After changing this path, run a scene and its opposite in one Newark exercise from the repository root.
 
 ```bash
-just zwave-exercise-scene --scene kitchen_high --scene kitchen_off
+bash -c 'source talos/scripts/nvm_use.sh &&
+  SITE=newark just -f new-hass-configs/Justfile zwave-exercise-scene --scene kitchen_high --scene kitchen_off'
 ```
 
 The exerciser must wait for `script.fast_scene_dispatch` to return to `off`, not merely for targets to momentarily match. Otherwise an earlier scene can still be sending commands after a later scene starts.
@@ -239,7 +242,13 @@ Transition duration is a command option, not a persisted state attribute, so the
 ZHA color-temperature lights report the Kelvin equivalent of a whole-mired value. For example, the bathroom bulbs report 2702 K after a 2700 K request. The dispatcher and exerciser accept that exact round trip for Zigbee targets so a matching bulb does not receive an extra turn-on command during convergence.
 The exerciser reads one bulk Home Assistant state snapshot per poll and records `targetTimings` for each entity. Its console prints first/median/last response for targets that actually changed. Overall settle time includes the two-second convergence window; use the changed-target timing to judge visible responsiveness and settle time to judge end-to-end correctness.
 
-`new-hass-configs/scripts.yaml` is a merged deployment artifact produced by `just generate`. It is ignored and untracked; edit `config-generator/src/scene-generation.ts` and related TypeScript sources, and review `generated/scripts.yaml` when inspecting output. In `new-hass-configs`, `just check` regenerates the root file and validates it in an isolated local Core container. Deployment prechecks regenerate the same file before a deployment.
+From the repository root, regenerate the Newark deployment files with the pinned Node runtime.
+
+```bash
+bash -c 'source talos/scripts/nvm_use.sh && just -f new-hass-configs/Justfile generate'
+```
+
+`new-hass-configs/scripts.yaml` is the ignored merged deployment artifact. Edit `new-hass-configs/config-generator/src/scene-generation.ts` and related TypeScript sources, then review `new-hass-configs/generated/scripts.yaml`. The component's `check` recipe generates the same candidate and validates it in an isolated local Core container. Deployment prechecks also regenerate the candidate.
 The intent helpers are generated at `new-hass-configs/generated/input_text.yaml` and included by `configuration.yaml`; do not edit helper names or values manually.
 
 ## Grid Dashboard Lighting Contract

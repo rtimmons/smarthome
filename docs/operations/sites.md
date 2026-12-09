@@ -163,9 +163,15 @@ key, API token, host or browser session.
 | `/config/configuration.yaml` | `new-hass-configs/configuration.yaml` and the Newark deploy workflow | The cabin installation owns the bootstrap. The first package deployment adds one reviewed named include. |
 | Packages | `new-hass-configs/packages/`, loaded by the Newark bootstrap | The repository owns only `/config/packages/smarthome.yaml`, sourced from `sites/lehigh/home-assistant/packages/smarthome.yaml`. |
 | Automations | The TypeScript generator owns `generated/automations.yaml`, Git owns `manual/automations.yaml`, and the HA UI owns `automations.yaml`. The external controller copy of `automations.yaml` is a private sync snapshot. | The HA UI owns `automations.yaml`. |
-| Scripts, scenes and generated helpers | The TypeScript generator and `just generate` own `generated/`, the root `scripts.yaml` and `scenes.yaml`, and the helper include `generated/input_text.yaml`. Git owns the manual scene source. | The HA UI owns `scripts.yaml` and `scenes.yaml`. |
+| Scripts, scenes and generated helpers | The TypeScript generator in `new-hass-configs` owns `generated/`, the component's `scripts.yaml` and `scenes.yaml`, and the helper include `generated/input_text.yaml`. Git owns the manual scene source. | The HA UI owns `scripts.yaml` and `scenes.yaml`. |
 | Secrets and native state | The Newark installation owns runtime `secrets.yaml`, `.storage`, UI config entries and pairing. The controller's private `secrets.yaml` is a recovery input. | The cabin installation owns runtime `secrets.yaml`, `.storage`, UI config entries, Tuya Local settings and the separate HomeKit pairing. |
 | Custom integrations and backups | The host owns installed custom integrations and native backups. Controller backup directories and inventory snapshots are private recovery or discovery evidence. | The cabin host owns the approved custom integration installation. Record its version and archive checksum and preserve native configuration in a protected backup. |
+
+From the repository root, regenerate the Newark files with the pinned Node runtime and the component Justfile.
+
+```bash
+bash -c 'source talos/scripts/nvm_use.sh && just -f new-hass-configs/Justfile generate'
+```
 
 The paired **Lehigh Cabin Bridge** exports **Kitchen Lights** with the 14
 Tuya Local fixtures and four lamp outlets. The lamp outlets are Kitchen Fancy,

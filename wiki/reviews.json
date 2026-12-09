@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "9df1e36e46bb7e9f24d3d2b18b7b6513adc472b215a7abcd7b525b4e1c17c51a",
-    "reason": "Review Newark Z-Wave preview instructions for the generated candidate and isolated local Core checker.",
+    "fingerprint": "eb6cfc32a12ac32460ee11322f29f05f3c831f7fdab2e47014c6f48930f2d579",
+    "reason": "Verify root-invocable Newark Z-Wave commands with the pinned Node wrapper and component Justfile.",
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "147f17e3c7395365375456190dc48b4702b0f01e335ff251b8126d8c1a634bd1",
-    "reason": "Review the network-disabled read-only Newark preview, supported Node images and Forgejo restore for this combined source.",
+    "fingerprint": "9920df3d75236fa2feb20fb96948b8a6ea8a4e76ca189bd8118caa4137cd30cb",
+    "reason": "Review Newark and Lehigh site instructions, the local Newark checker, supported Node builds and Forgejo recovery together.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
