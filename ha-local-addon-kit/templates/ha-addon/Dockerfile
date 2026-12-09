@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine
+FROM node:26.14.0-alpine
 
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH
