@@ -1,6 +1,7 @@
 # NAS Git hosting
 
-Forgejo 15.0.10 LTS runs as the isolated `home-git` Compose project on the QNAP.
+The isolated `home-git` Compose project on the QNAP pins Forgejo 15.0.12 LTS.
+Run `just git-host status` to confirm the running image.
 It uses SQLite and one non-root container limited to 512 MiB and one CPU.
 The web interface is `https://git.home.rytim.com/`, through the household LAN proxy;
 numeric recovery is `http://192.168.1.66:3003/`. Git SSH connects directly to
@@ -51,6 +52,16 @@ Idle memory was approximately 117 MiB. Administrator creation and web login
 passed, including the forced password-change redirect; the SSH listener answered.
 No existing repositories were imported. Git push/clone with the user's SSH key
 remains to be checked after adding that key in account settings.
+
+### December 9, 2026 recovery rehearsal
+
+The scheduled archive from the named Forgejo share was retrieved from the
+off-host copy. Ciphertext and 531 archive entries verified, including SQLite
+integrity and four Git repositories. The patched rootless image launched the
+restored data using the dedicated service UID/GID in an isolated local
+container with networking disabled. Database and cache health passed and
+the SSH listener answered. Verify production health and ordinary Git SSH
+access separately after deployment.
 
 ## Repository administration from the terminal
 

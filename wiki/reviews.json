@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-08"
   },
   "maintenance": {
-    "fingerprint": "15228f5a3566a6e4743f76951b0888bf1d39a39fc685875ca4388b68e48eed8c",
-    "reason": "Update both site acceptance runbooks with the successful owner-published DNS test.",
+    "fingerprint": "303dfd23680adae88aa145a6558067539498fbdbee0de34a35a9f8c62fe0eb56",
+    "reason": "Review Forgejo 15.0.12 LTS pin and the isolated restore rehearsal instructions against committed module sources.",
     "reviewed_at": "2026-12-09"
   },
   "media": {
