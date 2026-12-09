@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "9920df3d75236fa2feb20fb96948b8a6ea8a4e76ca189bd8118caa4137cd30cb",
-    "reason": "Review Newark and Lehigh site instructions, the local Newark checker, supported Node builds and Forgejo recovery together.",
+    "fingerprint": "1095d21551c635d93e6032c8e28ed0cb2a9ecded91064da6e96733759b29ad91",
+    "reason": "Reviewed and tested the Soup Sieve 4.1.4 lock for wiki dependency security; normal Beautiful Soup selectors and wiki checks pass.",
     "reviewed_at": "2026-12-09"
   },
   "media": {

@@ -20,7 +20,9 @@ updates:
       include: scope
 
   - package-ecosystem: uv
-    directory: /talos
+    directories:
+      - /talos
+      - /wiki
     schedule:
       interval: weekly
       day: monday
@@ -39,6 +41,18 @@ updates:
       interval: weekly
       day: monday
       time: "06:30"
+      timezone: America/New_York
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+      include: scope
+
+  - package-ecosystem: docker-compose
+    directory: /git-host
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:45"
       timezone: America/New_York
     open-pull-requests-limit: 5
     commit-message:

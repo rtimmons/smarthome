@@ -2,7 +2,7 @@
 
 This document consolidates all improvement plans, todos, and recommendations into a single comprehensive roadmap. It merges content from previously scattered plans across multiple documents.
 
-**Last Updated**: 2026-08-11
+**Last Updated**: 2026-12-09
 **Status**: Active roadmap - replaces all other TODO/improvement documents
 
 ## Overview
@@ -17,10 +17,10 @@ This roadmap prioritizes improvements across four main areas:
 
 ### 1. Complete Node.js Security Updates
 
-**Status**: ✅ **COMPLETED** - Node.js upgraded to v24.18.0 LTS
+**Status**: ✅ **COMPLETED** - Node.js upgraded to v24.24.0 LTS
 
 **Completed Items**:
-- ✅ Update maintained services and the root runtime to Node.js v24.18.0 LTS
+- ✅ Update maintained services and the root runtime to Node.js v24.24.0 LTS
 - ✅ Keep the upstream `node-sonos-http-api` app on its declared Node 22 compatibility line
 - ✅ Test all Node.js dependencies with new runtime
 - ✅ Update Ansible deployment scripts for new Node version
@@ -45,8 +45,25 @@ requirements, disable PEP 517 build isolation, and the
 third-party Sonos build pins its upstream commit and installs its checked-in npm
 lockfile with `npm ci`. Maintained Node setup paths also use `npm ci` rather
 than rewriting lockfiles, and Talos installs itself from its own `uv.lock`.
-Dependabot version updates cover every maintained npm
-and uv manifest plus Dockerfiles and Git submodules.
+GitHub Dependabot schedules version proposals for the six tracked npm locks,
+the Talos and wiki uv projects, the add-on scaffold and MongoDB Dockerfiles,
+the Forgejo image in `git-host/compose.yaml`, and reference submodules. The
+schedule applies on the GitHub default branch. Security proposals can also
+appear between scheduled checks.
+[Dependabot configuration](../../.github/dependabot.yml) ·
+[Supported ecosystems](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories)
+
+#### Manual dependency review
+
+| Input | Update owner and review |
+| --- | --- |
+| Workspace runtime pins, Talos-generated images, and bootstrap tools | The workspace maintainer reviews `.nvmrc`, `.python-version`, add-on image inputs, and standalone tool pins such as age, SOPS, and SecureTar. Update the version and its matching checksum together where the source records both. Validate the supported build targets. |
+| Other workspace images | The workspace maintainer checks the standalone Authelia, directory-route, ACME, proxy, DNS, and wiki runtime Dockerfiles. The DNS and wiki Compose image tags name local builds. Review their Dockerfile base images and coordinate changes to the local tags where they encode the upstream version. Recheck pinned digests and platform manifests. |
+| Vendored browser assets and the retained Sonos build | The owning component maintainer checks the shipped Underscore file and the pinned Sonos upstream revision separately from the npm lockfiles. |
+| Printer, Usenet infrastructure, and identity infrastructure | The owning private module maintainer reviews the module's lockfiles, Compose and container pins, Terraform providers, and Ansible inputs where used. Track results in Beads and update each module through its Forgejo repository. |
+
+The workspace uses the [version and update coverage cop](../../.beads/cops/version-and-update-coverage.md)
+to surface stale pins and review gaps.
 
 **Tasks**:
 - [x] Replace deprecated request clients in maintained services with native `fetch`
@@ -59,17 +76,16 @@ and uv manifest plus Dockerfiles and Git submodules.
 - [x] Route the legacy printer build script through the locked Talos build pipeline
 - [x] Lock the Talos build/test environment and remove self-updating pip setup paths
 - [x] Pin runtime container images to patch releases and verify the nvm tag's commit
-- [x] Configure scheduled npm, uv, Docker, and Git submodule version updates
+- [x] Configure scheduled npm, uv, selected Docker and Compose, and Git submodule version updates
 - [ ] Replace or upstream-modernize `node-sonos-http-api`
 
 ### 3. Python Environment Standardization
 
-**Status**: ✅ **COMPLETED** - Python standardized to 3.14.6
+**Status**: The workspace selects Python from `.python-version`.
 
-**Completed Items**:
-- ✅ Standardize on Python 3.14.6 across all components
-- ✅ Update .python-version file
-- ✅ Update PyYAML from 5.3 to 6.x
+The workstation pin is 3.14.6. Independently built images have their own
+reviewed pins, including Python 3.14.11 for DNS discovery and Home ACME.
+The workspace uses PyYAML 6.x.
 
 ### 4. Generate Official App Configuration Artifacts
 
