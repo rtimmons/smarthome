@@ -98,15 +98,23 @@ docker exec -it addon_local_mongodb mongosh --eval "db.version()"
 
 ## Connecting to MongoDB
 
-### From Home Assistant host
+### Read-only check from the Newark trusted LAN
+
+Select Newark and verify its registered Home Assistant hostname first. Use a
+ping to check the published listener without reading application records.
 
 ```bash
-# Using mongosh CLI
-mongosh mongodb://homeassistant.local:27017/
-
-# List databases
-mongosh mongodb://homeassistant.local:27017/ --eval "show dbs"
+SITE=newark just --no-dotenv site-info
+SITE=newark bash tools/sites/run verify-ha-dns &&
+  mongosh --norc --quiet 'mongodb://hass.home.arpa:27017/admin' \
+    --eval 'db.adminCommand({ ping: 1 }).ok'
 ```
+
+On December 9, 2026, the Newark trusted LAN could reach TCP/27017 and read
+MongoDB version and compatibility metadata anonymously. Printer and TinyURL
+used the Supervisor add-on address. The Lehigh Home Assistant controller
+timed out on this port while Newark Home Assistant on 8123 returned HTTP 200.
+[Cross-site listener policy](../docs/operations/home-dns.md#cabin-lehigh-access)
 
 ### From local development
 

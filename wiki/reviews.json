@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-09"
   },
   "utilities": {
-    "fingerprint": "387e968065b1b2bb2dde105c03e530cb04cbd3fc1f9e1c807a5137d629b15e83",
-    "reason": "Reviewed the TinyURL pinned Node recipes and verified the updated MongoDB client through create, redirect, reset and delete against an isolated MongoDB 8.2.12.",
+    "fingerprint": "9e859785850c99b4ec5bec4f06c66d295cefa23b3cd436070eba2892e549811c",
+    "reason": "Verified the Newark MongoDB host listener through the registered name and recorded the existing Lehigh boundary and add-on client paths.",
     "reviewed_at": "2026-12-09"
   }
 }
