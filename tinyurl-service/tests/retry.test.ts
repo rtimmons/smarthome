@@ -22,21 +22,27 @@ describe("createStoreWithRetry", () => {
     expect(connectFn).toHaveBeenCalledTimes(3);
   });
 
-  it("throws after exhausting retries", async () => {
+  it("keeps credentials out of retry logs and the final error", async () => {
+    const mongoUrl = "mongodb://fixture-user:fixture-secret@db.example.invalid/tinyurl";
     const config = {
       ...loadConfig(),
       mongoRetries: 2,
       mongoRetryDelayMs: 1,
-      mongoUrl: "mongodb://fake",
+      mongoUrl,
     };
-    const connectFn = vi
-      .fn<(url: string) => Promise<unknown>>()
-      .mockRejectedValue(new Error("boom"));
+    const error = Object.assign(new Error("Authentication failed for " + mongoUrl), { cause: { mongoUrl } });
+    const connectFn = vi.fn<(url: string) => Promise<unknown>>().mockRejectedValue(error);
+    const log = fakeLogger();
 
     await expect(
-      _test.createStoreWithRetry(config, fakeLogger(), connectFn as never),
-    ).rejects.toThrow("boom");
+      _test.createStoreWithRetry(config, log, connectFn as never),
+    ).rejects.toThrow(/^Failed to connect to MongoDB after retries$/);
     expect(connectFn).toHaveBeenCalledTimes(2);
+    expect(connectFn).toHaveBeenNthCalledWith(1, mongoUrl);
+    expect(vi.mocked(log.error).mock.calls).toEqual([
+      [{ attempt: 1, retries: 2 }, "Failed to connect to MongoDB"],
+      [{ attempt: 2, retries: 2 }, "Failed to connect to MongoDB"],
+    ]);
   });
 
   it("prioritizes the canonical MongoDB hostname over a saved legacy alias", async () => {

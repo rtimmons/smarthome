@@ -256,15 +256,12 @@ async function createStoreWithRetry(
     try {
       const store = await connectFn(url);
       return { store, isMongo: true };
-    } catch (err) {
-      log.error(
-        { err, attempt, mongoUrl: url, retries: config.mongoRetries },
-        "Failed to connect to MongoDB",
-      );
-      if (attempt === config.mongoRetries) {
-        throw err;
+    } catch {
+      // Drivers can include connection parameters in error details.
+      log.error({ attempt, retries: config.mongoRetries }, "Failed to connect to MongoDB");
+      if (attempt < config.mongoRetries) {
+        await sleep(config.mongoRetryDelayMs);
       }
-      await sleep(config.mongoRetryDelayMs);
     }
   }
 
@@ -299,13 +296,13 @@ function expandMongoUrls(url: string): string[] {
 export const _test = { createStoreWithRetry, expandMongoUrls };
 
 export async function start() {
-  const config = loadConfig();
-  const app = await buildServer();
   try {
+    const config = loadConfig();
+    const app = await buildServer();
     await app.listen({ port: config.port, host: config.host });
     app.log.info({ port: config.port, host: config.host }, "TinyURL service started");
-  } catch (err) {
-    app.log.error(err, "Failed to start TinyURL service");
+  } catch {
+    process.stderr.write("Failed to start TinyURL service\n");
     process.exit(1);
   }
 }

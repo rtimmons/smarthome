@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-09"
   },
   "utilities": {
-    "fingerprint": "9be54751c227f70218ef66040764f1dda94b441e52c7f7e66ceb86e730e9d6dc",
-    "reason": "Verified Newark MongoDB host diagnostics, the Lehigh listener boundary, and the explicit Newark add-on deployment examples.",
+    "fingerprint": "fb098dc60544a3240b741c23e26bf4f0bd083666bb84b18ee6c427e2574b7af2",
+    "reason": "Reviewed TinyURL retry and startup logging. Failures report attempt status without logging MongoDB connection parameters or raw exceptions.",
     "reviewed_at": "2026-12-09"
   }
 }
