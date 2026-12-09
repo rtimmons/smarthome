@@ -332,6 +332,23 @@ and a fresh name under `cabindomain`. Verify Newark's wiki and auth answers,
 public DNS, and pinned cabin HA HTTP. Recheck Lehigh's local HA and public
 DNS/HTTPS using its normal client path.
 
+On December 9, a temporary native Host (A) record under `cabindomain` with
+a 15-second TTL tested owner publication. Newark's DHCP gateway returned
+the new record over UDP and TCP through its existing forwarder. The Mac's
+normal resolver still had a negative result during the test. Lehigh DNS briefly
+refused both transports after provisioning, and the existing
+`homeassistant.cabindomain` record stopped resolving during the test. Public
+HTTPS continued to pass from the Lehigh monitor. The canary was removed
+through the direct gateway session, restoring the original five DNS policy
+rows. Newark's gateway and the Lehigh gateway, checked from its LAN, returned
+the expected cabin HA address and `NXDOMAIN` for the canary on both
+transports. Newark's shared acceptance checks passed after removal. The
+Lehigh Home Assistant internal resolver retained an `NXDOMAIN` with a public
+root SOA and about 26 minutes left on its TTL. Restarting only the Supervisor
+DNS service cleared it, and cabin HA and public HTTPS returned HTTP 200 by
+name from Lehigh. Leave owner-name inheritance open until ordinary client
+resolution and local DNS controls pass together.
+
 On December 7, 2026, **2117 Lehigh UDM** enabled two native **Forward Domain**
 policies, first `home.arpa` and then `home.rytim.com`. Both point to Newark NAS
 AdGuard `192.168.1.66` on DNS port 53. The Lehigh DHCP client verified

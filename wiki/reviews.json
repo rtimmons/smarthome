@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-08"
   },
   "network": {
-    "fingerprint": "f7bb2cb705e9a6c2e1b28faaafa2d001eabb9ebea09c4cb9376e1015e5ace79d",
-    "reason": "Document Newark scoped backup password recovery alongside the existing site credential paths.",
+    "fingerprint": "6d7bbb3c9aa607a38af5180bbe75a7fbca387337b5cb8ad776995ee08f927128",
+    "reason": "Record the canary result, restored gateway state, and confirmed Lehigh Supervisor DNS recovery.",
     "reviewed_at": "2026-12-09"
   },
   "printing": {
