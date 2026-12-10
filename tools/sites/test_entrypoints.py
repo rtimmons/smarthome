@@ -48,6 +48,23 @@ class EntrypointFixture(unittest.TestCase):
         "tools/plex-secondary.cjs",
     )
 
+    def write_host_pin(self, identity, hostname):
+        # Synthetic SSH public-key wire format without a private counterpart.
+        key = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + bytes(range(32))
+        path = identity.with_name("known_hosts")
+        path.write_text(f"{hostname} ssh-ed25519 {base64.b64encode(key).decode()}\n")
+        path.chmod(0o600)
+        return path
+
+    def assert_pinned_host(self, arguments, path):
+        self.assertEqual(arguments[arguments.index("-F") + 1], "/dev/null")
+        self.assertIn("StrictHostKeyChecking=yes", arguments)
+        self.assertIn("GlobalKnownHostsFile=/dev/null", arguments)
+        self.assertIn("UpdateHostKeys=no", arguments)
+        pin_options = [arg.partition("=")[2] for arg in arguments if arg.startswith("UserKnownHostsFile=")]
+        self.assertEqual(len(pin_options), 1)
+        self.assertEqual(shlex.split(pin_options[0]), [str(path)])
+
     @classmethod
     def setUpClass(cls):
         cls.just = shutil.which("just")
@@ -332,6 +349,21 @@ class LehighDeployEntrypointTests(EntrypointFixture):
                     self.assertEqual(args[args.index("-i") + 1], str(self.lehigh_identity))
                     self.assertNotIn(self.lehigh_ha["address"], args)
                     self.assertIn("IdentityAgent=none", args)
+                    self.assertFalse(any(arg.startswith("UserKnownHostsFile=") for arg in args))
+
+    def test_preview_uses_only_lehigh_host_pins_and_refuses_a_newark_pin(self):
+        command = self.just_command("SITE=lehigh", "deploy-dry-run")
+        path = self.write_host_pin(self.lehigh_identity, self.lehigh_ha["hostname"])
+        newark = self.write_host_pin(self.identity, self.ha["hostname"])
+        result = self.run_command(command)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        args = self.records(self.events)[0]["args"]
+        self.assert_pinned_host(args, path)
+        self.assertNotIn(str(newark), json.dumps(args))
+
+        self.write_host_pin(self.lehigh_identity, self.ha["hostname"])
+        self.assert_rejected(command, {}, "registered HA hostname")
+        self.assertEqual(self.records(self.dns_events), [])
 
     def test_newark_write_selection_and_default_preview(self):
         (self.bin / "just").unlink()
@@ -432,6 +464,38 @@ class ShellTransportTests(EntrypointFixture):
                 self.assert_canonical_transport(events)
                 self.assertNotIn(str(self.lehigh_identity), json.dumps(events))
                 self.assert_canonical_dns()
+
+        pin = self.write_host_pin(self.identity, self.ha["hostname"])
+        command = self.shell_commands()[0]
+        result = self.run_command(command, env={
+            "FIXTURE_ALLOW_TRANSPORT": "1",
+            "SMARTHOME_WIKI_DEPLOY_ACTIVE": "1",
+        })
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        events = self.records(self.events)
+        self.assert_canonical_transport(events)
+        self.assertIn("rsync", [event["tool"] for event in events])
+        for event in events:
+            arguments = event["args"]
+            if event["tool"] == "rsync":
+                arguments = shlex.split(arguments[arguments.index("-e") + 1])
+            self.assert_pinned_host(arguments, pin)
+
+    def test_shell_refuses_unsafe_trust_files_before_opening_transport(self):
+        path = self.write_host_pin(self.identity, self.ha["hostname"])
+        command = self.shell_commands()[0]
+        env = {"FIXTURE_ALLOW_TRANSPORT": "1", "SMARTHOME_WIKI_DEPLOY_ACTIVE": "1"}
+        path.chmod(0o644)
+        self.assert_rejected(command, env, "Unsafe site SSH trust file")
+        other = path.with_name("other")
+        path.rename(other)
+        other.chmod(0o600)
+        path.symlink_to(other)
+        self.assert_rejected(command, env, "Unsafe site SSH trust file")
+        path.unlink()
+        path.write_text(f"{self.ha['hostname']} ssh-ed25519 invalid\n")
+        path.chmod(0o600)
+        self.assert_rejected(command, env, "registered HA hostname")
 
     def test_direct_shell_entrypoints_reject_site_and_environment_conflicts(self):
         scripts = (

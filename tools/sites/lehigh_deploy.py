@@ -16,7 +16,7 @@ import tempfile
 
 import yaml
 
-from config import ROOT, SiteError, context, require_ha, require_identity
+from config import ROOT, SiteError, context, ha_ssh_trust_options, require_ha, require_identity
 
 CONFIG_ROOT = Path("sites/lehigh/home-assistant")
 PACKAGE = Path("packages/smarthome.yaml")
@@ -289,11 +289,12 @@ def ssh_transport(ctx, key):
     environment = {name: os.environ[name] for name in ("PATH", "HOME", "LANG", "LC_ALL") if name in os.environ}
 
     def ssh(action, *args, payload=b""):
+        trust = ha_ssh_trust_options(ctx) or ["-F", "/dev/null", "-o", "StrictHostKeyChecking=yes"]
         require_ha(ctx, resolve=True)
         command = shlex.join(["bash", "-c", script, "lehigh-deploy", action, *args])
         result = subprocess.run(
-            ["ssh", "-F", "/dev/null", "-i", str(key), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
-             "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8",
+            ["ssh", *trust, "-i", str(key), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
+             "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
              "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3", ctx["ha_host"], command],
             input=payload, capture_output=True, env=environment, timeout=600,
         )

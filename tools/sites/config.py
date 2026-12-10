@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import ipaddress
 import json
 import os
@@ -9,6 +10,7 @@ from pathlib import Path
 import re
 import shlex
 import socket
+import stat
 import subprocess
 import sys
 
@@ -146,6 +148,42 @@ def verify_ha_ssh(ctx, *, host=None, port=22, user="root", identity=None):
     return key
 
 
+def ha_ssh_trust_options(ctx):
+    """Use the selected site's recovered host keys when they are installed."""
+    path = Path(ctx["ha_ssh_identity"]).with_name("known_hosts")
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return []
+    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) not in {0o400, 0o600}
+            or info.st_size > 16_384 or path.resolve(strict=True) != path):
+        raise SiteError("Unsafe site SSH trust file")
+
+    hostname = ctx["ha_hostname"].encode("ascii")
+    entries = [line.split(maxsplit=3) for line in path.read_bytes().splitlines()
+               if line.strip() and not line.lstrip().startswith(b"#")]
+    try:
+        if not entries:
+            raise ValueError
+        for host, algorithm, encoded, *_ in entries:
+            key = base64.b64decode(encoded, validate=True)
+            header = len(algorithm).to_bytes(4, "big") + algorithm
+            if host != hostname or not key.startswith(header) or len(key) <= len(header):
+                raise ValueError
+    except ValueError:
+        raise SiteError("Site SSH trust file must contain keys for the registered HA hostname only") from None
+
+    # ssh_config's path expansion also applies to command-line -o options.
+    name = str(path)
+    if "${" in name or any(ord(character) < 32 for character in name):
+        raise SiteError("Unsafe site SSH trust file path")
+    name = name.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
+    return ["-F", "/dev/null", "-o", "StrictHostKeyChecking=yes",
+            "-o", f'UserKnownHostsFile="{name}"', "-o", "GlobalKnownHostsFile=/dev/null",
+            "-o", "UpdateHostKeys=no"]
+
+
 def require_ha(ctx, *, resolve=False):
     if not ctx["ha_commissioned"]:
         raise SiteError(f"{ctx['site']}: HA is uncommissioned. Verify the Lenovo, booted OS, hostname and address before enabling it in sites/registry.json.")
@@ -196,9 +234,15 @@ def main(argv=None):
         for field in ("site", "unifi_host", "unifi_site_id", "unifi_credential_env", "unifi_audit_path"):
             print(f"SMARTHOME_{field.upper()}={shlex.quote(ctx[field])}")
     elif args.command == "ha-shell":
-        verify_ha_ssh(ctx)
-        print(f"HASS_SSH_IDENTITY={shlex.quote(ctx['ha_ssh_identity'])}")
+        key = verify_ha_ssh(ctx)
+        transport = ["-i", str(key), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
+                     "-o", "BatchMode=yes", *ha_ssh_trust_options(ctx)]
+        ssh_args = [*transport, "-p", "22"]
+        print(f"HASS_SSH_IDENTITY={shlex.quote(str(key))}")
         print(f"HASS_CONFIG_REMOTE={shlex.quote(ctx['ha_host'])}")
+        print(f"HA_SSH_ARGS=({shlex.join(ssh_args)})")
+        print(f"HA_SCP_ARGS=({shlex.join([*transport, '-P', '22'])})")
+        print(f"HA_RSYNC_SHELL={shlex.quote(shlex.join(['ssh', *ssh_args]))}")
     elif args.command in {"require-newark", "require-newark-deploy"}:
         require_newark(ctx)
     elif args.command in {"require-ha", "verify-ha-dns"}:
