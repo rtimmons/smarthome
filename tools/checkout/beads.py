@@ -27,8 +27,8 @@ def write_file(path, content):
         Path(name).unlink(missing_ok=True)
 
 
-def configure(state):
-    source = REPO / ".beads"
+def configure(state, *, repo=REPO):
+    source = repo / ".beads"
     store = state / "tree" / ".beads"
     redirect = source / "redirect"
     target = f"{store}\n".encode()

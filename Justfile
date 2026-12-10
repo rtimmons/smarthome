@@ -102,6 +102,11 @@ ha-ssh-key-copy: ha-ssh-key-create
 checkout-prepare: modules-check
 	@python3 tools/checkout/state.py prepare
 
+# Restore or reconnect a checkout using the workstation recovery key.
+[group: 'setup']
+checkout-bootstrap:
+	@python3 -B tools/checkout/bootstrap.py
+
 # Initialize or reconnect the private Beads tracker.
 [group: 'setup']
 beads-init:
@@ -119,6 +124,12 @@ module name *args:
 [positional-arguments]
 checkout-state action="status" *args:
 	@python3 tools/checkout/state.py "$1" "${@:2}"
+
+# Prepare local ciphertext or registration metadata for private bootstrap recovery.
+[group: 'backup']
+[positional-arguments]
+bootstrap-artifact *args:
+	@python3 -B tools/checkout/bootstrap_admin.py "$@"
 
 # Capture/verify current credentials in SOPS; restore only to a new external directory.
 [group: 'backup']

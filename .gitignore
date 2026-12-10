@@ -26,6 +26,7 @@ node-sonos-http-api/node-sonos-http-api/
 .idea/**/dbnavigator.xml
 
 # Sensitive or local-only configuration
+/.smarthome-recovery.agekey
 /.ssh/
 /mounts.local.env
 /pebble-home-assistant-token.txt
