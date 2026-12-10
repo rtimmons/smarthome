@@ -85,7 +85,13 @@ to surface stale pins and review gaps.
 
 The workstation pin is 3.14.11. Independently built images have their own
 reviewed pins, including Python 3.14.11 for DNS discovery and Home ACME.
-The workspace uses PyYAML 6.x.
+The Talos, wiki, Printer and Usenet toolchains select PyYAML 6.0.4, which
+includes the upstream fix for merge key expansion. CVE-2026-142207 remains
+open in that release as of December 9. The reviewed YAML inputs are workspace
+source, operator-managed configuration and bundled application profiles.
+The published wiki serves static files.
+[PyYAML 6.0.4 release notes](https://github.com/yaml/pyyaml/releases/tag/6.0.4) ·
+[Debian security tracker](https://security-tracker.debian.org/tracker/CVE-2026-142207)
 
 ### 4. Generate Official App Configuration Artifacts
 

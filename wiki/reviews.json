@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "5b40e0083d0fb161bea2230a99d3e2e6d7046f5bd877f6d7629b3596f1cfd53c",
-    "reason": "Verified the 3.14.11 workspace and Talos image pin and reviewed setup, interpreter validation, and fresh-environment behavior.",
+    "fingerprint": "a0f29549d6e2a96ea117763a4b8af554f13fedb6bda38efe132d537e30fdb083",
+    "reason": "Verified the PyYAML 6.0.4 locks and the matching Usenet Ansible and VPN check selection. Reviewed YAML input boundaries and recorded the still-open advisory.",
     "reviewed_at": "2026-12-10"
   },
   "media": {
@@ -40,8 +40,8 @@
     "reviewed_at": "2026-12-09"
   },
   "printing": {
-    "fingerprint": "48e26d7115eea9a9c376e798c9d48cb156afeeb85b4880c5627f52e9cff6b62d",
-    "reason": "Reviewed the Printer development recipe refresh of stale virtual environments on workspace patch changes.",
+    "fingerprint": "239bf694966bb5032abd6c88854fb7a15e34b5b8d58c5b571b4792cf11d50a04",
+    "reason": "Verified the Printer PyYAML 6.0.4 lock update through the existing application tests and add-on package.",
     "reviewed_at": "2026-12-10"
   },
   "utilities": {
