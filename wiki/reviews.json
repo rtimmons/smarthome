@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "b804c47b072008ed0cd6a9539988d522550d3358c4d9000fb8d4024210832bbf",
-    "reason": "Review one-key checkout bootstrap, pinned private release registration, and post-clean Beads recovery using clean committed workspace sources.",
+    "fingerprint": "0ee10b976b052c8d24463ef4158e7f08575f493e5e1c4c393ea8e806c45ac0b1",
+    "reason": "Reviewed one-key bootstrap and private release registration with the local SOPS setup required for identity tests.",
     "reviewed_at": "2026-12-10"
   },
   "media": {

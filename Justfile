@@ -359,6 +359,7 @@ _deploy-newark mode addon *args:
 # Run fast tests for addons (excludes slow integration tests)
 [group: 'test']
 identity-test:
+	@python3 -B tools/workspace/bootstrap-sops.py
 	@{{module_run}} identity-infra test
 
 [group: 'test']

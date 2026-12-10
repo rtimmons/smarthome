@@ -38,9 +38,10 @@ The full workstation archive retains its separate recovery role for Beads
 history, private inventories and operational records. Use the NAS and service
 runbooks for their respective backups.
 
-Run setup and validation after bootstrap. Select the site explicitly for each
-applicable preview and run it from the trusted network for that site. See the
-[site operations guide](../operations/sites.md) for access prerequisites.
+Run setup and validation after bootstrap. The first test run provisions pinned
+SOPS for local identity fixtures. Select the site explicitly
+for each applicable preview and run it from the trusted network for that site.
+See the [site operations guide](../operations/sites.md) for access prerequisites.
 
 ```sh
 just --no-dotenv setup
