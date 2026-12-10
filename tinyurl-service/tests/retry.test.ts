@@ -30,13 +30,15 @@ describe("createStoreWithRetry", () => {
       mongoRetryDelayMs: 1,
       mongoUrl,
     };
-    const error = Object.assign(new Error("Authentication failed for " + mongoUrl), { cause: { mongoUrl } });
+    const error = Object.assign(new Error("Authentication failed for " + mongoUrl), {
+      cause: { mongoUrl },
+    });
     const connectFn = vi.fn<(url: string) => Promise<unknown>>().mockRejectedValue(error);
     const log = fakeLogger();
 
-    await expect(
-      _test.createStoreWithRetry(config, log, connectFn as never),
-    ).rejects.toThrow(/^Failed to connect to MongoDB after retries$/);
+    await expect(_test.createStoreWithRetry(config, log, connectFn as never)).rejects.toThrow(
+      /^Failed to connect to MongoDB after retries$/,
+    );
     expect(connectFn).toHaveBeenCalledTimes(2);
     expect(connectFn).toHaveBeenNthCalledWith(1, mongoUrl);
     expect(vi.mocked(log.error).mock.calls).toEqual([
