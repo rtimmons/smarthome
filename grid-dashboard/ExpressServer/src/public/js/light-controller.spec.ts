@@ -1,6 +1,4 @@
 import { expect } from 'chai';
-import * as fs from 'fs';
-import * as path from 'path';
 
 const lightController: any = require('./light-controller');
 const dashboardConfig: any = require('./config');
@@ -40,18 +38,20 @@ describe('LightController', () => {
     });
 
     it('maps every configured room preset to a generated fast scene', () => {
-        const generatedScripts = fs.readFileSync(
-            path.resolve(
-                process.cwd(),
-                '../../new-hass-configs/generated/scripts.yaml'
-            ),
-            'utf8'
+        // Load the canonical generator source at test time.
+        const { require: loadTypeScript } = require('tsx/cjs/api');
+        const generator = '../../../../../new-hass-configs/config-generator/src';
+        const { scenes } = loadTypeScript(`${generator}/scenes.ts`, __filename);
+        const { generateFastScriptsFromRegistry } = loadTypeScript(
+            `${generator}/scene-generation.ts`,
+            __filename
         );
+        const generatedScripts = generateFastScriptsFromRegistry(scenes);
 
         Object.values(dashboardConfig.lightSceneRooms).forEach((room: any) => {
             ['high', 'medium', 'off'].forEach(preset => {
-                expect(generatedScripts).to.include(
-                    'fast_scene_' + room + '_' + preset + ':'
+                expect(generatedScripts).to.have.own.property(
+                    `fast_scene_${room}_${preset}`
                 );
             });
         });

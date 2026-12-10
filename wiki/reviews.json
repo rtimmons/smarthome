@@ -5,8 +5,8 @@
     "reviewed_at": "2026-12-09"
   },
   "dashboard": {
-    "fingerprint": "257f51943d2dc33a83dd3ea0214173b6fd47471fb40e5f7353974cf9c7d65b72",
-    "reason": "Reviewed the documented Home Assistant child-device inheritance and physical-device placement without changing the room or dashboard catalog.",
+    "fingerprint": "d44b36ef01ef612d7e01443eef218c7fa80525d0dd1987ed29d4969d80b8ba6b",
+    "reason": "Review the unchanged scene coverage against canonical generated script keys in a cold checkout.",
     "reviewed_at": "2026-12-10"
   },
   "home": {
