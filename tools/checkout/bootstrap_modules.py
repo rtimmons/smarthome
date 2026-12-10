@@ -20,7 +20,7 @@ class ModuleError(Exception):
     """Private module access or checkout validation failed."""
 
 
-def _read_origins(repo: Path) -> dict[str, str]:
+def module_origins(repo: Path) -> dict[str, str]:
     try:
         lines = (repo / "workspace-modules").read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeError):
@@ -180,7 +180,7 @@ def materialize_modules(repo: Path, access_dir: Path) -> None:
     """Clone the missing modules while preserving existing matching checkouts."""
     try:
         repo = repo.resolve(strict=True)
-        origins = _read_origins(repo)
+        origins = module_origins(repo)
         environment = _git_env()
 
         # A directory descriptor gives concurrent bootstrap calls one lock

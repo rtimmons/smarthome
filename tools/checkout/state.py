@@ -9,6 +9,7 @@ import argparse
 import fcntl
 import hashlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -125,12 +126,16 @@ def age_tools():
     cache = outside(Path(os.environ.get('SMARTHOME_CRYPTO_CACHE', Path.home() / '.cache/smarthome/crypto')))
     private_dir(cache)
     root = cache / ('age-' + module.VERSION)
-    if not root.exists() and module.INSTALL_ROOT.is_dir():
-        shutil.copytree(module.INSTALL_ROOT, root, symlinks=True)
-    try:
-        module.bootstrap(root=root)
-    except module.BootstrapError:
-        raise StateError('Pinned age bootstrap verification failed.') from None
+    # Serialize seeding and verification across checkout commands sharing this cache.
+    descriptor = os.open(cache / '.checkout-age.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not root.exists() and module.INSTALL_ROOT.is_dir():
+            shutil.copytree(module.INSTALL_ROOT, root, symlinks=True)
+        try:
+            module.bootstrap(root=root)
+        except module.BootstrapError:
+            raise StateError('Pinned age bootstrap verification failed.') from None
     arch = {('Darwin','arm64'):'darwin-arm64', ('Linux','x86_64'):'linux-amd64'}[(platform.system(),platform.machine())]
     return root / arch / 'age', root / arch / 'age-keygen'
 
@@ -189,6 +194,26 @@ def prepare(state, repo=REPO):
             target.symlink_to(source, target_is_directory=source.is_dir())
     print('External state linked; existing credentials preserved.', file=sys.stderr)
 
+def seal_archive(tree, envelope, destination, age, recipient):
+    fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, 'wb') as output:
+            proc = subprocess.Popen([str(age), '-r', recipient], stdin=subprocess.PIPE, stdout=output, stderr=subprocess.DEVNULL)
+            try:
+                with tarfile.open(fileobj=proc.stdin, mode='w|gz', compresslevel=1) as tar:
+                    data = json.dumps(envelope).encode(); info = tarfile.TarInfo('envelope.json');info.size=len(data);info.mode=0o600
+                    tar.addfile(info, io.BytesIO(data))
+                    for name, rec in envelope['files'].items():
+                        if 'symlink' not in rec: tar.add(tree / name, arcname='tree/' + name, recursive=False)
+                proc.stdin.close()
+                if proc.wait(): raise StateError('Encryption failed.')
+            finally:
+                if proc.poll() is None: proc.kill(); proc.wait()
+    except BaseException:
+        destination.unlink(missing_ok=True)
+        raise
+
+
 def backup(state, key, age, recipient):
     check_idle()
     manifest = load_manifest(state)
@@ -198,21 +223,8 @@ def backup(state, key, age, recipient):
     archive = state / 'recovery' / (time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '.tar.gz.age')
     if archive.exists(): raise StateError('Recovery archive already exists; refusing overwrite.')
     temporary = archive.with_suffix('.partial')
-    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    seal_archive(state / 'tree', envelope, temporary, age, recipient)
     try:
-        with os.fdopen(fd, 'wb') as output:
-            proc = subprocess.Popen([str(age), '-r', recipient], stdin=subprocess.PIPE, stdout=output, stderr=subprocess.DEVNULL)
-            try:
-                import io
-                with tarfile.open(fileobj=proc.stdin, mode='w|gz', compresslevel=1) as tar:
-                    data = json.dumps(envelope).encode(); info = tarfile.TarInfo('envelope.json');info.size=len(data);info.mode=0o600
-                    tar.addfile(info, io.BytesIO(data))
-                    for name, rec in current.items():
-                        if 'symlink' not in rec: tar.add(state / 'tree' / name, arcname='tree/' + name, recursive=False)
-                proc.stdin.close()
-                if proc.wait(): raise StateError('Encryption failed.')
-            finally:
-                if proc.poll() is None: proc.kill(); proc.wait()
         # Independent decryption and byte verification before accepting the bundle.
         with tempfile.TemporaryDirectory(prefix='verify-', dir=state) as directory:
             restore(temporary, key, Path(directory) / 'restored', age)
@@ -228,7 +240,7 @@ def backup(state, key, age, recipient):
     print('Encrypted recovery bundle verified:', archive)
     return archive
 
-def restore(archive, key, destination, age):
+def restore(archive, key, destination, age, *, validate=None):
     outside(destination); check_key(key)
     if destination.exists(): raise StateError('Restore requires a new destination.')
     private_dir(destination.parent)
@@ -255,12 +267,16 @@ def restore(archive, key, destination, age):
                     raise StateError('Archive entries beneath symlinks are forbidden.')
             expected = {'tree/' + safe_name(n) for n, rec in envelope['files'].items() if 'symlink' not in rec} | {'envelope.json'}
             if expected != {m.name for m in members}: raise StateError('Archive inventory mismatch.')
+            if validate is not None:
+                validate(envelope)
             write_json(staging / 'manifest.json', envelope['manifest']); load_manifest(staging)
             for name, rec in envelope['files'].items():
                 safe_name(name)
                 if 'symlink' in rec: continue
                 target = staging / 'tree' / name; private_dir(target.parent)
-                with target.open('xb') as out, tar.extractfile('tree/' + name) as inp: shutil.copyfileobj(inp,out)
+                member = tar.getmember('tree/' + name)
+                if member.size != rec['bytes']: raise StateError('Archive entry size differs from manifest.')
+                with target.open('xb') as out, tar.extractfile(member) as inp: shutil.copyfileobj(inp,out)
                 target.chmod(rec['mode'] & 0o700)  # never restore group/world access
                 if digest(target) != rec['sha256'] or target.stat().st_size != rec['bytes']: raise StateError('Restored bytes differ.')
         # Recreate links last, after all regular files, so extraction never follows them.
