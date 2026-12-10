@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-09"
   },
   "maintenance": {
-    "fingerprint": "79bf152ee0fb3566cbdc70b02aa55959461174f7fefc0369d7f45155d3c7f32a",
-    "reason": "Verified explicit deployment site selection in offline fixtures, updated both operator procedures, and tested the Soup Sieve 4.1.4 wiki lock.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "5b40e0083d0fb161bea2230a99d3e2e6d7046f5bd877f6d7629b3596f1cfd53c",
+    "reason": "Verified the 3.14.11 workspace and Talos image pin and reviewed setup, interpreter validation, and fresh-environment behavior.",
+    "reviewed_at": "2026-12-10"
   },
   "media": {
     "fingerprint": "d7ead144d5680f1d6ae7a1f284396fd6bed692d773732cf45d71235f734acc55",
@@ -40,9 +40,9 @@
     "reviewed_at": "2026-12-09"
   },
   "printing": {
-    "fingerprint": "5f7be9602960d1a124be82b25449e59f3613e9df1554f19357855953ea29c0b9",
-    "reason": "Reviewed the Snapshot Node recipe and verified the locked ESLint dependency updates with existing tests and the add-on build.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "48e26d7115eea9a9c376e798c9d48cb156afeeb85b4880c5627f52e9cff6b62d",
+    "reason": "Reviewed the Printer development recipe refresh of stale virtual environments on workspace patch changes.",
+    "reviewed_at": "2026-12-10"
   },
   "utilities": {
     "fingerprint": "fb098dc60544a3240b741c23e26bf4f0bd083666bb84b18ee6c427e2574b7af2",

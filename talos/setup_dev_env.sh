@@ -206,16 +206,13 @@ echo ""
 # 3. Check and setup pyenv + Python
 info "Checking Python version management..."
 
-# Determine required Python version
-REQUIRED_PYTHON_VERSION="3.14.6"
-if [ -f ".python-version" ]; then
-    REQUIRED_PYTHON_VERSION=$(cat .python-version)
-fi
-
 # Ensure Homebrew bin directories are in PATH
 if command -v brew &> /dev/null; then
     BREW_PREFIX=$(brew --prefix 2>/dev/null || echo "/usr/local")
     export PATH="$BREW_PREFIX/bin:$PATH"
+fi
+if [ -n "${PYENV_ROOT:-}" ] && [ -d "$PYENV_ROOT/bin" ]; then
+    export PATH="$PYENV_ROOT/bin:$PATH"
 fi
 
 # Install pyenv via Homebrew if needed
@@ -228,64 +225,31 @@ if ! command -v pyenv &> /dev/null; then
             export PATH="$BREW_PREFIX/bin:$PATH"
         else
             error "Failed to install pyenv via Homebrew"
-            ERRORS=$((ERRORS + 1))
+            exit 1
         fi
     else
         error "pyenv is required but Homebrew is not available. Install pyenv from https://github.com/pyenv/pyenv"
-        ERRORS=$((ERRORS + 1))
+        exit 1
     fi
 fi
 
-# Initialize pyenv (no shell profile modifications needed)
-if command -v pyenv &> /dev/null; then
-    export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
-    eval "$(pyenv init -)"
-    success "pyenv is available"
-else
-    error "pyenv is required but not available"
-    ERRORS=$((ERRORS + 1))
+# Select the same exact interpreter as Talos and the add-on setup scripts.
+NCPU=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+xz_prefix=$(brew --prefix xz 2>/dev/null || echo "${BREW_PREFIX:-/usr/local}")
+zlib_prefix=$(brew --prefix zlib 2>/dev/null || echo "${BREW_PREFIX:-/usr/local}")
+if ! PYTHON_BIN=$(
+    MAKE_OPTS="-j$NCPU" \
+    LDFLAGS="${LDFLAGS:-} -L${xz_prefix}/lib -L${zlib_prefix}/lib" \
+    CPPFLAGS="${CPPFLAGS:-} -I${xz_prefix}/include -I${zlib_prefix}/include" \
+    PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}${PKG_CONFIG_PATH:+:}${xz_prefix}/lib/pkgconfig:${zlib_prefix}/lib/pkgconfig" \
+    PY_VERSION_FILE="$REPO_ROOT/.python-version" \
+    bash -c 'source "$1" >&2; printf "%s\n" "$TALOS_PYTHON_BIN"' _ "$REPO_ROOT/talos/scripts/python_use.sh"
+); then
+    error "Could not activate the pinned Python runtime."
+    exit 1
 fi
-
-# Install required Python version if needed
-if command -v pyenv &> /dev/null; then
-    if pyenv versions --bare | grep -q "^${REQUIRED_PYTHON_VERSION}$"; then
-        success "Python $REQUIRED_PYTHON_VERSION is already installed via pyenv"
-    else
-        info "Installing Python $REQUIRED_PYTHON_VERSION via pyenv..."
-        # Use all CPU cores for parallel compilation
-        NCPU=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
-        info "Using $NCPU CPU cores for parallel compilation..."
-        xz_prefix=$(brew --prefix xz 2>/dev/null || echo "${BREW_PREFIX:-/usr/local}")
-        zlib_prefix=$(brew --prefix zlib 2>/dev/null || echo "${BREW_PREFIX:-/usr/local}")
-        export LDFLAGS="${LDFLAGS:-} -L${xz_prefix}/lib -L${zlib_prefix}/lib"
-        export CPPFLAGS="${CPPFLAGS:-} -I${xz_prefix}/include -I${zlib_prefix}/include"
-        export PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}${PKG_CONFIG_PATH:+:}${xz_prefix}/lib/pkgconfig:${zlib_prefix}/lib/pkgconfig"
-        if MAKE_OPTS="-j$NCPU" pyenv install "$REQUIRED_PYTHON_VERSION"; then
-            success "Python $REQUIRED_PYTHON_VERSION installed"
-        else
-            error "Failed to install Python $REQUIRED_PYTHON_VERSION via pyenv"
-            ERRORS=$((ERRORS + 1))
-        fi
-    fi
-
-    # Set local Python version and verify it's active
-    if pyenv versions --bare | grep -q "^${REQUIRED_PYTHON_VERSION}$"; then
-        pyenv local "$REQUIRED_PYTHON_VERSION"
-        # Re-initialize pyenv after setting local version to ensure PATH is updated
-        eval "$(pyenv init -)"
-        PYTHON_BIN=$(pyenv which python3 2>/dev/null || pyenv which python 2>/dev/null || true)
-        if [ -n "$PYTHON_BIN" ]; then
-            PYTHON_VERSION=$("$PYTHON_BIN" --version | awk '{print $2}')
-            success "Python $PYTHON_VERSION is active via pyenv"
-        else
-            error "Failed to locate Python binary from pyenv"
-            ERRORS=$((ERRORS + 1))
-        fi
-    fi
-else
-    error "Cannot manage Python version without pyenv"
-    ERRORS=$((ERRORS + 1))
-fi
+export PATH="$(dirname "$PYTHON_BIN"):$PATH"
+success "$("$PYTHON_BIN" --version) is active via pyenv"
 
 if command -v uv &> /dev/null; then
     success "uv is installed"
@@ -318,38 +282,16 @@ echo ""
 
 info "Ensuring talos CLI is available..."
 
-# Verify Python version before building talos
-if [ -z "$PYTHON_BIN" ]; then
-    error "PYTHON_BIN is not set - cannot build talos"
-    ERRORS=$((ERRORS + 1))
-else
-    ACTIVE_PYTHON_VERSION=$("$PYTHON_BIN" --version 2>&1 | awk '{print $2}')
-    info "Building talos with Python $ACTIVE_PYTHON_VERSION at $PYTHON_BIN"
-
-    # Check if Python meets minimum version requirement (>= 3.10)
-    PYTHON_MAJOR=$(echo "$ACTIVE_PYTHON_VERSION" | cut -d. -f1)
-    PYTHON_MINOR=$(echo "$ACTIVE_PYTHON_VERSION" | cut -d. -f2)
-    if [ "$PYTHON_MAJOR" -lt 3 ] || ([ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -lt 10 ]); then
-        error "Python $ACTIVE_PYTHON_VERSION does not meet talos requirement (>= 3.10)"
-        error "Expected to use $REQUIRED_PYTHON_VERSION but found $ACTIVE_PYTHON_VERSION"
-        ERRORS=$((ERRORS + 1))
-    fi
+TALOS_BIN="$REPO_ROOT/talos/build/bin/talos"
+if [ "$ERRORS" -ne 0 ]; then
+    error "Resolve the setup prerequisites before building Talos."
+    exit 1
 fi
-
-if [ $ERRORS -eq 0 ]; then
-    TALOS_BIN="$REPO_ROOT/talos/build/bin/talos"
-    if PYTHON="$PYTHON_BIN" talos/build.sh; then
-        if [ -x "$TALOS_BIN" ]; then
-            success "Talos CLI built at $TALOS_BIN"
-        else
-            error "Talos build did not produce $TALOS_BIN"
-            ERRORS=$((ERRORS + 1))
-        fi
-    else
-        error "Failed to build Talos CLI"
-        ERRORS=$((ERRORS + 1))
-    fi
+if ! talos/build.sh || [ ! -x "$TALOS_BIN" ]; then
+    error "Failed to build Talos CLI at $TALOS_BIN"
+    exit 1
 fi
+success "Talos CLI built at $TALOS_BIN"
 
 echo ""
 

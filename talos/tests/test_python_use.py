@@ -138,7 +138,8 @@ def test_python_use_requires_pyenv_when_missing(tmp_path: Path):
     assert "pyenv is required" in proc.stderr
 
 
-def test_python_use_prefers_pyenv_even_if_system_mismatch(tmp_path: Path):
+@pytest.mark.parametrize("installed_version", ["3.12.12", "3.12.11"])
+def test_python_use_checks_the_exact_pyenv_patch(tmp_path: Path, installed_version: str):
     script = Path(__file__).resolve().parents[1] / "scripts" / "python_use.sh"
     env = _env_with_stubbed_path(tmp_path)
 
@@ -153,14 +154,15 @@ def test_python_use_prefers_pyenv_even_if_system_mismatch(tmp_path: Path):
     system_python.chmod(0o755)
 
     pyenv_log = tmp_path / "pyenv.log"
-    python_bin = pyenv_root = tmp_path / "pyenvroot" / "versions" / "3.12.12" / "bin" / "python"
-
     pyenv_root = tmp_path / "pyenvroot"
     pyenv_root.mkdir()
     env["PYENV_ROOT"] = str(pyenv_root)
 
+    python_bin = pyenv_root / "versions" / "3.12.12" / "bin" / "python"
     python_bin.parent.mkdir(parents=True, exist_ok=True)
-    python_bin.write_text('#!/usr/bin/env bash\necho "Python 3.12.12"\n', encoding="utf-8")
+    python_bin.write_text(
+        f'#!/usr/bin/env bash\necho "Python {installed_version}"\n', encoding="utf-8"
+    )
     python_bin.chmod(0o755)
 
     pyenv = tmp_path / "bin" / "pyenv"
@@ -205,11 +207,14 @@ def test_python_use_prefers_pyenv_even_if_system_mismatch(tmp_path: Path):
         env=env,
         capture_output=True,
         text=True,
-        check=True,
     )
 
-    # Should use pyenv python, not system python3
-    assert proc.stdout.strip() == str(python_bin)
+    if installed_version == "3.12.12":
+        assert proc.returncode == 0
+        assert proc.stdout.strip() == str(python_bin)
+    else:
+        assert proc.returncode != 0
+        assert f"pyenv resolved to {installed_version} (expected 3.12.12)" in proc.stderr
 
 
 def test_python_use_installs_if_bin_missing(tmp_path: Path):

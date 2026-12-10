@@ -330,7 +330,8 @@ def test_python_dockerfile_installs_hash_locked_application_dependencies():
     assert "pip install --no-cache-dir --require-hashes --no-deps" in dockerfile
     assert "--no-build-isolation -r /tmp/app-metadata/requirements.lock" in dockerfile
     assert 'ENV PYTHONPATH="/opt/printer/app/src"' in dockerfile
-    assert "FROM python:3.14.6-alpine" in dockerfile
+    python_version = (addon_builder.REPO_ROOT / ".python-version").read_text().strip()
+    assert f"FROM python:{python_version}-alpine" in dockerfile
     assert "pip install --no-cache-dir --upgrade" not in dockerfile
 
 

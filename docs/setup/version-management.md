@@ -15,7 +15,7 @@ own pins.
 │                                                              │
 │   .nvmrc                     .python-version                 │
 │   ┌──────────┐              ┌───────────┐                   │
-│   │ v24.24.0 │              │  3.14.6  │                   │
+│   │ v24.24.0 │              │  3.14.11 │                   │
 │   └──────────┘              └───────────┘                   │
 └─────────────────────────────────────────────────────────────┘
                         │
@@ -64,13 +64,19 @@ repository-wide Node 24 pin.
 
 ### `.python-version`
 ```
-3.14.6
+3.14.11
 ```
 
 Controls Python version for:
 - Local development (via pyenv)
 - Docker images (via base image selection)
 - CI/CD pipelines (if configured)
+
+Pyenv 2.9.0 includes Python 3.14.11. If an existing controller's pyenv
+catalog lacks the pinned release, refresh its installation before running
+`just setup`. For Homebrew, run `brew update && brew upgrade pyenv`.
+Recipes that invoke uv by version can find the installed interpreter through
+pyenv shims on `PATH` when uv's own download catalog is older.
 
 ## How It Works
 
@@ -97,13 +103,13 @@ Controls Python version for:
 2. Passes versions to Dockerfile template
 3. Dockerfile uses specific base images:
    - Node addons: `FROM node:24.24.0-alpine`
-   - Python addons: `FROM python:3.14.6-alpine`
+   - Python addons: `FROM python:3.14.11-alpine`
 
 **Resulting Dockerfiles include version comments:**
 ```dockerfile
 # Version pinning based on .nvmrc and .python-version
 # Node.js version: 24.24.0 (from .nvmrc)
-# Python version: 3.14.6 (from .python-version)
+# Python version: 3.14.11 (from .python-version)
 
 FROM node:24.24.0-alpine
 ```
@@ -146,8 +152,10 @@ SITE=newark just deploy    # Deploys to Home Assistant
 ## Version Consistency
 
 - Talos uses the exact patch version from the workspace pin in generated Alpine images.
+- Printer's development environment refreshes when the pinned patch changes.
 - Per-app Node overrides are explicit in `addon.yaml`.
-- Standalone Dockerfiles select their own tags or digests. Review them separately.
+- Standalone Dockerfiles select their own tags or digests. The Household Directory
+  image uses Ubuntu's packaged Python alongside Samba's Python bindings.
 
 ## Verification
 
@@ -197,10 +205,10 @@ just ha-addon all
 
 The build system uses defaults if files are missing:
 - Node.js: 24.24.0
-- Python: 3.14.6
+- Python: 3.14.11
 
 Create the files to override:
 ```bash
 echo "v24.24.0" > .nvmrc
-echo "3.14.6" > .python-version
+echo "3.14.11" > .python-version
 ```

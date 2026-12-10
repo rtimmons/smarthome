@@ -83,7 +83,7 @@ to surface stale pins and review gaps.
 
 **Status**: The workspace selects Python from `.python-version`.
 
-The workstation pin is 3.14.6. Independently built images have their own
+The workstation pin is 3.14.11. Independently built images have their own
 reviewed pins, including Python 3.14.11 for DNS discovery and Home ACME.
 The workspace uses PyYAML 6.x.
 

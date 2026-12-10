@@ -451,7 +451,7 @@ def read_runtime_versions() -> Dict[str, str]:
         versions["python"] = python_version
         versions["python_minor"] = ".".join(python_version.split(".")[:2])
     else:
-        versions["python"] = "3.14.6"
+        versions["python"] = "3.14.11"
         versions["python_minor"] = "3.14"
 
     return versions

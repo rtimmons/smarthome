@@ -66,7 +66,7 @@ if [ $needs_install -eq 1 ]; then
   fi
   echo "Installing Python $PY_VERSION via pyenv (one-time)..." >&2
   if ! pyenv install -s "$PY_VERSION"; then
-    echo "pyenv install $PY_VERSION failed; install it manually." >&2
+    echo "pyenv install $PY_VERSION failed. If the release is missing from pyenv install --list, update pyenv and retry." >&2
     exit 1
   fi
   pyenv rehash >/dev/null 2>&1 || true
@@ -93,9 +93,7 @@ export PYENV_VERSION="$PY_VERSION"
 export PATH="$version_dir/bin:$PATH"
 TALOS_PYTHON_BIN="$candidate_bin"
 actual_version="$("$TALOS_PYTHON_BIN" --version 2>&1 | awk 'NR==1{print $2}')"
-actual_mm="$(echo "$actual_version" | cut -d. -f1-2)"
-required_mm="$(echo "$PY_VERSION" | cut -d. -f1-2)"
-if [ "$actual_mm" != "$required_mm" ]; then
+if [ "$actual_version" != "$PY_VERSION" ]; then
   echo "pyenv resolved to $actual_version (expected $PY_VERSION); adjust your pyenv install." >&2
   exit 1
 fi
@@ -106,11 +104,10 @@ export TALOS_PYTHON_BIN
 talos_ensure_venv() {
   local venv_dir="${1:-.venv}"
   local py_bin="${TALOS_PYTHON_BIN}"
-  if [ -x "$venv_dir/bin/python" ]; then
-    local current="$("$venv_dir/bin/python" --version 2>&1 | awk 'NR==1{print $2}')"
-    local current_mm="$(echo "$current" | cut -d. -f1-2)"
-    local required_mm="$(echo "$PY_VERSION" | cut -d. -f1-2)"
-    if [ "$current_mm" != "$required_mm" ]; then
+  if [ -d "$venv_dir" ]; then
+    local current
+    current="$("$venv_dir/bin/python" --version 2>/dev/null | awk 'NR==1{print $2}')" || current=""
+    if [ "$current" != "$PY_VERSION" ]; then
       rm -rf "$venv_dir"
     fi
   fi
