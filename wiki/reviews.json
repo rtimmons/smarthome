@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "c02eb3dd6561f99ce8c9374070c16b97417217e997ae88077b2863d529f99e5f",
-    "reason": "Reviewed single-key checkout setup and the scoped private Forgejo release, plus the disposable cleanup and site preview steps.",
+    "fingerprint": "b804c47b072008ed0cd6a9539988d522550d3358c4d9000fb8d4024210832bbf",
+    "reason": "Review one-key checkout bootstrap, pinned private release registration, and post-clean Beads recovery using clean committed workspace sources.",
     "reviewed_at": "2026-12-10"
   },
   "media": {
