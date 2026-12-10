@@ -75,13 +75,12 @@ Open Home Assistant database containment, full recovery, deployment rollback, ha
 ## Disposable workstation checkout
 
 Durable controller credentials, recovery evidence and local database state live
-outside the repository. `SITE=newark just deploy` recreates compatibility links before
-rebuilding missing runtimes, so a provisioned controller can run
-`git clean -dfx && SITE=newark just deploy`. New source files must already be tracked.
-The [workstation recovery guide](../../docs/setup/disposable-checkout.md) explains
-the external state directory, separate age master for 1Password, authenticated
-restore drill and remaining controller prerequisites. The older SOPS recovery
-package stays unchanged. Preserve both recovery masters and their ciphertext.
+outside the repository. `just --no-dotenv checkout-bootstrap` prepares a fresh
+checkout from its workstation recovery key once the private release is registered.
+It also reconnects an already provisioned checkout to its external state after a
+clean. Review the [workstation recovery guide](../../docs/setup/disposable-checkout.md)
+for the isolated cleanup rehearsal, key custody, and site-qualified deployment
+previews. Preserve both recovery masters and their ciphertext.
 
 Run `just beads-init` on first use or after cleaning or restoring a checkout.
 The Beads tracker stays in the private workstation tree and is covered by new

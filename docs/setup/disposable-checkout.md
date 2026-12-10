@@ -5,46 +5,128 @@ The private manifest at `~/.local/share/smarthome/manifest.json` records their
 checkout-relative locations. `SMARTHOME_STATE_DIR` selects a separate restored
 state tree for a drill or another controller. Never point it inside a checkout.
 
+## Bootstrap a fresh clone
+
+Start with a Smarthome clone that includes the published bootstrap registration.
+Have Git, Just, Python 3.11 or newer, OpenSSH and the Beads CLI (`bd`) available.
+Use a network that can reach the private Forgejo HTTPS and SSH endpoints and
+download the pinned age tool. See the
+[development prerequisites](dev-setup.md#controller-prerequisites) for the
+toolchain used by setup and tests.
+
+Install an owner-only copy of the existing workstation recovery age key in the
+checkout root as `.smarthome-recovery.agekey`. Keep the master in its separate
+custody at `~/.config/smarthome/recovery.agekey` or in the approved recovery
+store. Run bootstrap with `BEADS_DIR` unset so it can connect this checkout.
+
+```sh
+install -m 600 /absolute/private/recovery.agekey .smarthome-recovery.agekey
+git check-ignore .smarthome-recovery.agekey
+just --no-dotenv checkout-bootstrap
+```
+
+Bootstrap uses the staged key to unlock the release download credential, verify
+the pinned ciphertext size and SHA-256, and authenticate the archive. It clones
+the three private modules using separate read-only deploy keys and pinned SSH
+host trust, installs the controller inputs in external state, links them into
+the checkout, and initializes or reconnects local Beads. Remove the checkout
+copy of the recovery key after bootstrap succeeds.
+
+The bootstrap archive carries the two sites' dedicated Home Assistant SSH
+identities and host pins, Forgejo module access, and Newark's UI automations.
+The full workstation archive retains its separate recovery role for Beads
+history, private inventories and operational records. Use the NAS and service
+runbooks for their respective backups.
+
+Run setup and validation after bootstrap. Select the site explicitly for each
+applicable preview and run it from the trusted network for that site. See the
+[site operations guide](../operations/sites.md) for access prerequisites.
+
+```sh
+just --no-dotenv setup
+just --no-dotenv test
+SITE=newark just --no-dotenv deploy-dry-run
+SITE=lehigh just --no-dotenv deploy-dry-run-verbose
+```
+
+## Reconnect a prepared checkout
+
+`just --no-dotenv checkout-bootstrap` reuses prepared external state and
+verifies module origins with no staged key. It preserves matching module
+checkouts, including their local work. If all three modules are already in
+place, use `just --no-dotenv checkout-prepare` followed by
+`just --no-dotenv beads-init` to restore the links and Beads redirect.
+
 `just checkout-prepare` recreates ignored compatibility symlinks, refusing any
 existing conflicting input or overlap with tracked source. Root ignore rules
 explicitly cover symlinks as well as directories, preventing accidental staging
-of private-path links. Directory links keep
-future writes in the external tree. Individual private files beside tracked
-source retain compatibility links; code that atomically replaces such a file
-must reconcile that replacement into the external tree before another clean.
-`SITE=newark just deploy` and its dry-run variants prepare these links before checking or
-rebuilding pinned runtimes, including the wiki generator dependencies. Terraform
-runs in an external working directory so atomic state replacements stay outside Git. The infrastructure Justfile reads its inventory directly from the external tree
-and its dotenv through the compatibility link. Other standalone tools may need `just checkout-prepare`
-first on a new checkout.
-
-The supported command on an already provisioned controller is:
-
-```sh
-git clean -dfx && SITE=newark just deploy
-```
-
-Git, Just, uv, pyenv and system build/container prerequisites are controller
-prerequisites. Node and the pinned Python version, virtual environments and
-build artifacts can be rebuilt. This does not make an arbitrary new machine
-ready without the documented initial tool setup. New recovery/bootstrap sources
-must be tracked before running Git clean. Untracked new source work is still
-subject to Git's normal deletion rules. Do not use `-ff` to remove nested Git
-repositories, and do not run a destructive clean in the working checkout as a test.
+of private-path links. Directory links keep future writes in the external tree.
+If a tool atomically replaces a linked private file, reconcile the replacement
+into the external tree before cleanup. Newark deployment and its dry-run
+variants prepare the links automatically. Terraform uses an external working
+directory so its atomic state writes stay outside Git.
 
 The private modules in `workspace-modules` are independent nested Git
-repositories. An ordinary single-force clean preserves them. A fresh Smarthome
-clone or worktree needs those checkouts before setup, tests or deployment. Follow
-[development setup](dev-setup.md#private-workspace-modules). `just checkout-prepare`
-checks them before relinking state, so it cannot create placeholder module directories
-on a fresh checkout. Publish source through each module's private origin and
-recover controller inputs through the encrypted workstation backup.
+repositories. An ordinary single-force clean preserves them. Publish module
+source through its private origin and keep unpublished work in the module
+checkout or its own recovery path.
 
 The Beads issue tracker stores its embedded Dolt database in the external tree
-under `.beads`. Run `just beads-init` to initialize it or reconnect a cleaned
-checkout after a restore. Keep Beads idle during an encrypted backup so the
-snapshot captures a consistent database. Existing bundles predate any data
-written after they were created.
+under `.beads`. Keep Beads idle during a full encrypted workstation backup so
+the snapshot captures a consistent database.
+
+### Rehearse checkout cleanup
+
+Use a disposable checkout and an isolated external state directory. Inspect
+`git status --short` in the root and each private module. Account for any
+unpublished source and check that all new sources under test are tracked.
+Review `git clean -ndfx` before running the literal `git clean -dfx` in the
+disposable checkout. Use one force flag to preserve nested repositories.
+
+In the rehearsal, leave the staged recovery key copy in place for the clean and
+verify Git removed it. Confirm the external state and private module checkouts
+survived, rerun `just --no-dotenv checkout-bootstrap` without another key copy,
+and verify Beads reconnects to the same isolated store. Rerun setup, tests and
+the applicable site previews.
+
+## Maintain the bootstrap release
+
+Prepare three separate read-only Forgejo deploy keys, one per repository listed
+in `workspace-modules`. The owner-only module-access directory contains one
+mode-0600 private key file named for each module and a verified `known_hosts`
+entry for the exact Forgejo SSH endpoint. Supply a trusted `known_hosts` witness
+for both Home Assistant endpoints. Use new output paths in private storage.
+The maintainer commands use the external recovery master by default.
+`SMARTHOME_RECOVERY_KEY` can select a separately held copy for a rehearsal.
+
+```sh
+just --no-dotenv bootstrap-artifact capture \
+  --module-access /private/module-access \
+  --known-hosts /private/trusted-known-hosts \
+  --destination /private/bootstrap-v1.tar.gz.age
+```
+
+Capture verifies the allowlisted archive by restoring it locally. Publish the
+approved ciphertext as a versioned release asset in the private Forgejo
+`ryan/smarthome-bootstrap` repository. Provision a `read:repository` token
+restricted to that repository and place it in an owner-only regular file with
+mode 0600. Register the asset with its direct HTTPS release download URL.
+
+```sh
+just --no-dotenv bootstrap-artifact register \
+  --archive /private/bootstrap-v1.tar.gz.age \
+  --url https://git.example.test/ryan/smarthome-bootstrap/releases/download/v1/bootstrap-v1.tar.gz.age \
+  --read-token-file /private/bootstrap-read-token \
+  --destination /private/new-registration
+```
+
+Review and stage the generated `locator.json` and `authorization.age` together
+in `tools/checkout/recovery/` after confirming that the scoped token downloads
+the pinned bytes and anonymous access is denied. Keep the token file, private
+source inputs and verification receipts in private storage. Keep release assets
+available for the supported revisions that reference them. Recapture when a
+required input or trust pin changes, and re-register the direct URL when the
+read token rotates.
 
 ## Encryption and the 1Password handoff
 
@@ -117,9 +199,9 @@ can contain media identifiers and must never be committed or published to the wi
 just checkout-test
 ```
 
-Tests use synthetic keys and actual age encryption, corrupted ciphertext, a wrong
-key, conflicting destinations and a real Git clean. Production acceptance also
-requires restoring the current encrypted archive into an isolated external tree,
-creating a disposable checkout with the reviewed source, cleaning it, preparing
-it using only the restored state, and exercising deployment. A dry-run is not
-proof of a completed live deployment; record the two outcomes separately.
+Tests use synthetic keys, actual age encryption, corrupted ciphertext, a wrong
+key, conflicting destinations and a real Git clean. Production bootstrap
+acceptance is pending a cold drill from the published release. Record the
+artifact version, clean-clone setup and test results, site previews, and
+post-clean reconnection in private evidence. Use the existing deployment
+runbooks to validate and authorize any later activation.

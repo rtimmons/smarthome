@@ -8,13 +8,18 @@ On macOS, have Git, Homebrew and `just` on `PATH` before running the setup
 recipe. If needed, install the recipe runner with `brew install just`.
 [Homebrew installation](https://brew.sh/)
 
-Prepare the external controller state using the
-[disposable checkout guide](disposable-checkout.md).
+For a fresh clone, follow the
+[single-key bootstrap](disposable-checkout.md#bootstrap-a-fresh-clone) to set up
+external controller state and the private modules. Bootstrap needs Python 3.11
+or newer, OpenSSH, the Beads CLI (`bd`) and network access to the approved
+Forgejo endpoints. Setup and tests use the pinned runtimes and a local container
+engine.
 
 ## Private workspace modules
 
-From a fresh smarthome clone or worktree, clone the private Forgejo repositories
-at the paths listed in `workspace-modules` before preparing the controller:
+Checkout bootstrap clones any missing private modules and verifies existing
+module origins. With prepared external state and approved Forgejo access, you
+can also clone all three modules into a new worktree before preparing it.
 
 ```bash
 while read -r module origin; do
@@ -236,5 +241,7 @@ currently bound to them. Then re-run `just dev`. If you prefer to inspect manual
 
 ## Disposable controller checkout
 
-After initial provisioning, follow [disposable checkout and recovery](disposable-checkout.md)
-for external credentials/state, encrypted recovery and `git clean -dfx && just deploy`.
+After initial provisioning, follow
+[disposable checkout and recovery](disposable-checkout.md#reconnect-a-prepared-checkout)
+to reconnect the external state and Beads. Use an isolated checkout for the
+[cleanup rehearsal](disposable-checkout.md#rehearse-checkout-cleanup).

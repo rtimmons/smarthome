@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "388ee787d84260fbc859ee7d3f4a9a64d25eb51a6029bd4118e5f71f95f0537c",
-    "reason": "Replaced the former MongoDB 8.2 binary hold in the add-on build test with the qualified 8.3.18 exact pin. The upgrade keeps FCV 8.2.",
+    "fingerprint": "c02eb3dd6561f99ce8c9374070c16b97417217e997ae88077b2863d529f99e5f",
+    "reason": "Reviewed single-key checkout setup and the scoped private Forgejo release, plus the disposable cleanup and site preview steps.",
     "reviewed_at": "2026-12-10"
   },
   "media": {
