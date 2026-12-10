@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "a0f29549d6e2a96ea117763a4b8af554f13fedb6bda38efe132d537e30fdb083",
-    "reason": "Verified the PyYAML 6.0.4 locks and the matching Usenet Ansible and VPN check selection. Reviewed YAML input boundaries and recorded the still-open advisory.",
+    "fingerprint": "388ee787d84260fbc859ee7d3f4a9a64d25eb51a6029bd4118e5f71f95f0537c",
+    "reason": "Replaced the former MongoDB 8.2 binary hold in the add-on build test with the qualified 8.3.18 exact pin. The upgrade keeps FCV 8.2.",
     "reviewed_at": "2026-12-10"
   },
   "media": {
@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-10"
   },
   "utilities": {
-    "fingerprint": "fb098dc60544a3240b741c23e26bf4f0bd083666bb84b18ee6c427e2574b7af2",
-    "reason": "Reviewed TinyURL retry and startup logging. Failures report attempt status without logging MongoDB connection parameters or raw exceptions.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "8e0abc93977737d4c492de55402cf46314310e78d16b92950f1a2a960a1552c9",
+    "reason": "Updated the MongoDB image pin to 8.3.18 and documented keeping FCV 8.2 and restoring the protected cold backup with the previous image for rollback.",
+    "reviewed_at": "2026-12-10"
   }
 }

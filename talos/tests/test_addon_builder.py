@@ -263,12 +263,10 @@ def test_sonos_security_overlay_checks_every_runtime_import_after_install():
     assert "process.exit(1)" in scanner
 
 
-def test_mongodb_image_matches_the_persisted_8_2_feature_compatibility_line():
+def test_mongodb_image_pins_the_binary_qualified_for_fcv_8_2():
     dockerfile = (addon_builder.REPO_ROOT / "mongodb/Dockerfile").read_text()
 
-    assert dockerfile.startswith(
-        "# MongoDB Community Edition 8.x for Home Assistant\nFROM mongo:8.2.12\n"
-    )
+    assert next(line for line in dockerfile.splitlines() if line.startswith("FROM ")) == "FROM mongo:8.3.18"
 
 
 def test_git_cloned_addons_reject_moving_refs():

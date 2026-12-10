@@ -7,7 +7,7 @@ MongoDB Community Edition 8.x database server for Home Assistant add-ons.
 - **MongoDB Community Edition** - Repository-pinned database image; see `Dockerfile`
 - **Persistent storage** - Data stored in `/data` and included in Home Assistant backups
 - **Network accessible** - Available to other add-ons via `local-mongodb:27017`
-- **FCV-compatible image** - The add-on pins MongoDB 8.2 because the persistent database uses feature compatibility version 8.2; do not deploy an 8.0 binary against it
+- **Feature compatibility** - The production image runs MongoDB 8.3.18 with feature compatibility version (FCV) 8.2.
 - **Local development** - Runs via Homebrew on macOS for local testing
 
 ## Installation & Deployment
@@ -83,11 +83,17 @@ The connection string will automatically be converted to `mongodb://localhost:27
 
 ## MongoDB Version
 
-The production image is pinned in `Dockerfile` on the 8.2 line to match the
-persistent database’s feature compatibility version. The local Homebrew setup
-uses a separate 8.0 development database. Do not point that older local binary
-at restored production data. The `mongodb_version` option does not override the
-custom Dockerfile’s image pin.
+The production binary is pinned in `Dockerfile`. The `mongodb_version` option
+only labels startup output. The local Homebrew setup uses a separate 8.0
+development database. Keep restored production data with its supported binary.
+
+For the 8.2.12 to 8.3.18 upgrade, a protected MongoDB-only cold backup was
+restored in isolation on both binaries at FCV 8.2. Printer's preset API and
+TinyURL's create and read operations passed on both. For rollback, stop the
+add-on, stage and rebuild the saved 8.2.12 app source, and restore only
+`local_mongodb` from the pre-upgrade archive before bringing it back online.
+Verify the binary and FCV, then check Printer and TinyURL against the database.
+[MongoDB's 8.2 to 8.3 upgrade guide](https://www.mongodb.com/docs/v8.3/release-notes/8.3-upgrade/)
 
 To verify the MongoDB version in your container:
 
