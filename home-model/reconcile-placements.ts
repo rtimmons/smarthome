@@ -2,7 +2,7 @@ import { requireNewarkSite } from '../new-hass-configs/config-generator/src/cli/
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
-import { homeModelRoot, loadPlacements, loadRooms, planPlacements } from '../new-hass-configs/config-generator/src/area-placement';
+import { effectiveEntityArea, homeModelRoot, loadPlacements, loadRooms, planPlacements } from '../new-hass-configs/config-generator/src/area-placement';
 import { callHomeAssistantWs, DEFAULT_HASS_HOST, DEFAULT_HASS_SERVER, getAccessToken, runSsh } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 
 async function main() {
@@ -52,7 +52,8 @@ async function main() {
   if (verify) {
     const final = plan(after);
     if (final.updates.length || final.uncovered.length || final.retiredPresent.length) throw new Error('Catalog is not fully reconciled');
-    const effective = (e: any) => e.area_id ?? after.devices.find(d => d.id === e.device_id)?.area_id ?? null;
+    const devicesById = new Map(after.devices.map(device => [device.id, device]));
+    const effective = (e: any) => effectiveEntityArea(e, devicesById);
     // Deliberately curated totals only: no registry dumps, device IDs, state,
     // credentials, network addresses or incidental media metadata enter the wiki.
     const report = {
@@ -62,7 +63,7 @@ async function main() {
       devicesWithoutEntities: final.devicesWithoutEntities,
       absent: final.absent,
       areas: [...rooms.areas.map(a => ({ areaId: a.id })), { areaId: null }].map(a => ({ ...a,
-        devices: after.devices.filter(d => (d.area_id ?? null) === a.areaId).length,
+        devices: after.devices.filter(d => !d.parent_device_id && (d.area_id ?? null) === a.areaId).length,
         entities: after.entities.filter(e => effective(e) === a.areaId).length,
         disabledEntities: after.entities.filter(e => effective(e) === a.areaId && e.disabled_by != null).length,
       })),

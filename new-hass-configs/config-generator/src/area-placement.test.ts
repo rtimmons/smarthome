@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { loadPlacements, loadRooms, PlacementCatalog, planPlacements, validatePlacements } from "./area-placement";
+import { effectiveEntityArea, loadPlacements, loadRooms, PlacementCatalog, planPlacements, RegistryDevice, RegistryEntity, validatePlacements } from "./area-placement";
 import { devices } from "./devices";
 import { buildWikiModel } from "./wiki-export";
 
 const catalog = (): PlacementCatalog => ({ schema: 1, devices: [
   { entityId: "light.fixture", platform: "fixture", areaId: "office", status: "assigned", note: "Known location", relatedEntityIds: ["light.fixture_white"] },
 ], entities: [], retired: [] });
-const registry = () => ({ devices: [{ id: "fixture-device", area_id: null }], entities: [
+const registry = (): { devices: RegistryDevice[]; entities: RegistryEntity[] } => ({ devices: [{ id: "fixture-device", area_id: null }], entities: [
   { entity_id: "light.fixture", platform: "fixture", area_id: null, device_id: "fixture-device" },
   { entity_id: "light.fixture_white", platform: "fixture", area_id: null, device_id: "fixture-device", disabled_by: "user" },
 ] });
@@ -20,6 +20,29 @@ describe("area placement reconciliation", () => {
     expect(result.uncovered).toEqual([]);
     const r = registry(); (r.devices[0] as any).area_id = "office";
     expect(plan(catalog(), r).updates).toEqual([]);
+  });
+  it("keeps endpoints on separate child devices in the physical parent's area", () => {
+    const r = registry();
+    r.devices.push(
+      { id: "primary-endpoint", area_id: null, parent_device_id: "fixture-device" },
+      { id: "diagnostic-endpoint", area_id: null, parent_device_id: "fixture-device" },
+    );
+    r.entities[0].device_id = "primary-endpoint";
+    r.entities[1].device_id = "diagnostic-endpoint";
+
+    expect(plan(catalog(), r)).toMatchObject({
+      updates: [{ scope: "device", id: "fixture-device", from: null, to: "office" }],
+      coveredDevices: 1, coveredEntities: 2, devicesWithoutEntities: 0, uncovered: [],
+    });
+    r.devices[0].area_id = "office";
+    const devicesById = new Map(r.devices.map(device => [device.id, device]));
+    expect(effectiveEntityArea(r.entities[0], devicesById)).toBe("office");
+    expect(plan(catalog(), r).updates).toEqual([]);
+
+    r.devices[1].area_id = "closet";
+    expect(effectiveEntityArea(r.entities[0], devicesById)).toBe("closet");
+    expect(effectiveEntityArea({ ...r.entities[0], area_id: "kitchen" }, devicesById)).toBe("kitchen");
+    expect(() => plan(catalog(), r)).toThrow("Review child device area override");
   });
   it("rejects overrides and changed associations rather than silently clearing or moving them", () => {
     const r = registry(); (r.entities[1] as any).area_id = "office";

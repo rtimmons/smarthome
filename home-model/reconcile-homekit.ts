@@ -3,7 +3,7 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
-import { homeModelRoot, loadRooms } from '../new-hass-configs/config-generator/src/area-placement';
+import { effectiveEntityArea, homeModelRoot, loadRooms } from '../new-hass-configs/config-generator/src/area-placement';
 import { allocatedHomeKitAid, explicitHomeKitFilter, homeKitControls, loadHomeKitCatalog } from '../new-hass-configs/config-generator/src/homekit';
 import { callHomeAssistantWs, DEFAULT_HASS_HOST, DEFAULT_HASS_SERVER, getAccessToken, runSsh } from '../new-hass-configs/config-generator/src/cli/home-assistant-client';
 
@@ -59,6 +59,7 @@ async function main() {
     ws<any[]>({ type: 'config/device_registry/list' }),
     ws<any[]>({ type: 'get_states' }),
   ]);
+  const devicesById = new Map(devices.map(device => [device.id, device]));
   const areas = new Map(loadRooms().areas.map(a => [a.id, a.name]));
   const names = [];
   for (const id of desired) {
@@ -67,8 +68,7 @@ async function main() {
     if (!entity || entity.disabled_by || !state) throw new Error(`Missing or disabled HomeKit control: ${id}`);
     const fixture = controls.fixtures.find(f => f.entityId === id);
     if (!fixture) continue;
-    const device = devices.find(d => d.id === entity.device_id);
-    if ((entity.area_id ?? device?.area_id) !== fixture.areaId) throw new Error(`Live fixture area drift: ${id}`);
+    if (effectiveEntityArea(entity, devicesById) !== fixture.areaId) throw new Error(`Live fixture area drift: ${id}`);
     // Home caches existing names. These HA display names make new exports readable;
     // existing Apple Home names and rooms must also be reconciled in the Home app.
     const name = `${areas.get(fixture.areaId!)} ${fixture.name}`;

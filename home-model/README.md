@@ -68,8 +68,10 @@ explicit areas. Portable, shared, unconfirmed, temporarily removed and retired
 entries remain distinct. No live name-prefix guessing occurs during reconciliation.
 
 `just areas-audit` compares all registered entities to this catalog. It reports
-unknown entities and fails on unexpected device associations or any entity-level
-override on a cataloged device. Review those before updating the catalog. The two
+unknown entities and flags unexpected associations or explicit area overrides
+on a cataloged entity or child device. Home Assistant 2026.12 places some ZHA
+endpoints on child devices. The placement audit groups them under their physical
+parent, and the HomeKit audit uses the area inherited from that parent. The two
 entity-less HomeKit bridge devices remain unassigned shared infrastructure.
 
 `just areas-apply --record-verification` applies only area metadata, saves private

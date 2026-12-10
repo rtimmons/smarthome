@@ -5,9 +5,9 @@
     "reviewed_at": "2026-12-09"
   },
   "dashboard": {
-    "fingerprint": "725a0de19e5be55c44c97b993719d9e0f953a62af57a57a9fdbe635a2a7e99d1",
-    "reason": "Dashboard package recipes select their local Node pin before npm runs; icon tools use the workspace pin.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "257f51943d2dc33a83dd3ea0214173b6fd47471fb40e5f7353974cf9c7d65b72",
+    "reason": "Reviewed the documented Home Assistant child-device inheritance and physical-device placement without changing the room or dashboard catalog.",
+    "reviewed_at": "2026-12-10"
   },
   "home": {
     "fingerprint": "968067bdbccd3be3b94726d419f3747c0c06ba79517d8249d9d6334177b4d3b8",
@@ -20,9 +20,9 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "28d24bafb30d842e6ebfb365eb5c4f427cdfa2f2a67f61482d11dccb63f6d23e",
-    "reason": "Reviewed Newark site selection for published HA config examples and the Z-Wave backup, acceptance and rollback procedure.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "532d99120bc4ef5f2714b6201fd5dd42749878139d28300b96ef0470e90eca27",
+    "reason": "Updated HomeKit and placement lookups to inherit the parent area for ZHA child devices. Closet endpoint and scene targets remain as configured.",
+    "reviewed_at": "2026-12-10"
   },
   "maintenance": {
     "fingerprint": "a0f29549d6e2a96ea117763a4b8af554f13fedb6bda38efe132d537e30fdb083",
