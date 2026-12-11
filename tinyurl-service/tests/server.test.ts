@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { inspect } from "node:util";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { slugRegex } from "../src/slug.js";
 import { buildServer } from "../src/server.js";
@@ -183,5 +185,49 @@ describe("tinyurl-service server", () => {
     const res = await app.inject({ method: "GET", url: "//assets/styles.css" });
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("text/css");
+  });
+});
+
+describe("store failures", () => {
+  it.each([
+    ["list", "GET", "/api/urls"],
+    ["getByTarget", "POST", "/api/urls"],
+    ["create", "POST", "/api/urls"],
+    ["reset", "POST", "/api/urls/fb37rvb/reset"],
+    ["delete", "DELETE", "/api/urls/fb37rvb"],
+    ["recordHit", "GET", "/fb37rvb"],
+    ["get", "GET", "/fb37rvb"],
+  ] as const)("keeps %s errors out of logs and responses", async (operation, method, url) => {
+    const store = new InMemoryTinyUrlStore();
+    const failure = Object.assign(new Error("mongodb://fixture-user:fixture-secret@db.invalid"), {
+      code: "fixture-code",
+      cause: new Error("fixture-cause"),
+    });
+    const rejected = vi.spyOn(store, operation).mockRejectedValue(failure);
+    const app = await buildServer({ store });
+    const logs: string[] = [];
+    app.addHook("onRequest", async (_request, reply) => {
+      reply.log.error = (...args: unknown[]) => {
+        logs.push(inspect(args));
+      };
+    });
+    try {
+      const response = await app.inject({
+        method,
+        url,
+        payload:
+          operation === "getByTarget" || operation === "create"
+            ? { url: "https://example.invalid/" }
+            : undefined,
+      });
+      expect(rejected).toHaveBeenCalledOnce();
+      expect(response.statusCode).toBe(500);
+      expect(response.json().message).toBe("TinyURL storage unavailable");
+      expect(response.body).not.toMatch(/mongodb:|fixture-/);
+      expect(logs.length).toBeGreaterThan(0);
+      expect(logs.join(" ")).not.toMatch(/mongodb:|fixture-/);
+    } finally {
+      await app.close();
+    }
   });
 });

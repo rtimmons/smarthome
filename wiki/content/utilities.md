@@ -22,9 +22,13 @@ A startup log of `Failed to connect to MongoDB` gives the attempt number and
 retry limit. The final error, `Failed to connect to MongoDB after retries`, has
 the same wording for different causes. Check whether MongoDB is running and
 whether TinyURL can reach its configured service host and port. The default
-add-on hostname is `local-mongodb`. If the route works, compare the private
-database settings and grants. Keep connection strings and raw driver errors
-out of troubleshooting notes. [MongoDB add-on checks](../../mongodb/README.md#home-assistant-issues)
+add-on hostname is `local-mongodb`. Authenticated connections retry only the
+configured host. Anonymous connections can also try legacy add-on aliases.
+
+A **500** with `TinyURL storage unavailable` indicates a failed database
+operation after startup. Check connectivity, then compare the private database
+settings and grants. Keep connection strings and raw driver errors out of
+troubleshooting notes. [MongoDB add-on checks](../../mongodb/README.md#home-assistant-issues)
 
 For recovery, restore the relevant add-on/database state backup before declaring old links restored. Repository source can rebuild the service, but it cannot reconstruct all historical mappings.
 
