@@ -58,7 +58,9 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   live-operation authorization rules to every autopilot invocation.
   During timed runs, the primary agent coordinates workers, integrates results
   and routes decisions to the operator. Keep the worker pool full whenever
-  independent authorized work fits before closeout.
+  independent authorized work fits before closeout. Prefer native workers.
+  For optional local chats, follow the [helper procedure](.beads/AUTOPILOT.md#local-helper-chats).
+  A helper takes assignments only from the run leader.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
 - `Human Review` starts the [interactive decision review](.beads/HUMAN_REVIEW.md).
   `Run Human Review cop` runs only the [discovery cop](.beads/cops/human-review.md).

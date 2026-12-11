@@ -28,6 +28,82 @@ to fill spare capacity, including when the handoff is blocked or no handoff is
 active. Inspect each candidate's dependencies, scope, owner, and required
 approvals before claiming it.
 
+## Local helper chats
+
+### Decide whether to invite help
+
+For a timed run, find or create one local run task and claim it as leader.
+Record the leader actor, tracker
+path and prefix, scope, integration base, UTC start, original deadline, earlier
+work cutoff, available slots, invitations and state. Use `running`, `stopping`
+and `stopped` in its notes. On `resume` or `keep going`, reconcile that same
+run and preserve its deadline. An expired run gets closeout only.
+
+Start solo with native workers. Count independent authorized batches that
+can finish before cutoff, allowing for shared files, builds and review time.
+Use the current session's actual capacity excluding the leader. If more
+capacity would save time, recommend the smallest useful number of extra
+local chats, at most five. Keep working if fewer or none join. Never open
+helper chats automatically. Give Ryan this prompt with the run ID filled in
+once, to paste unchanged into each new local Smarthome chat.
+
+> Join Smarthome run `<run-id>` as a helper. Follow the local Beads autopilot
+> instructions. Read the run and its comments, register and wait for the
+> leader's assignment. Stop at its cutoff.
+
+### Join and work
+
+- Verify `bd where --json`, `bd show "$run"` and `bd comments "$run" --json`
+  against the expected tracker, leader, state and timing. Stop on a mismatch.
+  Register a unique stable actor, capacity and reviewer. Reconnect with that
+  actor and last event. Only the leader admits helpers. Do not count repeated
+  registrations twice. Decline excess and late joins.
+- Append events with `bd --actor "$actor" comments add "$run" "$event"`.
+  Start each with a unique `actor/sequence`, UTC timestamp and event name.
+  Serialize short reads and writes. On contention allow for hooks and retry
+  after 1, 2 and 4 seconds. Read back an uncertain write before resending.
+  Use the same ID and content, process identical repeats once and stop on a
+  conflicting repeat. Stop taking work if access fails.
+- The leader issues and revokes numbered assignments, indicating executor,
+  bead IDs, scope, worktree, base, checks and cutoff. Reserve shared outputs
+  and other conflicting resources for one batch at a time. Helpers acknowledge
+  before starting. A helper may delegate within its batch under the same rules
+  and must record its workers. Helpers never pull work from the queue.
+- Before each claim, the executor rechecks the run, latest assignment, owner
+  and readiness. Use `bd --actor "$actor" update "$id" --claim` and verify
+  ownership. Stop and report a conflict. Recheck after interruption and
+  before changing shared state. Ignore revoked or expired assignments.
+- Poll every 15 seconds when awaiting work. Leave after two minutes without
+  admission or assignment. While working, check for stop at least every
+  30 seconds and bound long calls by the remaining time. Leader and helpers
+  check in at least every two minutes. After five minutes without contact,
+  stop starting work, halt subagents and preserve unfinished work. A helper
+  cannot replace a lost leader.
+- Hand off the assignment number, owner, candidate SHA or preserved tree,
+  checks, gaps and stopped workers. Request another batch there and leave
+  the old scope alone. Once the handoff and shutdown are verified, the leader
+  can take custody for integration with
+  `bd --actor "$leader" update "$id" --if-assignee "$owner" --if-status in_progress --assignee "$leader"`.
+  Recheck ownership before closing. Never force a transfer. To reassign
+  unfinished work, first confirm the old owner and workers have stopped,
+  preserve their work, revoke the assignment and release the claim with
+  owner and status guards. Issue a new number. Silence never releases a claim.
+
+### Capacity and fallback
+
+On December 11, 2026, three fresh Desktop sessions on one trusted checkout
+ran three, four and three overlapping workers with default, four-worker and
+restored settings. Two workers sampled late in the middle trial. These results
+show how many workers ran together. Speedup remains unmeasured. A separate
+isolated rehearsal used two helper chats, one subagent and three verified
+handoffs. Extra joins, disconnection and lost leader cases were simulated.
+
+The [project setting](../.codex/config.toml) allows up to eight workers for
+new sessions when supported. Eight is a planning ceiling. Four was the
+largest tested count. Start fewer when appropriate. To return to solo
+operation, finish any active helper assignments and omit invitations. Remove
+the project worker limit and open a new chat to use the client default.
+
 ## Continuous worker pool
 
 At the start of each run check the active approval mode and apply the
@@ -96,6 +172,13 @@ operator completed the required step.
 
 Begin closeout when `stop` is requested, the timed deadline requires it, or all
 authorized work is complete or blocked.
+
+For a timed run, the leader records `stopping` and requests acknowledgements.
+Every chat enforces the original cutoff independently, even without tracker
+access. Stop subordinate workers and acknowledge shutdown with preserved work.
+Only the leader reconciles claims, routes decisions, integrates and reports.
+Record `stopped` with any missing acknowledgements and unresolved owners on
+the run task before closing it.
 
 Stop workers started for the run and reconcile their final status. Commit
 finished, validated changes and record their SHAs on the beads before handoff.
