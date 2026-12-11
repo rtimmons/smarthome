@@ -7,4 +7,12 @@ stage:
 
 # Run two Talos-timed workflows and verify all three signals and outage behavior.
 check python=talos_python:
-    "{{python}}" -B runner.py check "{{repo}}"
+    {{quote(python)}} -B runner.py check {{quote(repo)}}
+
+# Stage the ARM64 stock SigNoz images and checksummed Foundry assets.
+stage-signoz directory:
+    python3 -B signoz.py stage {{quote(directory)}}
+
+# Run the disposable database-backed benchmark using the staged assets.
+check-signoz directory python=talos_python:
+    {{quote(python)}} -B signoz.py check {{quote(directory)}} {{quote(repo)}}
