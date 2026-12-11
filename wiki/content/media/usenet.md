@@ -40,9 +40,11 @@ Radarr · Sonarr · Plex
 
 The Storage Box is the canonical home. Cloud scratch is temporary. A NAS copy is optional and deliberately selected.
 
-![Seerr provides discovery and requests. Radarr and Sonarr search through Prowlarr, send selected downloads to SAB, then import to the Storage Box. Eweka supplies SAB. The Storage Box feeds both Plex Remote and optional verified NAS copies for Plex NAS.](../../assets/ecosystem.svg)
+![A Seerr request reaches Radarr or Sonarr. Arr searches through Prowlarr, sends a download to SAB, and imports the completed files to the Storage Box. Plex Remote reads there, Plex NAS uses verified copies, and Filex takes read-only copies into separate staging.](wiki-diagram:media-workflow)
 
-Start in Seerr for discovery and requests. Arr owns the request from search to cleanup. Prowlarr supplies indexer access; its direct downloading is disabled. Both remote playback and selected NAS copies read from the Storage Box.
+Start in Seerr for discovery and requests. Arr owns the request from search to cleanup. Prowlarr supplies indexer access and SAB fetches articles from Eweka. Plex Remote reads from the Storage Box, and optional verified copies feed Plex NAS. Filex can copy from the Storage Box into either of its staging areas. The [Filex staging rules](../../../usenet-infra/docs/filex.md#transfer-and-deletion-behavior) protect the canonical files.
+
+[Native media workflow](../../../usenet-infra/docs/native-media.md) · [Find the stuck step](#troubleshooting)
 
 <a id="shortcuts"></a>
 

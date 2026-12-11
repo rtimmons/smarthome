@@ -6,13 +6,25 @@ Use [TinyURL management](https://tinyurl.home.rytim.com/) with Ryan’s Authelia
 
 `tinyurl-service` maps short links to their destinations. MongoDB stores persistent mappings; it is a dependency, not a user-facing website. An HTTP service restart cannot recover missing database data.
 
-![The browser opens a short link. TinyURL records the visit in MongoDB and redirects the browser to the stored destination.](wiki-diagram:short-link)
+![TinyURL opens its MongoDB store before serving short links. Once it connects, short links look up the destination and record visits. If startup retries fail, check the MongoDB add-on and its route from TinyURL.](wiki-diagram:short-link)
+
+[TinyURL database settings](../../tinyurl-service/README.md#configuration) · [Check a startup failure](#if-tinyurl-cannot-start)
 
 A **302** means TinyURL found the destination. If the next page fails, check that destination. A **404** from TinyURL can mean an invalid or reserved code, or a missing mapping. When the visit update returns no record, TinyURL checks the mapping once more before returning a 404.
 
 Use short links through the applications that create them. If a link fails, separate an unavailable TinyURL service from a missing or invalid mapping, then check database connectivity. The manifest declares host port 27017, so add-on-only isolation cannot be assumed. Inspect the actual mapping and network rules; do not broaden access as a troubleshooting shortcut.
 
 Configuration belongs to the respective add-on manifests and service sources. Local development ports do not establish production exposure. Keep database credentials in the existing private configuration stores.
+
+### If TinyURL cannot start
+
+A startup log of `Failed to connect to MongoDB` gives the attempt number and
+retry limit. The final error, `Failed to connect to MongoDB after retries`, has
+the same wording for different causes. Check whether MongoDB is running and
+whether TinyURL can reach its configured service host and port. The default
+add-on hostname is `local-mongodb`. If the route works, compare the private
+database settings and grants. Keep connection strings and raw driver errors
+out of troubleshooting notes. [MongoDB add-on checks](../../mongodb/README.md#home-assistant-issues)
 
 For recovery, restore the relevant add-on/database state backup before declaring old links restored. Repository source can rebuild the service, but it cannot reconstruct all historical mappings.
 

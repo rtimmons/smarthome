@@ -1,8 +1,8 @@
 {
   "audio": {
-    "fingerprint": "9f85bafbb195306de1fb2436b4295a476c9cd67be5f923fbbc407746c7d61473",
-    "reason": "Sonos API setup, tests, builds and development run on the existing workspace Node pin.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "8441839fa8f9af1144e17809dded3e4fcc07e568bb90719786d3e841ebe4f28a",
+    "reason": "Compared the grouping diagram with the live snapshot contract, group-all partial reporting and the disabled rollback manifest.",
+    "reviewed_at": "2026-12-11"
   },
   "dashboard": {
     "fingerprint": "c2098dfaf6371bc4b756232b64b3e48e43c47a202f77c232c9915d10cdbbd82e",
@@ -15,9 +15,9 @@
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
-    "fingerprint": "6a7d61a2bc587ca5e29de2688f738900109f22ad9f9a17d46c08f5c34edfbb77",
-    "reason": "Document authenticated scoped Newark backup recovery and Nest reauthorization.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "07f5884addf18bc6251b4a37bd007f207dd9501174340561747264a162c09edd",
+    "reason": "Checked reconnect behavior against the automation triggers and confirmed the per-cabinet heating overrun rule in the package.",
+    "reviewed_at": "2026-12-11"
   },
   "lighting": {
     "fingerprint": "5b1684704c30587fd02d43758a99ae558921736d6818dbee0e178eb910747e22",
@@ -30,8 +30,8 @@
     "reviewed_at": "2026-12-11"
   },
   "media": {
-    "fingerprint": "48361cc7e731f2cda75cece97dedb9fad72b5231dc0c03c1fae34f2cf7455976",
-    "reason": "Link scheduled NAS settings archive and QTS export health to the private Home Assistant notification panel via the Usenet backup module.",
+    "fingerprint": "f6bd613bc9cdebce8f791d96c171c69cb78951a657a1ddb810975becd42450eb",
+    "reason": "Compared the acquisition and playback paths with the native media, selective NAS copy and separate Filex transfer runbooks.",
     "reviewed_at": "2026-12-11"
   },
   "network": {
@@ -40,13 +40,13 @@
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "d09dbe767a4df01b0cfe7c197a15a0cbc78664af9482f8585664575ab2c88448",
-    "reason": "Checked the print pair validation, wrap first dispatch and stop on error against the label review route and printer guide.",
+    "fingerprint": "a90ff6ad2783147803101dc85a071fd7dec0f7b57d79931229e5558b90a7d3ba",
+    "reason": "Checked current Home Assistant ingress, preview-only actions and one-shot pair dispatch against the private printer source.",
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "ed19cf377929890e0f76899ade1551ecb5dc7c2fadca15ef6ce0497a109b3180",
-    "reason": "Checked the browser redirect sequence, hit update and missing mapping fallback against the TinyURL handler and MongoDB store.",
+    "fingerprint": "0eeb3f499b9e78711b2415cf2427565c7e05bf220c2b5a88a64f2e3bd7243ff4",
+    "reason": "Checked the startup dependency, sanitized retry errors and stored short-link redirect path against TinyURL and MongoDB source.",
     "reviewed_at": "2026-12-11"
   }
 }

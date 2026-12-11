@@ -1,5 +1,5 @@
-sequenceDiagram
-    Browser->>TinyURL: Open link
-    TinyURL->>MongoDB: Record hit
-    MongoDB-->>TinyURL: Target
-    TinyURL-->>Browser: 302 redirect
+flowchart TD
+    A[TinyURL starts] --> B{MongoDB connected?}
+    B -->|Yes| C[Look up short link]
+    C -->|Found| D[Record visit and redirect]
+    B -->|Retries fail| F[Check database and route]

@@ -92,6 +92,18 @@
         "docs/sonos/routing-guide.md",
         "docs/sonos/ha-migration-validation.md",
         "docs/plan-replace-sonos-node-api.md"
+      ],
+      "diagrams": [
+        {
+          "id": "sonos-grouping",
+          "page": "wiki/content/audio.md",
+          "sources": [
+            "docs/sonos/routing-guide.md",
+            "sonos-api/src/server/sonos-operation-queue.ts",
+            "sonos-api/src/server/home-assistant-sonos-actions.ts",
+            "node-sonos-http-api/addon.yaml"
+          ]
+        }
       ]
     },
     {
@@ -112,6 +124,17 @@
       "runbooks": [
         "docs/operations/nest-integration.md",
         "docs/operations/esphome-fancontrollers.md"
+      ],
+      "diagrams": [
+        {
+          "id": "fan-reconciliation",
+          "page": "wiki/content/integrations.md",
+          "sources": [
+            "docs/operations/esphome-fancontrollers.md",
+            "new-hass-configs/manual/automations.yaml",
+            "new-hass-configs/packages/living_room_heat_pump_fans.yaml"
+          ]
+        }
       ]
     },
     {
@@ -147,7 +170,8 @@
           "page": "wiki/content/printing.md",
           "sources": [
             "printer/README.md",
-            "printer/src/printer_service/review_routes.py"
+            "printer/src/printer_service/review_routes.py",
+            "printer/src/printer_service/app.py"
           ]
         }
       ]
@@ -183,7 +207,9 @@
           "page": "wiki/content/utilities.md",
           "sources": [
             "tinyurl-service/src/server.ts",
-            "tinyurl-service/src/stores/mongoStore.ts"
+            "tinyurl-service/src/stores/mongoStore.ts",
+            "tinyurl-service/README.md",
+            "mongodb/README.md"
           ]
         }
       ]
@@ -247,6 +273,17 @@
         "usenet-infra/docs/validation.md",
         "usenet-infra/docs/jellyfin-trial.md",
         "usenet-infra/docs/security-findings.md"
+      ],
+      "diagrams": [
+        {
+          "id": "media-workflow",
+          "page": "wiki/content/media/usenet.md",
+          "sources": [
+            "usenet-infra/docs/native-media.md",
+            "usenet-infra/docs/nas-plex-layout.md",
+            "usenet-infra/docs/filex.md"
+          ]
+        }
       ]
     },
     {
