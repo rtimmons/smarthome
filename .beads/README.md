@@ -11,3 +11,14 @@ bd show <id>
 Linked Git worktrees of a prepared checkout use its tracker. A separate clone needs its own `just beads-init`. Serialize tracker calls if parallel workers encounter embedded-store contention. The database is included in new encrypted workstation snapshots. Keep Beads idle while taking a snapshot. See [workstation recovery](../docs/setup/disposable-checkout.md) for backup and restore.
 
 Issue and memory data stay local. Automatic export, staging, Dolt sync, and Beads-managed Git hooks are disabled. Native Codex lifecycle hooks load [startup context](PRIME.md) when the session trusts the project hooks. The [workflow](WORKFLOW.md) covers scoped tasks, and [autopilot](AUTOPILOT.md) covers `start`, `resume`, `keep going`, and `stop`. Root [repository policy](../AGENTS.md) governs Git writes and live operations.
+
+## Review decisions
+
+Say [`Human Review`](HUMAN_REVIEW.md) to work through decisions on unassigned
+open or blocked beads. Answer up to three related questions at a time, type
+a question of your own or choose **Skip** for this session. The coordinator
+records answers across affected beads and queues agreed work for later.
+
+Say [`Run Human Review cop`](cops/human-review.md) to check whether a conversation
+could unblock important work or prevent costly rework. The cop recommends a
+review and queues one P0 task when warranted. `Run Cops` includes this check.
