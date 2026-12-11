@@ -1,0 +1,5 @@
+flowchart TD
+    A[HBS versioned backup] --> B[Read run result and skips]
+    B --> C[Read integrity result]
+    B --> D[Restore selected version]
+    D --> E[Compare recovered data]

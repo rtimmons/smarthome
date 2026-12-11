@@ -1,0 +1,6 @@
+flowchart TD
+    A[Weekly QTS export] --> B[8-day source check]
+    A --> C[Daily settings archive]
+    B -->|Stale| D[Check active scheduler]
+    C --> E[Verify off-host readback]
+    E --> F[Test independent restore]

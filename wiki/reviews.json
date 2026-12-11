@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "edec52cfd2e6185c34547fef54465bc1260014a9451176471d6c47489a1235f6",
-    "reason": "Reviewed ownership of both site diagrams, the guarded activation and recovery procedures, and the new Dashboard, Rooms and Lighting diagrams against the combined source catalog.",
+    "fingerprint": "f85f1483cb30526f4ea4f0d03028f6b0f7a7b3f42f1f37257c399874ea1b757f",
+    "reason": "Checked the deployment and publication diagrams, QTS export and archive thresholds, HBS integrity schedules and independent restore evidence against the combined guide and committed module sources.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
