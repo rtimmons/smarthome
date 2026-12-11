@@ -36,6 +36,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /ha-local-addon-kit/templates/ha-addon
+      - /home-proxy
       - /mongodb
     schedule:
       interval: weekly
