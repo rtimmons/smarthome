@@ -23,7 +23,7 @@ Tiny URL management add-on with a simple web UI and REST API. Create short links
 ## Configuration
 
 - `mongodb_url` (option / env `MONGODB_URL`): MongoDB connection string  
-  Default: `mongodb://local-mongodb:27017/tinyurl`. On startup the service also tries the Supervisor FQDN and legacy add-on hostnames so existing saved options continue to work.
+  Default: `mongodb://local-mongodb:27017/tinyurl`. For anonymous single-host connections the service also tries the Supervisor FQDN and legacy add-on hostnames. Authenticated retries use only the configured host. Check that hostname before enabling credentials.
 - `public_base_url` (option / env `PUBLIC_BASE_URL`): External base URL to use when copying short links (e.g., `http://homeassistant.local:4100`). If empty, the UI will fall back to `http://<hostname>:4100`.
 
 ## Local development

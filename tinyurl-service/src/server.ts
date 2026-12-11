@@ -43,6 +43,16 @@ const MONGO_HOST_FALLBACKS = [
   "mongodb",
 ];
 
+// Fastify logs thrown errors and sends their messages to the caller. Keep
+// driver messages, error codes and nested causes inside the storage boundary.
+async function callStore<T>(operation: () => Promise<T>): Promise<T> {
+  try {
+    return await operation();
+  } catch {
+    throw new Error("TinyURL storage unavailable");
+  }
+}
+
 function toResponse(entry: TinyUrl) {
   return {
     slug: entry.slug,
@@ -122,7 +132,7 @@ export async function buildServer(options?: BuildOptions) {
       },
     },
     async () => {
-      const urls = await store.list();
+      const urls = await callStore(() => store.list());
       return urls.map(toResponse);
     },
   );
@@ -142,11 +152,11 @@ export async function buildServer(options?: BuildOptions) {
     },
     async (request, reply) => {
       const { url } = request.body;
-      const existing = await store.getByTarget(url);
+      const existing = await callStore(() => store.getByTarget(url));
       if (existing) {
         return reply.code(200).send(toResponse(existing));
       }
-      const created = await store.create(url);
+      const created = await callStore(() => store.create(url));
       return reply.code(201).send(toResponse(created));
     },
   );
@@ -164,7 +174,7 @@ export async function buildServer(options?: BuildOptions) {
     },
     async (request, reply) => {
       const { slug } = request.params;
-      const reset = await store.reset(slug);
+      const reset = await callStore(() => store.reset(slug));
       if (!reset) {
         return reply.code(404).send({ error: "Not found" });
       }
@@ -185,7 +195,7 @@ export async function buildServer(options?: BuildOptions) {
     },
     async (request, reply) => {
       const { slug } = request.params;
-      const deleted = await store.delete(slug);
+      const deleted = await callStore(() => store.delete(slug));
       if (!deleted) {
         return reply.code(404).send({ error: "Not found" });
       }
@@ -226,13 +236,13 @@ async function handleRedirect(slug: string, store: TinyUrlStore, reply: FastifyR
     return reply.code(404).send({ error: "Not found" });
   }
 
-  const updated = await store.recordHit(slug, new Date());
+  const updated = await callStore(() => store.recordHit(slug, new Date()));
   if (updated) {
     return reply.redirect(updated.target, 302);
   }
 
   // Fallback: redirect even if the hit wasn't recorded (e.g., store bug) as long as the slug exists.
-  const existing = await store.get(slug);
+  const existing = await callStore(() => store.get(slug));
   if (existing) {
     return reply.redirect(existing.target, 302);
   }
@@ -269,25 +279,27 @@ async function createStoreWithRetry(
 }
 
 function expandMongoUrls(url: string): string[] {
-  const urls = new Set<string>();
+  // Never forward credentials to a different hostname. Authentication can
+  // come from connection options even when the URI contains no userinfo.
+  const match = url.match(/^mongodb:\/\/([a-zA-Z0-9_.-]+)(:[0-9]+)?(\/.*)?$/);
+  if (!match) return [url];
+  const [, host, port = "", rest = ""] = match;
+  const query = rest.indexOf("?");
+  if (query !== -1) {
+    for (const key of new URLSearchParams(rest.slice(query)).keys()) {
+      if (/^(auth|tlsCertificateKeyFile|proxyUsername|proxyPassword|passphrase)/i.test(key))
+        return [url];
+    }
+  }
 
-  // Only attempt host fallbacks for single-host URLs of the form mongodb://[auth@]host[:port]/...
-  const match = url.match(/^mongodb:\/\/([^@]+@)?([^/:]+)(:[0-9]+)?(\/.*)?$/);
-  if (match) {
-    const auth = match[1] ?? "";
-    const host = match[2];
-    const port = match[3] ?? "";
-    const rest = match[4] ?? "";
-    // Existing add-on options may contain a legacy hostname. Prefer the
-    // Supervisor-advertised canonical hostname before trying those aliases.
-    if (!MONGO_HOST_FALLBACKS.includes(host)) {
-      urls.add(url);
-    }
-    for (const candidateHost of MONGO_HOST_FALLBACKS) {
-      urls.add(`mongodb://${auth}${candidateHost}${port}${rest}`);
-    }
-  } else {
+  const urls = new Set<string>();
+  // Existing add-on options may contain a legacy hostname. Prefer the
+  // Supervisor-advertised canonical hostname before trying those aliases.
+  if (!MONGO_HOST_FALLBACKS.includes(host)) {
     urls.add(url);
+  }
+  for (const candidateHost of MONGO_HOST_FALLBACKS) {
+    urls.add(`mongodb://${candidateHost}${port}${rest}`);
   }
 
   return Array.from(urls);
