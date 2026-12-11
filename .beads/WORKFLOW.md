@@ -89,12 +89,21 @@ A cop is a cold sub-agent task, script, or prompt that looks for actionable work
 - [Runbook cop](cops/runbook.md) checks Home Assistant runbooks against the current root Justfile and site registry.
 - [Version and update coverage cop](cops/version-and-update-coverage.md) checks supported versions, applicable advisories, and update ownership for repository and module pins.
 - [Deployment and configuration drift cop](cops/deployment-and-configuration-drift.md) compares intended settings with dated deployment and recovery evidence for Newark, Lehigh, and hosted services.
+- [Beads and harness cop](cops/beads-and-harness.md) checks how Codex and Beads worked together and recommends changes from recent outcomes and upstream developments.
+
+Say `Audit Beads and harness workflows` to run just the Beads and harness cop. Use
+`Beads and harness` in its run title so the next audit can find it. Pass the
+coordinator's model, effort and effective reviewer when available. Include
+the audit summary and coverage window in the run bead's closing notes.
 
 ### Schedule or run a cop
 
 When asked to schedule a run, reuse or create a `task` labeled `cop-run`. Record the cop name, prompt path, and requested scope and timing. Use `--defer` for the earliest start, `--due` for a requested deadline, and a dependency for a requested prerequisite. For example, `Schedule the runbook cop for next Monday` queues a run with `--defer 'next monday'`. The bead becomes eligible for normal queue selection when ready. When an authorized queue selects it, follow the same procedure as a direct invocation.
 
 For each selected cop, reuse and claim its ready run bead or create and claim one for a direct run. Give the cop the checkout and revision to inspect, its prompt, the run bead ID, and any scope from the request. Use the current committed revision by default. For a prompt-based cop, start a fresh sub-agent without inherited chat history. The worker reads the repository instructions and uses its own Beads actor. Keep calls to the embedded tracker from overlapping if it is contended.
+
+When there are more cops than available worker slots, dispatch the remaining
+prompts as slots open. Account for every selected cop at handoff.
 
 Each cop files actionable findings as open, unassigned beads labeled `cop-finding` with a `discovered-from` link to its run bead (`--deps discovered-from:<run-id>`). Include the evidence, impact, and a concrete acceptance check. Search Beads first and return existing IDs with supporting evidence when they already cover the work. The cop reports new and existing bead IDs, coverage, and any gaps. Its workspace writes are limited to filing findings in Beads.
 

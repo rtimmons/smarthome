@@ -60,6 +60,9 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   and routes decisions to the operator. Keep the worker pool full whenever
   independent authorized work fits before closeout.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
+- `Audit Beads and harness workflows` runs only the [Beads and harness cop](.beads/cops/beads-and-harness.md)
+  through that workflow. Review recent outcomes, model and effort choices,
+  permissions and new capabilities. Propose improvements without applying them.
 - Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
 
 ## Paired printer repository and private infrastructure modules
