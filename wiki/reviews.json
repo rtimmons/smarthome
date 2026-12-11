@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "c475126e0cbf5ae774ee442366659d9c2fd4ebdfb1cccc4304b6c5ff0bf69188",
-    "reason": "Check browser MFA, domain and native login routes, local fallbacks and diagram sources against the December 11 inventory and restore.",
+    "fingerprint": "2c536edf407ad3762dbaecb3f9dc259c7ba29db838372f83a4cbaad1d0b5e6c5",
+    "reason": "Compared the sign-in diagram, retained native and emergency paths and browser policies with the authenticated configuration and the twelve anonymous Newark HTTPS checks.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

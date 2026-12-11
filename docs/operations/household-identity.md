@@ -434,6 +434,27 @@ without starting a transfer.
 | Newark app APIs | Sonos API uses the Supervisor token for HA. The [snapshot service](../../snapshot-service/README.md) relies on network access. Keep direct listeners separate from browser MFA. NAS and cloud status notifications use distinct private [NAS](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications) and [Seerr](../../usenet-infra/docs/native-media.md#seerr-recovery-reporting) webhooks. Restore each sender and receiver together. |
 | [MongoDB](../../mongodb/README.md#read-only-check-from-the-newark-trusted-lan) | Printer and TinyURL use the internal app address. Newark read anonymous metadata on December 9. Separate collection-scoped SCRAM-SHA-256 accounts passed isolated tests only. Inventory all clients and rehearse cold recovery before an approved cutover that preserves Newark LAN access. |
 
+#### December 11 scope and route checks
+
+The owner chose to retain site-local HA sign-in, native SMB and media logins,
+separate service credentials, trusted kiosks and local recovery entrances.
+Keep the existing browser MFA and group restrictions. This decision leaves
+current grants unchanged.
+
+At 16:32 Eastern a Newark client passed the shared site checks. All twelve
+HTTPS names resolved to the registered proxy and passed TLS verification.
+With no credentials or cookies, the nine protected application URLs above
+returned a 302 to Authelia. The Authelia entrance and Forgejo login page
+returned 200. Jellyfin's `/Users/Me` returned its native 401 challenge.
+
+The protected backup's Authelia configuration matched the verified vault.
+The default action was deny. Dashboard, Printer, TinyURL, Wiki and Catalog
+required Ryan and two factors. The other four proxy routes required
+`arr-users` and two factors. Forgejo's OIDC policy required `git-users`
+and two factors, and Catalog's client policy repeated its owner-only MFA
+check. The saved roster placed only Ryan in those two groups. These checks
+establish the route and policy. They leave real client sessions untested.
+
 #### Acceptance still needed
 
 * **Household owner and application operators.** The [December 7 proxy checks](service-hostnames.md#december-7-proxy-checks)
@@ -442,8 +463,7 @@ without starting a transfer.
   confirmed the six direct Newark ports were blocked from Lehigh. On each
   intended client, verify an allowed sign-in, expected denial, MFA where
   required, original account permissions, sign-out and recovery login before
-  removing any existing path. Record explicit owner decisions for exceptions.
-  Preserve playback, service API keys, kiosks and local administration.
+  considering any migration. Preserve the approved exceptions above.
 * **NAS and directory operators.** On actual Newark and Lehigh clients, record
   the negotiated authentication method, an allowed encrypted SMB tree connect
   and a restricted-share denial after authentication. Do not enumerate files.
