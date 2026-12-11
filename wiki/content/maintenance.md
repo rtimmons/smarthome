@@ -1,5 +1,7 @@
 # Maintenance and recovery
 
+[Recover household sign-in](#recover-household-sign-in) · [Choose a backup](#choose-the-recovery-scope)
+
 ## Work from the repository
 
 Choose [Home Assistant by site](index.md#home-assistant-by-site) before changing configuration.
@@ -94,12 +96,17 @@ Run `just beads-init` on first use or after cleaning or restoring a checkout.
 The Beads tracker stays in the private workstation tree and is covered by new
 encrypted snapshots. Keep Beads idle while capturing a snapshot.
 
-The [household directory and SSO runbook](../../docs/operations/household-identity.md)
-adds separate AD, Authelia and ACME state. `just usenet identity backup` verifies
-an isolated directory restore before encrypting its archive off the NAS;
-`just usenet identity seal` captures controller configuration and private CA
-material. HA add-on backups must also preserve MFA enrollments and certificate
-account keys. Rebuilding a checkout alone cannot recover later server state.
+## Recover household sign-in
+
+Start with the [sign-in lookup](network.md#which-sign-in-should-i-use).
+If SMB and browser sign-in both fail, keep an existing local administrator
+session open and follow the [directory outage checks](../../docs/operations/household-identity.md#if-directory-backed-sign-in-fails).
+
+A restored checkout alone cannot recover the directory, MFA enrollments
+or certificate keys. Follow the [isolated restore procedure](../../docs/operations/household-identity.md#restore-the-identity-apps-in-isolation)
+for the protected identity apps and SSL folder. The [December 11 recovery check](../../docs/operations/household-identity.md#december-11-2026-recovery-check)
+used a manual off-host copy. Recurring off-host delivery and expiry alerts
+still need verification.
 
 ## Keep explanations with changes
 

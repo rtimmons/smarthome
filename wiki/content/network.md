@@ -12,6 +12,8 @@ The Newark Cloud Gateway Max at `192.168.1.1` provides routing and UniFi managem
 The USG and Cloud Key are retired and disconnected; their configurations and
 encrypted backups remain available for rollback.
 
+[Choose the right sign-in](#which-sign-in-should-i-use) · [Several services are down](#when-several-sign-ins-fail)
+
 ## Find this guide
 
 Open [the authenticated HTTPS wiki](https://wiki.home.rytim.com/).
@@ -57,39 +59,58 @@ public or encrypted DNS overrides may bypass the household shortcut. See
 
 ## Household sign-in rollout
 
-The `SMARTHOME` AD directory runs on Home Assistant at `192.168.1.10` and uses
-`ad.home.arpa`. Both household resolvers forward that subtree to the directory.
-The gateway also forwards `home.rytim.com` to both resolvers for private browser
-addresses. These names use Let's Encrypt certificates; client devices do not
-need a new root certificate. `.home.arpa` remains the local discovery namespace.
+### Which sign-in should I use?
 
-Authelia runs on Home Assistant at
-[the sign-in portal](https://auth.home.rytim.com), with verified public HTTPS.
-QNAP has joined the directory; household share grants passed encrypted SMB read,
-write and denial checks. Gmail SMTP delivered the enrollment email, and Ryan
-confirmed OTP enrollment. Forgejo's native OIDC account link and fresh sign-in
-passed. Arr/SAB browser entrances now use the Authelia MFA proxy; Prowlarr uses
-External authentication and native API keys remain unchanged. Catalog has an
-outer MFA gate plus native OAuth. The user confirmed all four Arr/SAB browser
-entrances and Catalog OAuth sign-in with visible operator actions on October 25,
-2026. No search, download or transfer was started. Jellyfin uses verified AD-backed LDAPS
-with the existing account; its playback APIs have no browser MFA redirect.
-The directory moved from the NAS to HA with its existing identity;
-QNAP's machine trust and both household logins passed. Follow the dated
-[identity rollout and recovery record](../../docs/operations/household-identity.md)
-for current status and the separate human enrollment steps.
+- **[Forgejo](https://git.home.rytim.com/)** uses Authelia through OpenID Connect
+  (OIDC). Choose the existing linked account. You need `git-users` and
+  multi-factor authentication (MFA). For a failed code prompt, follow the
+  [OTP checks](../../docs/operations/household-identity.md#forgejo-sign-in-stops-at-the-authelia-otp-form).
+  Git over SSH still uses repository keys.
+- **[Radarr](https://radarr.home.rytim.com/radarr/), [Sonarr](https://sonarr.home.rytim.com/sonarr/),
+  [Prowlarr](https://prowlarr.home.rytim.com/) and [SABnzbd](https://sabnzbd.home.rytim.com/)**
+  require `arr-users` and MFA. Newark's proxy asks Authelia to authorize
+  each request (forward-auth). If only these apps fail after sign-in, check
+  the [cloud gateway](../../docs/operations/household-identity.md#arr-browser-gateway).
+  It uses a separate machine credential. Internal clients keep their API keys.
+- **Dashboard, [Printer](https://printer.home.rytim.com/),
+  [TinyURL](https://tinyurl.home.rytim.com/) and this wiki** require Ryan's
+  MFA on HTTPS. [Catalog](https://catalog.home.rytim.com/) adds its own OAuth
+  check before showing operator actions. [Home Assistant](index.md#home-assistant-by-site)
+  and its sidebar apps use the selected site's own login.
+- **NAS files** use your household domain account over SMB. If one share
+  fails, check [group and share permissions](../../docs/operations/household-identity.md#directory-grants-and-account-ownership).
+  Check domain trust if every share fails.
+- **[Jellyfin](https://jellyfin.home.rytim.com/) and [Moonfin](https://jellyfin.home.rytim.com/Moonfin/Web/)**
+  use Ryan's existing Jellyfin profile and directory password. Check the
+  [profile link](../../docs/operations/household-identity.md#jellyfin-and-moonfin-directory-login-october-24-2026)
+  and keep the original account. [Plex](http://plex.home.arpa/) and
+  [Seerr](http://seerr.home.arpa/) retain Plex sign-in. Moonfin requests
+  use a separate [restricted Seerr account](../../usenet-infra/docs/seerr.md).
 
-The [service hostname inventory](../../docs/operations/service-hostnames.md)
-lists explicit routes for [Jellyfin](https://jellyfin.home.rytim.com/),
-[Moonfin](https://jellyfin.home.rytim.com/Moonfin/Web/), [Plex](http://plex.home.arpa/),
-[Seerr](http://seerr.home.arpa/), [Radarr](https://radarr.home.rytim.com/),
-[Sonarr](https://sonarr.home.rytim.com/), [Prowlarr](https://prowlarr.home.rytim.com/),
-[SABnzbd](https://sabnzbd.home.rytim.com/), [catalog](https://catalog.home.rytim.com/),
-[printer](https://printer.home.rytim.com/) and [TinyURL](https://tinyurl.home.rytim.com/).
-Retained HTTP, direct-port and recovery routes have separate access controls;
-these HTTPS entrances do not make SSO universal network enforcement. The Arr names reach the
-active cloud stack; Moonfin uses the same Jellyfin server. `ha.home.arpa` is
-still deferred.
+### When several sign-ins fail
+
+Newark hosts Active Directory (AD) and [Authelia](https://auth.home.rytim.com/).
+Authelia and Jellyfin each have a separate read-only directory account.
+Both check the server certificate over encrypted LDAP (LDAPS). QNAP checks
+domain membership independently of the browser.
+
+![Browsers use OIDC or forward-auth with Authelia MFA. SMB clients use QNAP. Both paths depend on Samba AD. Keep local administrator access if AD fails.](wiki-diagram:household-sign-in)
+
+1. **Name or certificate error.** Check the [site's private DNS](../../docs/operations/home-dns.md#cabin-lehigh-access)
+   and [HTTPS certificate](../../docs/operations/household-identity.md#names-and-certificate-trust)
+   before entering a password. If DNS is down, open the
+   [direct NAS wiki](http://192.168.1.66/) on the trusted LAN.
+2. **SMB and browser logins both fail.** Keep a local HA or NAS administrator
+   session open. Follow the [directory outage checks](../../docs/operations/household-identity.md#if-directory-backed-sign-in-fails)
+   for Newark's directory route, LDAP and Kerberos discovery, LDAPS and NAS
+   trust. Leave the retired NAS directory stopped.
+
+The [December 11, 2026 inventory](../../docs/operations/household-identity.md#sign-in-inventory-december-11-2026)
+and [isolated restore](../../docs/operations/household-identity.md#december-11-2026-recovery-check)
+document the verified paths. [Client acceptance](../../docs/operations/household-identity.md#acceptance-still-needed)
+remains open, including native SMB access and denial from both sites.
+See [service hostnames](../../docs/operations/service-hostnames.md) for retained
+LAN routes and [Maintenance](maintenance.md#recover-household-sign-in) for recovery.
 
 ## Restricted printing and recovery
 

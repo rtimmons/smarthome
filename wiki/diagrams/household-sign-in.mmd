@@ -1,0 +1,6 @@
+flowchart TD
+    A[Browser] -->|OIDC or proxy| B[Authelia MFA]
+    B -->|LDAPS| C[Samba AD]
+    D[SMB client] --> F[QNAP]
+    F --> C
+    C -->|If AD fails| G[Local admin]

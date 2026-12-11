@@ -284,6 +284,18 @@
         "docs/operations/service-hostnames.md",
         "network-infra/unifi-mcp/README.md",
         "usenet-infra/docs/lan-ui.md"
+      ],
+      "diagrams": [
+        {
+          "id": "household-sign-in",
+          "page": "wiki/content/network.md",
+          "sources": [
+            "docs/operations/household-identity.md",
+            "home-proxy/Caddyfile",
+            "identity-infra/render_authelia.py",
+            "directory-route/route.py"
+          ]
+        }
       ]
     },
     {
