@@ -191,7 +191,11 @@ Deployment verifies bindings,
 container health, release mount, and HTTP content. A failed candidate restores
 the previous runtime and environment; a failed first deployment stops only the
 wiki. `just wiki-rollback` restores the retained previous release after acceptance.
-Keep accepted and previous releases until the rollback window has passed.
+Each release selects its own versioned local Caddy image from its Compose
+file. The publisher checks that exact image, builds it from the release's
+Dockerfile if it is missing, and validates Caddy before starting it. Keep the
+accepted and previous releases and their local images until the rollback window
+has passed.
 
 The source is covered by checkout backup. Runtime configuration and the retained
 release pointers live under the existing NAS application backup root. Restore

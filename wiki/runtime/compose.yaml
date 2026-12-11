@@ -2,7 +2,7 @@ name: usenet-wiki
 
 services:
   wiki:
-    image: usenet-wiki:caddy-2.11.4-nonroot
+    image: usenet-wiki:caddy-2.11.9-nonroot
     build:
       context: .
       dockerfile: Dockerfile
