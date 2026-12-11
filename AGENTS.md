@@ -10,6 +10,14 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   Preserve the separate master `~/.config/smarthome/recovery.agekey`; see
   `docs/setup/disposable-checkout.md`. Never clean the external state directory.
 - Default to `just` recipes and the provided env wrappers (`.venv`, `nvm`) instead of ad-hoc commands.
+- Ryan authorizes read-only commands and already-committed `just` recipes
+  for the requested work without another confirmation. Check the recipe and
+  its imports against `HEAD` in the owning repositories. This permission
+  covers running the command. Separate approvals for live changes, publishing
+  and operator-only steps still apply.
+- Use the sandbox first. For uv-based checks that need a writable cache,
+  run from the workspace root with `UV_CACHE_DIR="$PWD/build/wiki/uv-cache"`.
+  Reuse approved command prefixes when escalation is necessary.
 - You start in a sandbox. Authorized Beads-tracked work carries standing
   permission to stage its scoped changes and create signed commits, including
   the Git locks those operations take. Ask before taking a Git lock outside
