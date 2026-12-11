@@ -1,6 +1,6 @@
 # Rooms and device locations
 
-Start with the [room-by-room catalog](wiki-reference:rooms). It shows each physical device's area, its identifying entity, the dashboard's speaker/lighting/temperature mapping, and presets that reach across room boundaries. Expand a room's controls and helpers to find its scripts, scenes, automations and intent helpers. Wiki search also finds exact entity IDs. The [lighting catalog](wiki-reference:devices) adds logical names, hardware models and power protections.
+Start with the [Newark room catalog](wiki-reference:rooms). It shows each physical device's area, its identifying entity, the dashboard's speaker/lighting/temperature mapping, and presets that reach across room boundaries. Expand a room's controls and helpers to find its scripts, scenes, automations and intent helpers. Wiki search also finds exact entity IDs. The [lighting catalog](wiki-reference:devices) adds logical names, hardware models and power protections.
 
 ## How room assignments work
 

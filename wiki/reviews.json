@@ -5,14 +5,14 @@
     "reviewed_at": "2026-12-09"
   },
   "dashboard": {
-    "fingerprint": "d44b36ef01ef612d7e01443eef218c7fa80525d0dd1987ed29d4969d80b8ba6b",
-    "reason": "Review the unchanged scene coverage against canonical generated script keys in a cold checkout.",
-    "reviewed_at": "2026-12-10"
+    "fingerprint": "c2098dfaf6371bc4b756232b64b3e48e43c47a202f77c232c9915d10cdbbd82e",
+    "reason": "Clarify that the dashboard and room catalog control Newark even when opened from Lehigh.",
+    "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "968067bdbccd3be3b94726d419f3747c0c06ba79517d8249d9d6334177b4d3b8",
-    "reason": "Reviewed the explicit Newark deployment command in the workspace guide.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "092737acc50ff0c2bec0e4ace0ecb74a1a47d273735019939cfedd6eb9a4f9c7",
+    "reason": "Select each Home Assistant by its registered name and HTTP origin, and pair a cabin device from the Lehigh entry.",
+    "reviewed_at": "2026-12-11"
   },
   "integrations": {
     "fingerprint": "6a7d61a2bc587ca5e29de2688f738900109f22ad9f9a17d46c08f5c34edfbb77",
@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "532d99120bc4ef5f2714b6201fd5dd42749878139d28300b96ef0470e90eca27",
-    "reason": "Updated HomeKit and placement lookups to inherit the parent area for ZHA child devices. Closet endpoint and scene targets remain as configured.",
-    "reviewed_at": "2026-12-10"
+    "fingerprint": "5b1684704c30587fd02d43758a99ae558921736d6818dbee0e178eb910747e22",
+    "reason": "Keep scene and Assist controls scoped to Newark and link the separate Lehigh pairing guide.",
+    "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "02976ea9cd9d8dd5aa1be7714dc5e8d9658583002fa3a751716cec7e15edf0de",
-    "reason": "Review the Forgejo locator and sealed authorization, the verified one-key clone and reconnect, and the retained live NAS receiver in full-state recovery.",
+    "fingerprint": "85876f1497185e92e7ec604863ef8ee5e497cd3b2b7fdaa2e527ed5e67a87739",
+    "reason": "Use the registered configuration roots and shared HTTP formatter without exposing controller credentials or changing site selection.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "335aa91bc3dd21087c4e0ac3b62afd9b1052ebea963376fcf8c5a019a9a041a5",
-    "reason": "Review Caddy 2.11.9 ordinary protected routes and record the retired Newark grid host reservation as historical after a complete December site read.",
+    "fingerprint": "d1d4f622186db5d6baa0bef864a9ec7092258391523aeb4bdaff6ad9fa26b4c8",
+    "reason": "Separate the shared HTTPS dashboard from the Newark kiosk path and date the pre-forwarding cabin DNS observation.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

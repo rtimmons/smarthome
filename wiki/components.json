@@ -8,7 +8,9 @@
       ],
       "addons": [],
       "watch": [
-        "README.md"
+        "README.md",
+        "sites/registry.json",
+        "tools/sites/config.py"
       ],
       "runbooks": []
     },

@@ -102,6 +102,54 @@ class ContentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown generated reference"):
             tool.rewrite_links("[Bad](wiki-reference:typo)", "wiki/content/index.md", "index.md", {}, "HEAD")
 
+    def test_home_assistant_directory_follows_registry_and_keeps_sites_separate(self):
+        data = tool.catalog()
+        mapping = dict(data["imports"])
+        for component in data["components"]:
+            for page in component["pages"]:
+                mapping[page] = str(Path(page).relative_to("wiki/content"))
+
+        def render(guide):
+            source = f"wiki/content/{guide}.md"
+            return tool.rewrite_links((ROOT / source).read_text(), source, mapping[source], mapping, "HEAD")
+
+        home = render("index")
+        self.assertIn("[300 Newark Home Assistant](http://hass.home.arpa:8123/)", home)
+        self.assertIn("[Cabin / Lehigh Home Assistant](http://homeassistant.cabindomain/)", home)
+        self.assertIn("](runbooks/docs/operations/lehigh-device-setup.md)", home)
+        self.assertNotIn("192.168.1.163", home)
+        registry = json.loads((ROOT / "sites/registry.json").read_text())
+        cabin = registry["sites"]["lehigh"]
+        cabin["name"] = "Lake Lodge"
+        cabin["home_assistant"].update(hostname="lodge.example.invalid", http_port=8181,
+                                       config_root="sites/lodge", ssh_identity="private/secret-key")
+        cabin["unifi"]["credential_env"] = "PRIVATE_CREDENTIAL"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry))
+            with patch.object(tool, "safe_file", return_value=path), \
+                    patch.dict(os.environ, {"SITE": "lehigh", "SMARTHOME_STATE_DIR": str(ROOT)}):
+                home = render("index")
+                maintenance = render("maintenance")
+                lighting = render("lighting")
+        self.assertIn("[Lake Lodge Home Assistant](http://lodge.example.invalid:8181/)", home)
+        self.assertIn("[300 Newark Home Assistant](http://hass.home.arpa:8123/)", home)
+        self.assertNotIn("homeassistant.cabindomain", home)
+        self.assertIn("`sites/lodge/packages/smarthome.yaml`", maintenance)
+        self.assertIn("`http://hass.home.arpa:8123/api/mcp/assist`", lighting)
+        for private in ("private/secret-key", "PRIVATE_CREDENTIAL", "192.168.8.137", str(ROOT), "{{ha."):
+            self.assertNotIn(private, home + maintenance + lighting)
+
+    def test_site_fields_exclude_uncommissioned_urls_and_private_data(self):
+        sites = tool.load_registry()
+        sites["lehigh"]["home_assistant"]["commissioned"] = False
+        with patch.object(tool, "load_registry", return_value=sites):
+            for field in ("lehigh.url", "lehigh.ssh_identity", "lehigh.address", "other.name"):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "wiki/content/index.md"):
+                    tool.render_site_fields("{{ha." + field + "}}", "wiki/content/index.md")
+            self.assertEqual(tool.render_site_fields("{{ha.lehigh.url}}", "docs/operations/sites.md"),
+                             "{{ha.lehigh.url}}")
+
     def test_generated_reference_preserves_mappings_states_and_runbook_navigation(self):
         model = {"devices": [], "controls": [], "scenes": [
             {"id": "fixture_high", "name": "Fixture high", "script": "script.fast_scene_fixture_high",

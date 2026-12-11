@@ -2,6 +2,14 @@
 
 ## Work from the repository
 
+Choose [Home Assistant by site](index.md#home-assistant-by-site) before changing configuration.
+
+| Site | Repository scope |
+| --- | --- |
+| `SITE=newark` | `{{ha.newark.config_root}}` covers Newark configuration, including generated scenes. |
+| `SITE=lehigh` | `{{ha.lehigh.config_root}}/packages/smarthome.yaml` is the cabin package. Pair devices in the cabin UI. |
+
+Keep private inventories and recovery files outside the checkout.
 Read-only site workflows default to Newark. Use `SITE=lehigh just site-info`
 to inspect the cabin profile and `site-network` for local network observations.
 `SITE=lehigh just deploy-dry-run` previews the cabin package.
