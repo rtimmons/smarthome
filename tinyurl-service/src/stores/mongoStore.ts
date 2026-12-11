@@ -1,4 +1,4 @@
-import { Collection, MongoClient, ObjectId } from "mongodb";
+import { Collection, MongoClient, ObjectId, WriteConcern } from "mongodb";
 
 import { generateSlug } from "../slug.js";
 import { TinyUrl, TinyUrlStore } from "../types.js";
@@ -7,6 +7,15 @@ const MAX_VISITS = 10;
 const MAX_ATTEMPTS = 30;
 const COLLECTION_NAME = "tinyurls";
 const SERVER_SELECTION_TIMEOUT_MS = 3000;
+const MIGRATION_WRITES = { writeConcern: new WriteConcern(1, undefined, true) };
+
+type DedupeKey = "slug" | "target";
+
+interface PendingDedupe {
+  key: DedupeKey;
+  value: string;
+  ids: ObjectId[];
+}
 
 export interface TinyUrlDocument {
   _id?: ObjectId;
@@ -17,6 +26,7 @@ export interface TinyUrlDocument {
   visitCount: number;
   visits: Date[];
   lastVisitedAt?: Date;
+  pendingDedupe?: PendingDedupe;
 }
 
 export class MongoTinyUrlStore implements TinyUrlStore {
@@ -152,18 +162,28 @@ export class MongoTinyUrlStore implements TinyUrlStore {
 }
 
 async function runMigrations(collection: Collection<TinyUrlDocument>) {
+  // Resume an interrupted merge before scanning groups. Surviving duplicates
+  // already contributed to the keeper's visit count.
+  const pending = await collection
+    .find({ pendingDedupe: { $exists: true } })
+    .limit(2)
+    .toArray();
+  if (pending.length > 1) {
+    throw new Error("TinyURL deduplication found multiple pending merges");
+  }
+  if (pending[0]) {
+    await finishDedupe(collection, pending[0]);
+  }
+
   await dedupeByKey(collection, "slug");
   await dedupeByKey(collection, "target");
   await Promise.all([
-    collection.createIndex({ slug: 1 }, { unique: true }),
-    collection.createIndex({ target: 1 }, { unique: true }),
+    collection.createIndex({ slug: 1 }, { unique: true, ...MIGRATION_WRITES }),
+    collection.createIndex({ target: 1 }, { unique: true, ...MIGRATION_WRITES }),
   ]);
 }
 
-async function dedupeByKey(
-  collection: Collection<TinyUrlDocument>,
-  key: "slug" | "target",
-): Promise<void> {
+async function dedupeByKey(collection: Collection<TinyUrlDocument>, key: DedupeKey): Promise<void> {
   const duplicates = await collection
     .aggregate<{
       _id: string;
@@ -175,16 +195,71 @@ async function dedupeByKey(
     ])
     .toArray();
 
-  for (const group of duplicates) {
-    const docs = await collection.find({ _id: { $in: group.ids } }).toArray();
-    if (!docs.length) continue;
+  for (const { _id: value, ids } of duplicates) {
+    const docs = await collection.find({ _id: { $in: ids } }).toArray();
+    if (
+      typeof value !== "string" ||
+      docs.length !== ids.length ||
+      docs.some(
+        (doc) => !(doc._id instanceof ObjectId) || doc[key] !== value || "pendingDedupe" in doc,
+      )
+    ) {
+      throw new Error("TinyURL deduplication found an inconsistent group");
+    }
     const { keep, removeIds } = mergeDuplicates(docs);
-    if (keep._id) {
-      await collection.updateOne({ _id: keep._id }, { $set: keep });
+    const { _id, visitCount, visits, lastVisitedAt, createdAt, updatedAt } = keep;
+    const pendingDedupe = { key, value, ids: removeIds };
+    // Persist the merged values and their source IDs atomically before any delete.
+    const result = await collection.updateOne(
+      { _id, [key]: value, pendingDedupe: { $exists: false } },
+      { $set: { visitCount, visits, lastVisitedAt, createdAt, updatedAt, pendingDedupe } },
+      MIGRATION_WRITES,
+    );
+    if (!result.acknowledged || result.matchedCount !== 1) {
+      throw new Error("TinyURL deduplication could not record the merge");
     }
-    if (removeIds.length) {
-      await collection.deleteMany({ _id: { $in: removeIds } });
+    await finishDedupe(collection, { ...keep, pendingDedupe });
+  }
+}
+
+async function finishDedupe(collection: Collection<TinyUrlDocument>, keeper: TinyUrlDocument) {
+  const { _id: keeperId, pendingDedupe } = keeper;
+  if (
+    !(keeperId instanceof ObjectId) ||
+    !pendingDedupe ||
+    (pendingDedupe.key !== "slug" && pendingDedupe.key !== "target") ||
+    typeof pendingDedupe.value !== "string" ||
+    keeper[pendingDedupe.key] !== pendingDedupe.value ||
+    !Array.isArray(pendingDedupe.ids) ||
+    pendingDedupe.ids.length === 0 ||
+    pendingDedupe.ids.some((id) => !(id instanceof ObjectId) || id.equals(keeperId)) ||
+    new Set(pendingDedupe.ids.map((id) => id.toHexString())).size !== pendingDedupe.ids.length
+  ) {
+    throw new Error("TinyURL deduplication found an invalid pending merge");
+  }
+
+  const { key, value, ids } = pendingDedupe;
+  const remaining = await collection.find({ _id: { $in: ids } }).toArray();
+  if (remaining.some((doc) => doc[key] !== value || "pendingDedupe" in doc)) {
+    throw new Error("TinyURL deduplication found unrelated records in a pending merge");
+  }
+  if (remaining.length > 0) {
+    const result = await collection.deleteMany(
+      { _id: { $in: ids }, [key]: value, pendingDedupe: { $exists: false } },
+      MIGRATION_WRITES,
+    );
+    if (!result.acknowledged || result.deletedCount !== remaining.length) {
+      throw new Error("TinyURL deduplication could not confirm duplicate deletion");
     }
+  }
+
+  const result = await collection.updateOne(
+    { _id: keeperId, [key]: value, pendingDedupe },
+    { $unset: { pendingDedupe: "" } },
+    MIGRATION_WRITES,
+  );
+  if (!result.acknowledged || result.matchedCount !== 1) {
+    throw new Error("TinyURL deduplication could not clear the pending merge");
   }
 }
 

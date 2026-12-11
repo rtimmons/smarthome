@@ -26,7 +26,11 @@ add-on hostname is `local-mongodb`. Authenticated connections retry only the
 configured host. Anonymous connections can also try legacy add-on aliases.
 If MongoDB is reachable, check the TinyURL account's permissions to deduplicate
 mappings and create its unique indexes. A failed connection or initialization
-triggers client cleanup before the next retry.
+triggers client cleanup before the next retry. TinyURL resumes pending duplicate
+deletes before recording any more merged visits. If startup is interrupted, keep
+TinyURL to one instance, pause direct writes, and restart the same version against
+the same database. For rollback before migration completes, restore the matching
+pre-migration backup.
 
 A **500** with `TinyURL storage unavailable` indicates a failed database
 operation after startup. Check connectivity, then compare the private database
