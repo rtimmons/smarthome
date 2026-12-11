@@ -49,6 +49,24 @@ def git(repo, *args, data=None):
     ).stdout
 
 
+def init_repo(repo, files):
+    repo.mkdir()
+    git(repo, "init", "-q", "--template=")
+    for path, content in files.items():
+        (repo / path).write_bytes(content)
+    git(repo, "add", "--", *files)
+    git(repo, "commit", "-qm", "Create synthetic source")
+
+
+def assigned_file(packet):
+    task = json.loads(packet)
+    name, = task["paths"]
+    content = task["input"].encode("utf-8")
+    if digest(content) != task["input_sha256"]:
+        raise ValueError("assigned input digest mismatch")
+    return name, content
+
+
 def identity(packet):
     task = json.loads(packet)
     return {**{key: task[key] for key in ("attempt", "base", "kind")},
@@ -98,6 +116,7 @@ class Exchange:
 
     def deposit(self, capability, packet_id, result, now):
         packet = self.read(capability, packet_id, now)
+        result = bytes(result)
         matching_result(packet, result)
         saved = self._results.setdefault(packet_id, result)
         if saved != result:
@@ -106,6 +125,28 @@ class Exchange:
 
     def read_result(self, packet_id):
         return self._results[packet_id]
+
+
+def code_result(repo, packet, **fields):
+    git(repo, "add", "--all")
+    patch = git(repo, "diff", "--cached", "--binary", "--full-index")
+    report = {**identity(packet), "check": CHECK_NAME, "paths": sorted(json.loads(packet)["paths"]),
+              "patch_sha256": digest(patch), "patch": patch.decode("utf-8")}
+    return packet_bytes({**report, **fields})
+
+
+def code_worker(repo, packet):
+    name, content = assigned_file(packet)
+    init_repo(repo, {name: content})
+    (repo / name).write_bytes(b'state = "ready"\n')
+    return code_result(repo, packet)
+
+
+def cop_worker(packet, **fields):
+    path, source = assigned_file(packet)
+    report = {**identity(packet), "path": path, "line": 2,
+              "evidence": source.decode().splitlines()[1], "source_sha256": digest(source)}
+    return packet_bytes({**report, **fields})
 
 
 def review_patch(repo, task, receipt):
@@ -194,7 +235,7 @@ class Coordinator:
             if not accepted:
                 raise ValueError(disposition)
             return disposition
-        if git(repo, "status", "--porcelain"):
+        if task["kind"] == "code" and git(repo, "status", "--porcelain"):
             raise ValueError("review requires a clean checkout")
         try:
             if task["kind"] == "code":
@@ -215,22 +256,12 @@ class HandoffRehearsal(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         self.source = root / "source"
-        self.source.mkdir()
-        git(self.source, "init", "-q", "--template=")
-        (self.source / "fixture.py").write_bytes(b'state = "waiting"\n')
-        (self.source / "rules.txt").write_bytes(b"synthetic rule\nstatus: pending\n")
-        git(self.source, "add", "--", "fixture.py", "rules.txt")
-        git(self.source, "commit", "-qm", "Create synthetic source")
+        init_repo(self.source, {"fixture.py": b'state = "waiting"\n',
+                                "rules.txt": b"synthetic rule\nstatus: pending\n"})
         self.base = git(self.source, "rev-parse", "HEAD").decode().strip()
         self.worker = root / "code-worker"
-        self.review = root / "review"
-        for repo in (self.worker, self.review):
-            git(self.source, "worktree", "add", "-q", "--detach", str(repo), self.base)
-        task = {"repository": "synthetic-repository", "attempt": 1, "base": self.base}
-        self.code = packet_bytes({**task, "bead": "synthetic-code", "kind": "code",
-                                  "paths": {"fixture.py": "100644"}, "checks": [CHECK_NAME]})
-        self.cop = packet_bytes({**task, "bead": "synthetic-cop", "kind": "cop",
-                                 "paths": {"rules.txt": "100644"}, "checks": []})
+        self.code = self.make_packet("code", "fixture.py", [CHECK_NAME])
+        self.cop = self.make_packet("cop", "rules.txt", [])
         self.exchange = Exchange()
         self.coordinator = Coordinator()
         for capability, packet in (("code-grant", self.code), ("cop-grant", self.cop)):
@@ -239,28 +270,13 @@ class HandoffRehearsal(unittest.TestCase):
             draft.clear()
             self.coordinator.claim(packet)
 
-    def code_result(self, packet=None, **fields):
-        git(self.worker, "add", "--", "fixture.py", "rules.txt")
-        patch = git(self.worker, "diff", "--cached", "--binary", "--full-index")
-        report = {**identity(self.code if packet is None else packet), "check": CHECK_NAME,
-                  "paths": ["fixture.py"],
-                  "patch_sha256": digest(patch), "patch": patch.decode("utf-8")}
-        return packet_bytes({**report, **fields})
-
-    def cop_result(self, packet=None, **fields):
-        packet = self.cop if packet is None else packet
-        task = json.loads(packet)
-        path, = task["paths"]
-        source = git(self.source, "show", f"{task['base']}:{path}")
-        report = {**identity(packet), "path": path, "line": 2,
-                  "evidence": source.decode().splitlines()[1], "source_sha256": digest(source)}
-        return packet_bytes({**report, **fields})
-
-    def ready_patch(self, packet=None):
-        packet = self.code if packet is None else packet
-        path, = json.loads(packet)["paths"]
-        (self.worker / path).write_bytes(b'state = "ready"\n')
-        return self.code_result(packet)
+    def make_packet(self, kind, path, checks):
+        content = git(self.source, "show", f"{self.base}:{path}")
+        return packet_bytes({
+            "repository": "synthetic-repository", "attempt": 1, "base": self.base,
+            "bead": f"synthetic-{kind}", "kind": kind, "paths": {path: "100644"},
+            "checks": checks, "input": content.decode("utf-8"), "input_sha256": digest(content),
+        })
 
     def assert_rejected_result(self, repo, packet, result, reason):
         coordinator = Coordinator()
@@ -272,28 +288,49 @@ class HandoffRehearsal(unittest.TestCase):
         self.assertEqual(git(repo, "status", "--porcelain"), b"")
 
     def test_independent_round_trips_reconcile_identical_retries(self):
-        for capability, packet, perform_task, repo, expected in (
-            ("code-grant", self.code, self.ready_patch, self.review, "verified patch"),
-            ("cop-grant", self.cop, self.cop_result, self.source, "verified finding"),
+        for capability, packet, perform_task, expected in (
+            ("code-grant", self.code, lambda task: code_worker(self.worker, task), "verified patch"),
+            ("cop-grant", self.cop, cop_worker, "verified finding"),
         ):
             packet_id = digest(packet)
             received_packet = self.exchange.read(capability, packet_id, now=1)
             result = perform_task(received_packet)
             for _ in range(2):
                 self.assertEqual(self.exchange.read(capability, packet_id, now=2), packet)
-                self.assertEqual(self.exchange.deposit(capability, packet_id, result, now=2),
+                draft_result = bytearray(result)
+                self.assertEqual(self.exchange.deposit(capability, packet_id, draft_result, now=2),
                                  digest(result))
+                draft_result.clear()
                 received = self.exchange.read_result(packet_id)
-                self.assertEqual(self.coordinator.review(repo, packet, received), expected)
+                self.assertEqual(received, result)
+                self.assertIsInstance(received, bytes)
+                self.assertEqual(self.coordinator.review(self.source, packet, received), expected)
         self.assertEqual(len(self.coordinator.receipts), 2)
-        self.assertEqual(git(self.review, "show", ":fixture.py"), b'state = "ready"\n')
-        self.assertEqual(git(self.source, "status", "--porcelain"), b"")
+        self.assertEqual(git(self.source, "show", ":fixture.py"), b'state = "ready"\n')
+        self.assertEqual(git(self.source, "status", "--porcelain"), b"M  fixture.py\n")
+        self.assertEqual(git(self.worker, "ls-files", "-z"), b"fixture.py\0")
+        self.assertFalse((self.worker / "rules.txt").exists())
+        self.assertTrue((self.worker / ".git").is_dir())
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(self.worker, "cat-file", "-e", self.base)
+        self.assertNotIn(b"rules.txt", self.code)
+        self.assertNotIn(b"status: pending", self.code)
+        self.assertNotIn(b"fixture.py", self.cop)
+        self.assertNotIn(b"waiting", self.cop)
         with self.assertRaisesRegex(ValueError, "conflicting"):
-            self.coordinator.review(self.source, self.cop, self.cop_result(evidence="other text"))
+            self.coordinator.review(self.source, self.cop, cop_worker(self.cop, evidence="other text"))
+
+    def test_workers_reject_input_digest_mismatch(self):
+        for packet, worker in ((self.code, lambda task: code_worker(self.worker, task)),
+                               (self.cop, cop_worker)):
+            changed = packet_bytes({**json.loads(packet), "input": "synthetic replacement"})
+            with self.assertRaisesRegex(ValueError, "assigned input digest mismatch"):
+                worker(changed)
+        self.assertFalse(self.worker.exists())
 
     def test_exchange_rejects_wrong_expired_revoked_and_conflicting_returns(self):
         packet_id = digest(self.cop)
-        result = self.cop_result()
+        result = cop_worker(self.cop)
         with self.assertRaisesRegex(ValueError, "already issued"):
             self.exchange.grant("other-cop-grant", self.cop, expires=20)
         with self.assertRaisesRegex(ValueError, "out-of-scope"):
@@ -301,10 +338,10 @@ class HandoffRehearsal(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "out-of-scope"):
             self.exchange.deposit("cop-grant", packet_id, result, now=10)
         with self.assertRaisesRegex(ValueError, "does not match"):
-            self.exchange.deposit("cop-grant", packet_id, self.ready_patch(), now=9)
+            self.exchange.deposit("cop-grant", packet_id, code_worker(self.worker, self.code), now=9)
         self.exchange.deposit("cop-grant", packet_id, result, now=9)
         with self.assertRaisesRegex(ValueError, "conflicting"):
-            self.exchange.deposit("cop-grant", packet_id, self.cop_result(line=1), now=9)
+            self.exchange.deposit("cop-grant", packet_id, cop_worker(self.cop, line=1), now=9)
         self.exchange.revoke("cop-grant")
         with self.assertRaisesRegex(ValueError, "revoked"):
             self.exchange.read("cop-grant", packet_id, now=9)
@@ -314,17 +351,17 @@ class HandoffRehearsal(unittest.TestCase):
 
     def test_coordinator_rejects_wrong_task_stale_attempt_and_stale_base(self):
         with self.assertRaisesRegex(ValueError, "does not match"):
-            self.coordinator.review(self.review, self.code, self.cop_result())
+            self.coordinator.review(self.source, self.code, cop_worker(self.cop))
         revised = packet_bytes({**json.loads(self.code), "attempt": 2, "base": "0" * len(self.base)})
         self.coordinator.claim(revised)
         with self.assertRaisesRegex(ValueError, "stale attempt"):
-            self.coordinator.review(self.review, self.code, self.ready_patch())
+            self.coordinator.review(self.source, self.code, code_worker(self.worker, self.code))
         with self.assertRaisesRegex(ValueError, "stale base"):
-            self.coordinator.review(self.review, revised, packet_bytes(identity(revised)))
+            self.coordinator.review(self.source, revised, packet_bytes(identity(revised)))
         self.assertEqual(self.coordinator.receipts, {})
 
     def test_coordinator_rejects_corrupt_patch_paths_modes_and_binary_data(self):
-        self.ready_patch()
+        code_worker(self.worker, self.code)
         cases = [
             (self.worker / "rules.txt", b"unowned change\n", 0o644,
              "patch paths do not match the packet"),
@@ -332,26 +369,29 @@ class HandoffRehearsal(unittest.TestCase):
              "patch changes file types, modes, or names"),
             (self.worker / "fixture.py", b"\0", 0o644, "unsupported patch format"),
         ]
-        self.assert_rejected_result(self.review, self.code, self.code_result(patch_sha256="bad"),
+        self.assert_rejected_result(self.source, self.code, code_result(self.worker, self.code,
+                                                                       patch_sha256="bad"),
                                     "patch digest mismatch")
         for path, content, mode, expected in cases:
             with self.subTest(path=path.name, mode=mode, expected=expected):
                 path.write_bytes(content)
                 path.chmod(mode)
-                self.assert_rejected_result(self.review, self.code, self.code_result(), expected)
-                git(self.worker, "reset", "--hard", self.base)
+                self.assert_rejected_result(self.source, self.code,
+                                            code_result(self.worker, self.code), expected)
+                git(self.worker, "reset", "--hard", "HEAD")
 
     def test_coordinator_uses_fixed_check_and_verifies_finding_evidence(self):
-        self.assert_rejected_result(self.source, self.cop, self.cop_result(source_sha256="bad"),
+        self.assert_rejected_result(self.source, self.cop, cop_worker(self.cop, source_sha256="bad"),
                                     "finding evidence does not match the assigned source")
-        patch = self.ready_patch()
+        patch = code_worker(self.worker, self.code)
         unexpected_field = packet_bytes({**json.loads(patch), "commands": ["worker supplied command"]})
         with self.assertRaisesRegex(ValueError, "unexpected result fields"):
-            self.coordinator.review(self.review, self.code, unexpected_field)
+            self.coordinator.review(self.source, self.code, unexpected_field)
         false_check = packet_bytes({**json.loads(patch), "check": "worker supplied command"})
-        self.assert_rejected_result(self.review, self.code, false_check, "unexpected check")
+        self.assert_rejected_result(self.source, self.code, false_check, "unexpected check")
         (self.worker / "fixture.py").write_bytes(b'state = "incorrect"\n')
-        self.assert_rejected_result(self.review, self.code, self.code_result(), "trusted check failed")
+        self.assert_rejected_result(self.source, self.code, code_result(self.worker, self.code),
+                                    "trusted check failed")
 
 
 if __name__ == "__main__":
