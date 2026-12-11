@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "wiki"))
@@ -75,11 +76,26 @@ class DiagramTests(unittest.TestCase):
     def test_local_flow_sequence_and_state_rendering(self):
         for source in (self.source.read_text(), "sequenceDiagram\nA->>B: Test",
                        "stateDiagram-v2\n[*] --> Ready\nReady --> Done"):
-            svg = diagrams.render(source, "route")
-            self.assertIn("<svg ", svg)
-            self.assertIn("<text ", svg)
+            document = ElementTree.fromstring(diagrams.render(source, "route"))
+            self.assertEqual(document.tag, diagrams.SVG + "svg")
+            self.assertIsNotNone(document.find(".//" + diagrams.SVG + "text"))
         self.assertNotEqual(diagrams.render("flowchart TD\nA --> B", "route"),
                             diagrams.render("flowchart TD\nA --> C", "route"))
+
+    def test_state_labels_are_native_svg_text_without_clipping_viewports(self):
+        source = """stateDiagram-v2
+    state "Still unavailable" as Waiting
+    state "Existing entry recovered" as Recovered
+    [*] --> Waiting
+    Waiting --> Recovered: Changed
+    Recovered --> [*]: No change
+"""
+        document = ElementTree.fromstring(diagrams.render(source, "reconnect"))
+        self.assertEqual(document.findall(".//" + diagrams.SVG + "svg"), [])
+        labels = {" ".join(node.itertext())
+                  for node in document.iter(diagrams.SVG + "text")}
+        self.assertEqual(labels, {"Still unavailable", "Existing entry recovered",
+                                  "Changed", "No change"})
 
     def test_bad_syntax_and_active_content_name_the_diagram(self):
         for source in ("flowchart TD\nA[unfinished", "sequenceDiagram\nmissing message",

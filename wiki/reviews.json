@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "59f54ea5f1edc7393a094eb805344e2206233743d7a1fd758b2626e8f9f53c81",
-    "reason": "Traced Newark read-only configuration preview and guarded activation, Lehigh protected backup and package activation, and publication recovery to committed helpers and offline fixtures.",
+    "fingerprint": "8b0757bd6c332d2a2a6f3e17b107a87f0fbc386431951af313a86a9fed988418",
+    "reason": "Checked native state labels with space for browser fallback glyphs in both activation diagrams, and verified the publication flow uses its original settings.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,18 +35,18 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "2c536edf407ad3762dbaecb3f9dc259c7ba29db838372f83a4cbaad1d0b5e6c5",
-    "reason": "Compared the sign-in diagram, retained native and emergency paths and browser policies with the authenticated configuration and the twelve anonymous Newark HTTPS checks.",
+    "fingerprint": "b39c491892b5ed419329074fb0fbce8691e48e81440f4385fb9d1b208cfcc537",
+    "reason": "Checked the sign-in flowchart stays on its existing render settings and its nested label viewports remain visible.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "d09dbe767a4df01b0cfe7c197a15a0cbc78664af9482f8585664575ab2c88448",
-    "reason": "Checked the print pair validation, wrap first dispatch and stop on error against the label review route and printer guide.",
+    "fingerprint": "1cad53c8c7e38f107244ae744d5a8b725a2d850f0ab68c9d268262b3b4f3bdc4",
+    "reason": "Checked the print-pair flowchart stays on its existing render settings and its nested label viewports remain visible.",
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "ed19cf377929890e0f76899ade1551ecb5dc7c2fadca15ef6ce0497a109b3180",
-    "reason": "Checked the browser redirect sequence, hit update and missing mapping fallback against the TinyURL handler and MongoDB store.",
+    "fingerprint": "77cda5c002d149850d76e9ae0fc6d66ec7d96bc6a029ef0dc0503c50ed410491",
+    "reason": "Checked the short-link sequence stays on its existing render settings and uses text without nested label viewports.",
     "reviewed_at": "2026-12-11"
   }
 }
