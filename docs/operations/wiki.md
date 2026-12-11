@@ -92,6 +92,33 @@ Do not treat source
 configuration as a claim that a device is online. Runbook observations keep their
 own dates; a new build does not refresh those dates.
 
+### Static diagrams
+
+Use a short Mermaid flowchart, sequence diagram or state diagram beside the
+steps it explains. Keep each diagram small enough to read at phone width.
+
+1. Add `wiki/diagrams/<id>.mmd`. Use a stable lowercase ID with hyphens.
+   Start with `flowchart TD`, `sequenceDiagram` or `stateDiagram-v2`. Use
+   plain labels. Keep links, HTML, configuration and styling out of the source.
+2. In the guide's component in `wiki/components.json`, add a `diagrams` entry
+   with `id`, the guide's full repository path as `page`, and exact canonical
+   file paths as `sources`. The Printing guide shows how to reference a private
+   module without publishing its source code.
+3. Add a single line like `![What the reader needs to know](wiki-diagram:print-pair)`
+   in the owning guide. Describe the steps and the outcome in the alternative
+   text. Explain important failures and recovery in the surrounding text.
+4. Compare the labels and directions with the sources listed on the coverage
+   page. Review the guide and the Maintenance component for catalog changes.
+   Run `just wiki-check` and `just wiki-preview`. At 390 px, check the labels,
+   alternative text and keyboard access to the full-size image.
+
+The wiki's frozen uv environment runs [mmdr](https://pypi.org/project/mmdr/)
+with its local Merman backend. It needs no headless browser during the build.
+Only validated SVGs enter the static release. The wiki's Dependabot uv schedule
+covers the pin and lockfile. The version and update coverage cop checks that
+ownership. Changes to renderer settings in `wiki/diagrams.py`, its dependency
+pins, the diagram or its sources require a fresh review by each affected owner.
+
 ## Publish
 
 `just wiki-deploy` validates and publishes documentation-only updates.

@@ -1,0 +1,5 @@
+flowchart TD
+    A[Print pair] --> B{Both ready?}
+    B -->|No| C[Nothing sent]
+    B -->|Yes| D[Send wrap]
+    D -->|Success| E[Send jar]

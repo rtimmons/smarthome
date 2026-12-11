@@ -1,0 +1,5 @@
+sequenceDiagram
+    Browser->>TinyURL: Open link
+    TinyURL->>MongoDB: Record hit
+    MongoDB-->>TinyURL: Target
+    TinyURL-->>Browser: 302 redirect

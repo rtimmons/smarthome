@@ -6,6 +6,8 @@ h1 { font-weight: 700; margin-bottom: 1.25rem; }
 h2 { margin-top: 2rem; }
 .col-md-9 { background: #fffefa; padding: 2rem; border-radius: .5rem; }
 .col-md-9 img { max-width: 100%; height: auto; }
+.wiki-diagram { display: block; width: 25rem; margin: 1.5rem auto .5rem; }
+.wiki-diagram-link { display: block; width: fit-content; margin: 0 auto 1.5rem; font-size: .95rem; }
 .col-md-9 table { display: block; overflow-x: auto; }
 pre { overflow-x: auto; }
 .wiki-provenance { font-size: .85rem; border-top: 1px solid #ccd9d0; padding-top: 1rem; margin-top: 3rem; }
