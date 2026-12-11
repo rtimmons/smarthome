@@ -24,6 +24,9 @@ the same wording for different causes. Check whether MongoDB is running and
 whether TinyURL can reach its configured service host and port. The default
 add-on hostname is `local-mongodb`. Authenticated connections retry only the
 configured host. Anonymous connections can also try legacy add-on aliases.
+If MongoDB is reachable, check the TinyURL account's permissions to deduplicate
+mappings and create its unique indexes. A failed connection or initialization
+triggers client cleanup before the next retry.
 
 A **500** with `TinyURL storage unavailable` indicates a failed database
 operation after startup. Check connectivity, then compare the private database

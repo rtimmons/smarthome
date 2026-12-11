@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "0fe41030b305d6c40ae83fa9d1372906c7f1f452fc9f603c6d4b282e698c07ba",
-    "reason": "Verified TinyURL keeps authenticated MongoDB retries on the configured host, preserves anonymous alias fallback and removes driver details from HTTP 500 responses and error logs.",
+    "fingerprint": "2bc8a1a3932185c2019db2a4ad5db2c3d9b06456f93f6e8bfd536154d18a99fe",
+    "reason": "Verified that TinyURL attempts client cleanup before retrying MongoDB connection, deduplication, or index failures. Checked authenticated host selection, anonymous aliases, and redacted startup and request errors.",
     "reviewed_at": "2026-12-11"
   }
 }
