@@ -67,15 +67,21 @@ into the external tree before cleanup. Newark deployment and its dry-run
 variants prepare the links automatically. Terraform uses an external working
 directory so its atomic state writes stay outside Git.
 
-Newark's NAS backup health receiver is opt-in. The enable and disable commands
-in the [NAS operations runbook](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications)
-record the choice in the external controller tree. Checkout preparation
-recreates the package link from that choice. Full workstation recovery includes
-the opt-in marker. A fresh checkout using only the minimal bootstrap artifact
-starts with the receiver disabled. A Newark preview from that checkout can
-propose removing an already-active package. Before applying, recover the
-private webhook ID and enable the receiver in the restored controller state
-if Newark still uses it.
+Newark's NAS backup health receiver is opt-in. Full workstation recovery
+preserves the choice in the external controller tree. An empty marker from
+an older checkout still means enabled. An absent marker, including after
+minimal bootstrap, means unknown. Newark config validation then includes
+any installed receiver and deployment leaves that receiver in place. A new
+installation with no receiver stays that way.
+
+To manage the receiver again, use the private webhook setup and
+`just checkout-state enable-nas-backup-health`. To deliberately remove it,
+run `just checkout-state disable-nas-backup-health`, then review the package
+deletion in the Newark preview before deploying. Both commands persist the
+choice across clean and full recovery. Run the disable command again if an
+older checkout recorded a disable by removing the marker. See the
+[NAS operations runbook](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications)
+for the sender and receiver procedures.
 
 The private modules in `workspace-modules` are independent nested Git
 repositories. An ordinary single-force clean preserves them. Publish module

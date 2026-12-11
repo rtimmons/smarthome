@@ -5,13 +5,13 @@
     "reviewed_at": "2026-12-11"
   },
   "dashboard": {
-    "fingerprint": "70efb195dcee9614a55385998aaf1fef5bd31e2c4b6432fe1e8985480d2c66ea",
-    "reason": "Verified the animation receipt, fresh status check and guarded brightness against the wall client. Status and receipt errors now sit clear of the dashboard lifeline.",
+    "fingerprint": "c33bad8a65663b83c4a7bb79b17ddb725b3c8d6c5378581bc6ab0f256d504307",
+    "reason": "Confirmed that preserving an optional Newark package leaves the Lehigh bulb package, room controls and reconnect instructions unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "d1fc0559ef75521028f5b0073df5ff7e764c32a2b05bac59601c76b601ef1137",
-    "reason": "Checked the Lehigh rollback guidance against the site ownership and access paths used by the site overview.",
+    "fingerprint": "2644c5bf742659990c5e041c26169cb7e31ae17d1b27baf1f72e8fda4373892c",
+    "reason": "Checked the revised Newark recovery path against the two-site map. Restoring the alert setting leaves both site endpoints and DNS paths unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "2882df4bdb684bbf3d0de717afd3eb22d0489ca7bebf0284fa30296b2d555bb5",
-    "reason": "Point Lehigh restart and rollback failures to the actual restored or intervention outcomes, retained files, retry block, Core health and managed configuration checks exercised offline.",
+    "fingerprint": "020741737395e55f1a105488d9b9e595cfd9198db9facec3c4bb3bcb63d9f38c",
+    "reason": "Verified that minimal recovery leaves an installed NAS alert in place. Isolated Core checks its contents and activation detects drift. Explicit disable and rollback remain tested.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "9b02e870bd0633a9644f1f4ac40ee85129a8a18730a63b673fd5d7deefc1b610",
-    "reason": "Checked the Lehigh recovery access guidance against the registered site and controller routes used by the DNS diagram.",
+    "fingerprint": "5175e634ac6b78a16405449b99999bb9629a607aae279b6f7e2b824f7324b5ee",
+    "reason": "Checked the retained Newark alert against the access guide. The isolated Core input and activation checks introduce no new DNS or proxy path.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

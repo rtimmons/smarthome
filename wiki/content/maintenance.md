@@ -105,6 +105,12 @@ baseline, archive SHA-256 and installed Core version before saving the managed
 files and writing to active `/config`. The recovery copy covers the synced files.
 Keep the separate protected native backup for broader recovery.
 
+After a minimal checkout recovery, Newark may already be receiving NAS backup
+alerts. If the local choice is missing, Core checks a private copy of the
+installed receiver. Deployment leaves that file in place and stops if it
+changes during activation. [Recover the setting or explicitly disable it](../../docs/setup/disposable-checkout.md#reconnect-a-prepared-checkout)
+before changing the receiver.
+
 A partial sync or failed Supervisor check restores the managed files without
 restarting Core. If restart was attempted, rollback checks the restored files
 with Supervisor, restarts Core and waits for health. The activation still

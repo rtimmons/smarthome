@@ -9,8 +9,9 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 
-from test_entrypoints import EntrypointFixture
+from test_entrypoints import ROOT, EntrypointFixture
 
 
 SECRET = "fixture-secret-must-not-be-printed"
@@ -20,12 +21,16 @@ HOST = "root@hass.home.arpa"
 REMOTE_CONFIG = f"{HOST}:/config/"
 RELEASE = "2026.12.1"
 STAGE = r"/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}"
+PACKAGE = Path("packages/nas_backup_health.yaml")
+RETAINED = f"retained_receiver: {SECRET}\n"
+CHANGED = "replacement receiver changes\n"
 
 
 def fixture_tool(tool, args):
     base = Path(os.environ["FIXTURE_ROOT"])
     live = base / "live-config"
     mode = os.environ["ACTIVATION_FIXTURE_MODE"]
+    receiver = os.environ["ACTIVATION_EXPECT_RECEIVER"]
     new_config = (live / "configuration.yaml").read_text() == AFTER
     with Path(os.environ["FIXTURE_EVENTS"]).open("a") as stream:
         stream.write(json.dumps({"tool": tool, "args": args}) + "\n")
@@ -49,6 +54,13 @@ def fixture_tool(tool, args):
         if mode == "altered-upload":
             with (Path(stage) / "candidate.tar").open("ab") as stream:
                 stream.write(b"candidate modified after validation")
+        if mode == "retained-drift":
+            (live / PACKAGE).write_text(CHANGED)
+        if mode == "retained-disappeared":
+            (live / PACKAGE).unlink()
+        if mode == "retained-appeared":
+            (live / PACKAGE).parent.mkdir()
+            (live / PACKAGE).write_text(CHANGED)
         script = sys.stdin.read().replace("config=/config\n", f"config={shlex.quote(str(live))}\n")
         sys.exit(subprocess.run(["bash", "-s", "--", stage, *filters], input=script, text=True).returncode)
 
@@ -64,6 +76,9 @@ def fixture_tool(tool, args):
                 target = args[destination].removeprefix(f"{HOST}:")
                 assert re.fullmatch(STAGE + r"/candidate.tar", target)
                 assert Path(args[source]).name == "candidate.tar"
+                with tarfile.open(args[source]) as archive:
+                    names = {name.removeprefix("./") for name in archive.getnames()}
+                    assert (str(PACKAGE) in names) == (receiver == "enabled")
                 assert {"--no-owner", "--no-group"} <= set(args)
                 args[destination] = target
             syncing = restoring = False
@@ -78,6 +93,9 @@ def fixture_tool(tool, args):
             copying = args[0] == "-a" and args[-1] == str(live) + "/"
             syncing = copying and args[-2].endswith("/candidate/")
             restoring = copying and args[-2].endswith("/previous/")
+        if syncing or restoring:
+            for rule in ("protect", "hide"):
+                assert (f"--filter={rule} /{PACKAGE}" in args) == (receiver in {"absent", "retained"})
         if restoring and mode == "failed-restore":
             sys.exit(23)
         if syncing and mode in {"partial-sync", "failed-restore"}:
@@ -89,6 +107,8 @@ def fixture_tool(tool, args):
         real_rsync = os.environ["ACTIVATION_FIXTURE_RSYNC"]
         rsync_path = str(Path(real_rsync).parent) + os.pathsep + os.defpath
         subprocess.run([real_rsync, *args], check=True, env={**os.environ, "PATH": rsync_path})
+        if syncing and mode == "retained-drift-during-sync":
+            (live / PACKAGE).write_text(CHANGED)
         return
 
     if tool == "podman":
@@ -109,6 +129,12 @@ def fixture_tool(tool, args):
         assert (checked / "custom_components/manifest.json").read_text() == "installed manifest\n"
         assert not (checked / "gone-on-deploy.yaml").exists()
         assert not (checked / ".storage/auth").exists()
+        if receiver == "retained":
+            assert (checked / PACKAGE).read_text() == RETAINED
+        elif receiver == "enabled":
+            assert (checked / PACKAGE).read_text() == "# generated receiver\n"
+        else:
+            assert not (checked / PACKAGE).exists()
         if mode == "invalid-candidate":
             print(json.dumps({"total_errors": 1, "total_warnings": 0, "errors": SECRET}))
             print(SECRET, file=sys.stderr)
@@ -135,11 +161,17 @@ def fixture_tool(tool, args):
             assert (copies[0] / "configuration.yaml").read_text() == BEFORE
             assert not (copies[0] / "secrets.yaml").exists()
             assert not (copies[0] / ".storage").exists()
+            if receiver in {"disabled", "enabled"}:
+                assert (copies[0] / PACKAGE).read_text() == RETAINED
+            else:
+                assert not (copies[0] / PACKAGE).exists()
             if new_config and ((args[1] == "check" and mode == "check-failure")
                                or (args[1] == "restart" and mode == "restart-failure")):
                 sys.exit(SECRET)
             if new_config and args[1] == "restart" and mode == "concurrent-edit":
                 (live / "configuration.yaml").write_text("concurrent edit\n")
+            if new_config and args[1] == "restart" and mode == "retained-drift-during-restart":
+                (live / PACKAGE).write_text(CHANGED)
         return
 
     if tool == "curl":
@@ -155,6 +187,9 @@ class NewarkActivationTests(EntrypointFixture):
     def setUp(self):
         super().setUp()
         self.config = self.checkout / "new-hass-configs"
+        shutil.copy2(ROOT / "tools/checkout/state.py", self.checkout / "tools/checkout/state.py")
+        (self.bin / "readlink").symlink_to(shutil.which("readlink"))
+        self.marker = self.state / "tree/new-hass-configs/optional-packages/nas_backup_health.enabled"
         self.live = self.base / "live-config"
         self.live.mkdir()
         (self.live / "configuration.yaml").write_text(BEFORE)
@@ -187,9 +222,10 @@ class NewarkActivationTests(EntrypointFixture):
                         ACTIVATION_FIXTURE_KEY=str(self.identity),
                         ACTIVATION_FIXTURE_RSYNC=shutil.which("rsync"))
 
-    def apply(self, mode="success"):
+    def apply(self, mode="success", *, receiver="absent"):
         result = self.run_command(self.just_command("deploy-apply", child=True),
-                                  env={"ACTIVATION_FIXTURE_MODE": mode})
+                                  env={"ACTIVATION_FIXTURE_MODE": mode,
+                                       "ACTIVATION_EXPECT_RECEIVER": receiver})
         stage_receipt = self.base / "stage"
         if stage_receipt.exists():
             stage = Path(stage_receipt.read_text())
@@ -226,6 +262,99 @@ class NewarkActivationTests(EntrypointFixture):
         self.assertEqual((self.live / "automations.yaml").read_text(), "synthetic external file\n")
         self.assertFalse((self.live / "gone-on-deploy.yaml").exists())
         self.assertEqual(list(self.live.glob(".recovery-newark-deploy.*")), [])
+        self.assertEqual(self.restart_count(), 1)
+
+    def add_live_receiver(self):
+        receiver = self.live / PACKAGE
+        receiver.parent.mkdir()
+        receiver.write_text(RETAINED)
+        receiver.with_name("unrelated.yaml").write_text("# managed neighbor\n")
+        also_managed = receiver.parent / "nested" / receiver.name
+        also_managed.parent.mkdir()
+        also_managed.write_text("# same filename at a managed path\n")
+        return receiver
+
+    def set_receiver_intent(self, intent):
+        self.marker.parent.mkdir(parents=True, exist_ok=True)
+        self.marker.write_bytes(intent)
+        self.marker.chmod(0o600)
+
+    def test_unknown_receiver_is_retained_but_its_unrelated_neighbor_is_managed(self):
+        receiver = self.add_live_receiver()
+        result = self.apply(receiver="retained")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(receiver.read_text(), RETAINED)
+        self.assertFalse(receiver.with_name("unrelated.yaml").exists())
+        self.assertFalse((receiver.parent / "nested" / receiver.name).exists())
+        self.assertEqual(self.restart_count(), 1)
+
+    def test_unknown_receiver_stays_out_of_rollback_copy_after_partial_sync(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("partial-sync", receiver="retained")
+        self.assert_restored(result, "Could not sync the candidate", 0)
+        self.assertEqual(receiver.read_text(), RETAINED)
+        self.assertTrue(receiver.with_name("unrelated.yaml").exists())
+        self.assertTrue((receiver.parent / "nested" / receiver.name).exists())
+
+    def test_disabled_receiver_is_deleted_by_apply(self):
+        receiver = self.add_live_receiver()
+        self.set_receiver_intent(b"disabled\n")
+        result = self.apply(receiver="disabled")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(receiver.exists())
+
+    def test_failed_disable_restores_the_managed_receiver(self):
+        receiver = self.add_live_receiver()
+        self.set_receiver_intent(b"disabled\n")
+        result = self.apply("check-failure", receiver="disabled")
+        self.assert_restored(result, "Supervisor rejected the candidate", 0)
+        self.assertEqual(receiver.read_text(), RETAINED)
+
+    def test_enabled_receiver_uses_validated_candidate_bytes(self):
+        receiver = self.add_live_receiver()
+        self.set_receiver_intent(b"")
+        local = self.config / PACKAGE
+        local.parent.mkdir()
+        template = self.config / "optional-packages/nas_backup_health.yaml.in"
+        template.parent.mkdir()
+        template.write_text("# generated receiver\n")
+        local.symlink_to("../optional-packages/nas_backup_health.yaml.in")
+        result = self.apply(receiver="enabled")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(receiver.read_text(), "# generated receiver\n")
+
+    def test_retained_receiver_edit_or_disappearance_aborts_before_managed_writes(self):
+        receiver = self.add_live_receiver()
+        for mode, expected in (("retained-drift", CHANGED), ("retained-disappeared", None)):
+            with self.subTest(mode=mode):
+                receiver.write_text(RETAINED)
+                result = self.apply(mode, receiver="retained")
+                self.assert_untouched(result)
+                self.assertIn("Retained NAS backup health package changed after candidate validation", result.stderr)
+                self.assertEqual(receiver.read_text() if receiver.exists() else None, expected)
+
+    def test_retained_absence_is_checked_before_managed_writes(self):
+        result = self.apply("retained-appeared")
+        self.assert_untouched(result)
+        self.assertIn("Retained NAS backup health package changed after candidate validation", result.stderr)
+        self.assertEqual((self.live / PACKAGE).read_text(), CHANGED)
+
+    def test_retained_drift_during_sync_rolls_back_managed_files_only(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-drift-during-sync", receiver="retained")
+        self.assert_restored(result, "Retained NAS backup health package changed during candidate sync", 0)
+        self.assertEqual(receiver.read_text(), CHANGED)
+
+    def test_retained_drift_during_restart_preserves_input_and_requires_intervention(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-drift-during-restart", receiver="retained")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Retained NAS backup health package changed during restart", result.stderr)
+        self.assertIn("Recovery copy retained", result.stderr)
+        self.assertEqual(receiver.read_text(), CHANGED)
+        copies = list(self.live.glob(".recovery-newark-deploy.*/previous"))
+        self.assertEqual(len(copies), 1)
+        self.assertFalse((copies[0] / PACKAGE).exists())
         self.assertEqual(self.restart_count(), 1)
 
     def test_validation_failure_stops_before_remote_staging(self):

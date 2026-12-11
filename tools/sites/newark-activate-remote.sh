@@ -8,7 +8,8 @@ umask 077
 staging=$1
 validated_version=$2
 validated_digest=$3
-shift 3
+retained_package=$4
+shift 4
 filters=("$@")
 config=/config
 recovery=
@@ -27,7 +28,30 @@ sync_files() {
 
 files_match() {
     local changes
-    changes=$(rsync -rlnic --delete --prune-empty-dirs "${filters[@]}" "$@") && [[ -z "$changes" ]]
+    changes=$(rsync -rlnic --delete --prune-empty-dirs "${filters[@]}" "$@") || return 1
+    [[ -z "$changes" ]] && return 0
+    # Permit only the nonempty-parent advisory when the receiver is retained.
+    # Any additional line may represent a real managed change.
+    [[ "$retained_package" != managed && "$changes" != *$'\n'* ]] || return 1
+    case "$changes" in
+        'cannot delete non-empty directory: packages'|rsync\(*\):\ warning:\ *//./packages:\ not\ empty,\ cannot\ delete)
+            return 0 ;;
+    esac
+    return 1
+}
+
+retained_package_matches() {
+    [[ "$retained_package" == managed ]] && return 0
+    local package="$config/packages/nas_backup_health.yaml" checksum
+    [[ ! -L "$config/packages" && ( ! -e "$config/packages" || -d "$config/packages" ) &&
+       ! -L "$package" ]] || return 1
+    if [[ "$retained_package" == absent ]]; then
+        [[ ! -e "$package" ]]
+    else
+        [[ -f "$package" ]] &&
+            checksum=$(sha256sum < "$package") &&
+            [[ "${checksum%% *}" == "$retained_package" ]]
+    fi
 }
 
 core_healthy() {
@@ -71,7 +95,7 @@ restore_previous() {
     sync_files "$recovery/previous/" "$config/" || return 1
     files_match "$recovery/previous/" "$config/" || return 1
     if $restart_attempted; then
-        ha core check >/dev/null 2>&1 && restart_core && wait_for_core
+        retained_package_matches && ha core check >/dev/null 2>&1 && restart_core && wait_for_core
     fi
 }
 
@@ -99,6 +123,8 @@ finish() {
     fail 'Unsafe staging path'
 trap finish EXIT
 trap 'exit 1' HUP INT TERM
+[[ "$retained_package" == managed || "$retained_package" == absent ||
+   "$retained_package" =~ ^[a-f0-9]{64}$ ]] || fail 'Missing retained package validation binding'
 [[ "$validated_version" =~ ^[0-9]{4}[.][0-9]{1,2}[.][0-9]{1,2}$ &&
    "$validated_digest" =~ ^[a-f0-9]{64}$ ]] || fail 'Missing candidate validation binding'
 [[ -f "$staging/candidate.tar" && ! -L "$staging/candidate.tar" && -O "$staging/candidate.tar" ]] ||
@@ -128,20 +154,25 @@ tar -xof "$staging/candidate.tar" -C "$staging/candidate" || fail 'Could not unp
 current_version=$(ha core info --raw-json | jq -er '.data.version | select(type == "string")') ||
     fail 'Could not read the installed Core version'
 [[ "$current_version" == "$validated_version" ]] || fail 'Installed Core version changed after candidate validation'
+retained_package_matches || fail 'Retained NAS backup health package changed after candidate validation'
 
 recovery=$(mktemp -d "$config/.recovery-newark-deploy.XXXXXXXX")
 mkdir "$recovery/previous"
 sync_files "$config/" "$recovery/previous/" || fail 'Could not save the managed configuration'
 files_match "$config/" "$recovery/previous/" || fail 'Managed files changed during the snapshot'
 
+retained_package_matches || fail 'Retained NAS backup health package changed before candidate sync'
 # A failed rsync may have already transferred or deleted some files.
 wrote_config=true
 sync_files "$staging/candidate/" "$config/" || fail 'Could not sync the candidate'
 candidate_synced=true
+retained_package_matches || fail 'Retained NAS backup health package changed during candidate sync'
 ha core check >/dev/null 2>&1 || fail 'Supervisor rejected the candidate before restart'
 files_match "$staging/candidate/" "$config/" || fail 'Managed files changed before restart'
+retained_package_matches || fail 'Retained NAS backup health package changed before restart'
 restart_attempted=true
 restart_core || fail 'Core restart failed'
 wait_for_core || fail 'Core did not recover after restart'
 files_match "$staging/candidate/" "$config/" || fail 'Managed files changed during restart'
+retained_package_matches || fail 'Retained NAS backup health package changed during restart'
 printf 'Newark configuration applied. Supervisor check and post-restart health passed.\n'

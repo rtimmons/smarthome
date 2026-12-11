@@ -197,15 +197,34 @@ class StateTests(unittest.TestCase):
         destination.mkdir()
         deploy = Path(__file__).resolve().parents[2] / 'new-hass-configs/sync-tools/deploy-config.sh'
 
-        def upload():
-            subprocess.run(['bash', '-c', 'source "$1"; rsync_config -a --delete "$2/" "$3/"',
-                            'fixture', str(deploy), str(package.parent.parent), str(destination)], check=True)
+        source = package.parent.parent
+        environment = {**os.environ, 'SMARTHOME_STATE_DIR': str(self.state)}
+
+        def upload(*, dry_run=False):
+            command = ('source "$1"; CONFIG_DIR="$2"; compare_config "$3/"' if dry_run else
+                       'source "$1"; CONFIG_DIR="$2"; configure_nas_health_policy; '
+                       'rsync_config -a --delete "$2/" "$3/"')
+            result = subprocess.run(['bash', '-c', command, 'fixture', str(deploy),
+                                     str(source), str(destination)], env=environment,
+                                    text=True, capture_output=True, check=True)
+            if dry_run:
+                return result.stdout
             self.assertFalse((destination / 'optional-packages').exists())
             self.assertTrue((destination / 'packages/existing.yaml').exists())
             return destination / 'packages' / package.name
 
+        self.assertEqual(s.nas_health_intent(self.state), 'unknown')
         self.assertFalse(package.exists())
         self.assertFalse(upload().exists())
+        live_receiver = destination / 'packages' / package.name
+        live_receiver.write_text('existing receiver\n')
+        # The filter protects only the anchored receiver, including on dry run.
+        unrelated = live_receiver.with_name('another-package.yaml')
+        unrelated.write_text('unrelated config\n')
+        self.assertNotIn(package.name, upload(dry_run=True))
+        self.assertIn(unrelated.name, upload(dry_run=True))
+        self.assertEqual(upload().read_text(), 'existing receiver\n')
+        self.assertFalse(unrelated.exists())
         s.prepare_nas_health_package(self.state, self.repo, enable=True)
         marker = self.state / 'tree' / s.NAS_HEALTH_MARKER
         self.assertTrue(marker.is_file())
@@ -222,6 +241,7 @@ class StateTests(unittest.TestCase):
         subprocess.run(['git', '-C', str(self.repo), 'clean', '-dfx'], check=True, capture_output=True)
         self.assertFalse(package.is_symlink())
         s.prepare(restored, self.repo)
+        self.assertEqual(s.nas_health_intent(restored), 'enabled')
         self.assertEqual(upload().read_text(), content)
         subprocess.run(['git', '-C', str(self.repo), 'clean', '-dfx'], check=True, capture_output=True)
         s.prepare(self.state, self.repo)
@@ -230,18 +250,33 @@ class StateTests(unittest.TestCase):
         with self.assertRaisesRegex(s.StateError, 'Unsafe NAS backup health opt-in marker'):
             s.prepare(self.state, self.repo)
         marker.chmod(0o600)
+        marker.write_text('invalid!\n')
+        with self.assertRaisesRegex(s.StateError, 'Unsafe NAS backup health opt-in marker'):
+            s.prepare(self.state, self.repo)
+        marker.write_bytes(b'')
         s.prepare_nas_health_package(self.state, self.repo, enable=False)
-        s.prepare(self.state, self.repo)
-        self.assertFalse(marker.exists())
+        marker_text = marker.read_text()
+        self.assertEqual(marker_text, 'disabled\n')
+        self.assertEqual(s.nas_health_intent(self.state), 'disabled')
+        self.assertEqual(marker.stat().st_mode & 0o777, 0o600)
+        self.assertIn(package.name, upload(dry_run=True))
+        with mock.patch.object(s.time, 'strftime', return_value='20300101T000002Z'):
+            archive = s.backup(self.state, self.key, self.age, manifest['recipient'])
+        disabled = self.base / 'restored-opt-out'
+        s.restore(archive, self.key, disabled, self.age)
+        subprocess.run(['git', '-C', str(self.repo), 'clean', '-dfx'], check=True, capture_output=True)
+        s.prepare(disabled, self.repo)
+        self.assertEqual(s.nas_health_intent(disabled), 'disabled')
+        self.assertFalse(package.exists())
         self.assertFalse(upload().exists())
         package.write_text('unexpected local file')
         with self.assertRaisesRegex(s.StateError, 'Conflicting NAS backup health package'):
-            s.prepare(self.state, self.repo)
+            s.prepare(disabled, self.repo)
         self.assertEqual(package.read_text(), 'unexpected local file')
         package.unlink()
         package.symlink_to('/missing/unrelated.yaml')
         with self.assertRaisesRegex(s.StateError, 'Conflicting NAS backup health package'):
-            s.prepare(self.state, self.repo)
+            s.prepare(disabled, self.repo)
         self.assertEqual(package.readlink(), Path('/missing/unrelated.yaml'))
 
     def test_config_upload_copies_contents_and_excludes_external_private_dirs(self):
@@ -264,7 +299,8 @@ class StateTests(unittest.TestCase):
         # Exercise checksum comparison with the platform rsync as well; macOS
         # openrsync fails when asked to checksum the source symlink directly.
         command='source "$1"; CONFIG_DIR="$2"; compare_config "$3/"'
-        env={**os.environ,'PATH':'/usr/bin:/bin:'+os.environ['PATH']}
+        env={**os.environ,'PATH':'/usr/bin:/bin:'+os.environ['PATH'],
+             'SMARTHOME_STATE_DIR':str(self.state)}
         same=subprocess.check_output(['bash','-c',command,'fixture',str(script),str(source),str(destination)],env=env,text=True)
         self.assertTrue(all(line.startswith('.f..') for line in same.splitlines() if 'automations.yaml' in line))
         timestamp=(private/'automation.yaml').stat()
