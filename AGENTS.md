@@ -30,7 +30,19 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   SHA and validation in the bead. For work with no Git changes, close the bead
   with its verified result.
 - Run `just beads-init` on first use or after cleaning or restoring a checkout. Reuse hook-loaded context, or run `bd prime` if it is missing or stale. The local Dolt store is authoritative and private. Keep its issues, memories, exports, and backups out of Git and off remotes. The tracker covers this workspace. Independent modules retain their own issue and Git policies.
-- Use an ordinary scoped request for one meaningful increment. `start` enables [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative. `resume` or `keep going` continues that initiative, and `stop` reconciles it for handoff. Follow the same Git scope, signing, module sequencing, and live-operation authorization rules for each command.
+- Use an ordinary scoped request for one meaningful increment. `start` enables
+  [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative.
+  `resume` or `keep going` continues that initiative. `stop` reconciles it for
+  handoff.
+- **Timed autopilot goal.** `Pursue the goal in the agent instructions for X minutes`
+  starts or resumes Smarthome Beads autopilot for the stated wall-clock budget.
+  Prioritize the active verified handoff, then use spare capacity to claim
+  independent work from Smarthome's general ready queue. Delegate independent
+  batches to sub-agents at suitable effort levels and batch operator requests
+  while continuing work that can proceed independently. Follow the
+  [autopilot guide](.beads/AUTOPILOT.md) to integrate and hand off by the deadline.
+  Apply the repository's Git scope, signing, module sequencing, and
+  live-operation authorization rules to every autopilot invocation.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
 - Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
 
