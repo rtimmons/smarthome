@@ -51,6 +51,9 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   [autopilot guide](.beads/AUTOPILOT.md) to integrate and hand off by the deadline.
   Apply the repository's Git scope, signing, module sequencing, and
   live-operation authorization rules to every autopilot invocation.
+  During timed runs, the primary agent coordinates workers, integrates results
+  and routes decisions to the operator. Keep the worker pool full whenever
+  independent authorized work fits before closeout.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
 - Use the checkout that safely owns the requested files. Use an isolated worktree when edits overlap with another session or a review needs an independent checkout. Prepare private modules and controller links as applicable before running their checks.
 

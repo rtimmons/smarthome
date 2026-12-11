@@ -6,7 +6,7 @@ Follow [repository policy](../AGENTS.md) for Git and operational authority and t
 
 For the timed goal in `AGENTS.md`, set the deadline from the invocation time and
 the requested number of minutes. Include startup, validation, integration, and
-handoff in the wall-clock budget. Check the time before claiming each batch and
+handoff in the wall-clock budget. Check the time before assigning each batch and
 reserve time for closeout.
 
 Reconcile in-progress issues, active workers, and Git worktrees once. Preserve dirty or unmerged work. Release a claim only after confirming the owner has stopped, and record what happened.
@@ -28,17 +28,45 @@ to fill spare capacity, including when the handoff is blocked or no handoff is
 active. Inspect each candidate's dependencies, scope, owner, and required
 approvals before claiming it.
 
+## Continuous worker pool
+
+During timed autopilot, the primary agent sets priorities, manages dependencies,
+routes approval requests, integrates results, runs combined checks and handles
+the final handoff. Delegate investigation, implementation, focused testing,
+documentation and signed candidate commits to workers by default.
+
+- Fill available worker slots with independent batches of related beads.
+  Start with the active handoff, then draw from the general ready queue.
+  Have each worker recheck readiness and claim each bead under its own actor
+  only when starting work on that bead.
+- Whenever a worker finishes a batch, hands off work or becomes blocked,
+  immediately assign the next eligible batch. Reuse the worker when practical
+  or refill its slot. Run long checks in the background when possible so
+  the coordinator can keep dispatching work and routing approvals.
+- Check worker progress throughout the run and investigate stalls promptly.
+  Preserve unfinished work, record the blocker on the bead and confirm the
+  previous worker has stopped before reassigning its work.
+- Stop assigning new work in time to validate, integrate and hand off by
+  the deadline.
+
 ## Execute and integrate
 
-Claim ready issues in batches that can progress independently. Handle localized
-work directly. For useful independent delegation, give each sub-agent one claimed
-issue, a unique actor, an isolated worktree, explicit file ownership, and focused
-acceptance checks. Match each sub-agent's effort to the task's complexity and
-consequences. Sequence dependent work and candidates that touch the same files or
-generated outputs. If the tracker uses embedded Dolt, coordinate short `bd` calls
-so they do not overlap.
+Give each worker a unique Beads actor, an isolated worktree, explicit file
+ownership and focused acceptance checks. Match each worker's effort to the
+task's complexity and consequences. Sequence dependent work and candidates
+that touch the same files or generated outputs. If the tracker uses embedded
+Dolt, coordinate short `bd` calls so they do not overlap.
 
 Use one coordinator to integrate completed work. Verify the candidate and its required evidence, recheck the integration base, and rerun affected checks when relevant inputs change. Use the standing authorization to stage scoped Beads-tracked changes and make signed commits. Record the integrated commit on its bead before closing it. Remove only clean, integrated temporary worktrees after preserving their evidence.
+
+## Operator communication
+
+Keep routine details in Beads. During timed runs, keep progress updates brief
+and focused on meaningful changes across the pool. Summarize time remaining,
+active workers, completed and blocked beads, and integration status. Flag
+significant findings, actionable blockers and decisions that need the operator.
+Skip narration of individual commands, test runs, debugging attempts and
+intermediate implementation choices.
 
 ## Operator requests
 
