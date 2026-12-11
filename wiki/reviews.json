@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "020741737395e55f1a105488d9b9e595cfd9198db9facec3c4bb3bcb63d9f38c",
-    "reason": "Verified that minimal recovery leaves an installed NAS alert in place. Isolated Core checks its contents and activation detects drift. Explicit disable and rollback remain tested.",
+    "fingerprint": "dbe7503304f3cbe8b2f05b18700e0f6f15ac3bfb8d4c3a3e1f860d3f20bc7c9d",
+    "reason": "Verified that a retained Newark NAS alert is checked on every Core retry and after rollback. Changes during the second restart now preserve the recovery copy and block retry.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

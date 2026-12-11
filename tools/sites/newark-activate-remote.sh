@@ -76,6 +76,7 @@ wait_for_core() {
 restart_core() {
     local attempt output
     for ((attempt=0; attempt<10; attempt++)); do
+        retained_package_matches || return 1
         if output=$(ha core restart 2>&1); then
             return 0
         fi
@@ -95,7 +96,11 @@ restore_previous() {
     sync_files "$recovery/previous/" "$config/" || return 1
     files_match "$recovery/previous/" "$config/" || return 1
     if $restart_attempted; then
-        retained_package_matches && ha core check >/dev/null 2>&1 && restart_core && wait_for_core
+        retained_package_matches || return 1
+        ha core check >/dev/null 2>&1 || return 1
+        files_match "$recovery/previous/" "$config/" && retained_package_matches || return 1
+        restart_core && wait_for_core || return 1
+        files_match "$recovery/previous/" "$config/" && retained_package_matches
     fi
 }
 
