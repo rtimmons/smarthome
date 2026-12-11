@@ -376,6 +376,45 @@
         "docs/operations/sites.md",
         "docs/operations/lehigh-device-setup.md",
         "docs/operations/sites-validation.md"
+      ],
+      "diagrams": [
+        {
+          "id": "ha-newark-activation",
+          "page": "wiki/content/maintenance.md",
+          "sources": [
+            "new-hass-configs/Justfile",
+            "new-hass-configs/sync-tools/deploy-config.sh",
+            "tools/sites/newark-activate-remote.sh",
+            "docs/operations/sites.md",
+            "talos/src/talos/hass_config.py",
+            "new-hass-configs/sync-tools/test-config-preview.py",
+            "tools/sites/test_newark_activation.py"
+          ]
+        },
+        {
+          "id": "ha-lehigh-activation",
+          "page": "wiki/content/maintenance.md",
+          "sources": [
+            "Justfile",
+            "tools/sites/lehigh_deploy.py",
+            "tools/sites/lehigh_backup.py",
+            "tools/sites/lehigh-deploy-remote.sh",
+            "docs/operations/sites.md",
+            "tools/sites/test_entrypoints.py",
+            "tools/sites/test_lehigh_deploy.py"
+          ]
+        },
+        {
+          "id": "wiki-publication",
+          "page": "wiki/content/maintenance.md",
+          "sources": [
+            "Justfile",
+            "wiki/tool.py",
+            "wiki/apply.sh",
+            "docs/operations/wiki.md",
+            "wiki/tests/test_wiki.py"
+          ]
+        }
       ]
     }
   ]

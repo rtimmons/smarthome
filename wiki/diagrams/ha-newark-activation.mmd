@@ -1,0 +1,24 @@
+stateDiagram-v2
+    state "Freeze candidate" as Freeze
+    state "Read-only diff and Core check" as Preview
+    state "Check with matching Core" as Validate
+    state "Upload checked archive" as Stage
+    state "Lock and verify inputs" as Gate
+    state "Save prior files" as Save
+    state "Sync and Supervisor check" as Sync
+    state "Restart and verify health" as Restart
+    state "Try restoring prior files" as Restore
+    state "Hold copy, block retry" as Hold
+
+    [*] --> Freeze
+    Freeze --> Preview
+    Freeze --> Validate: Apply
+    Validate --> Stage
+    Stage --> Gate
+    Gate --> Save
+    Save --> Sync
+    Sync --> Restart: Pass
+    Sync --> Restore: Fail
+    Restart --> [*]: Pass
+    Restart --> Restore: Fail
+    Restore --> Hold: Conflict or failure

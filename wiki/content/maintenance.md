@@ -1,6 +1,6 @@
 # Maintenance and recovery
 
-[Recover household sign-in](#recover-household-sign-in) · [Choose a backup](#choose-the-recovery-scope)
+[Deploy Home Assistant](#deploy-home-assistant-configuration) · [Recover household sign-in](#recover-household-sign-in) · [Choose a backup](#choose-the-recovery-scope)
 
 ## Work from the repository
 
@@ -14,12 +14,8 @@ Choose [Home Assistant by site](index.md#home-assistant-by-site) before changing
 Keep private inventories and recovery files outside the checkout.
 Read-only site workflows default to Newark. Use `SITE=lehigh just site-info`
 to inspect the cabin profile and `site-network` for local network observations.
-`SITE=lehigh just deploy-dry-run` previews the cabin package.
-`SITE=lehigh just deploy` applies a reviewed candidate after protected backup validation.
 Add-on deployment, HomeKit reconciliation and private infrastructure modules require Newark.
-Generic HA reads use the selected site's verified endpoint. Follow the
-[multi-site runbook](../../docs/operations/sites.md#deploy-the-lehigh-package)
-for cabin deployment and rollback.
+Generic HA reads use the selected site's verified endpoint.
 Use [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) for
 cabin pairing, local control and device-level recovery.
 See the [Lehigh lighting runbook](../../docs/operations/sites.md#lehigh-configuration-and-recovery)
@@ -82,6 +78,82 @@ never reset or re-pair the bridge to clean up names.
 
 Open Home Assistant database containment, full recovery, deployment rollback, hardware and device-security checks are tracked in the [hardening checklist](../../docs/plan-hardening.md). Verified scoped backups and radio recovery do not establish a full-machine restore.
 
+## Deploy Home Assistant configuration
+
+Use the [site command table](../../docs/operations/sites.md#home-assistant-and-deployment)
+to choose a workflow. Previews retain the Newark default. Apply always requires
+an explicit site, with approval for the selected change.
+
+### Newark
+
+Run `just -f new-hass-configs/Justfile check` to regenerate the local candidate
+and compare it with live `/config` by rsync dry run. The checker reads the
+installed Core version and copies required live inputs **from** Newark into
+private local staging. Podman or Docker checks the staged candidate with
+matching Core, a read-only config mount and networking disabled. Any write
+to active Newark configuration during this preview is a defect, even if it
+is later undone. `just deploy-dry-run` previews the add-on plan.
+
+![Newark preview reads and checks a local copy. Apply stages the validated archive, saves managed files and checks Core before and after restart. Failure after a write restores the prior files or retains recovery and blocks retry.](wiki-diagram:ha-newark-activation)
+
+After review, `SITE=newark just deploy` runs the add-on and config
+prechecks. The config phase is skipped if there are no changes. For config only, use
+`SITE=newark just -f new-hass-configs/Justfile deploy`.
+Each activation freezes and validates its own candidate, then uploads that
+exact archive to private staging. Under the lock, the host checks the healthy
+baseline, archive SHA-256 and installed Core version before saving the managed
+files and writing to active `/config`. The recovery copy covers the synced files.
+Keep the separate protected native backup for broader recovery.
+
+A partial sync or failed Supervisor check restores the managed files without
+restarting Core. If restart was attempted, rollback checks the restored files
+with Supervisor, restarts Core and waits for health. The activation still
+reports failure. A failed rollback or managed-file drift after sync retains the
+recovery copy and blocks a new activation.
+[Newark activation and recovery](../../docs/operations/sites.md#newark-configuration-activation-and-recovery).
+
+### Lehigh
+
+From the trusted cabin LAN, run `SITE=lehigh just deploy-dry-run-verbose`.
+It reads the live package and bootstrap and shows the proposed named include
+and candidate digest. Check that the include preserves other configuration.
+Conflicting or ambiguous includes stop the workflow for review.
+
+![Lehigh reads the package and include, validates a changed candidate against a protected backup, and requires its approved digest for apply. Failure restores the managed files or retains them for intervention if recovery conflicts.](wiki-diagram:ha-lehigh-activation)
+
+For a changed candidate, supply the protected HA-only partial archive to
+`SITE=lehigh just lehigh-deploy-validate` via `LEHIGH_DEPLOY_BACKUP`.
+Validation checks the off-host archive against the host checksum, authenticates
+an isolated restore with the matching password envelope and checks the
+candidate with matching Core. It writes a private receipt for those inputs.
+Set `LEHIGH_DEPLOY_APPROVAL` to the separately approved preview digest when
+running `SITE=lehigh just deploy`.
+
+Apply rechecks the receipt and backup, then checks the Core version, managed
+paths, dependencies and baseline health under the host lock. It stages the
+candidate and saves the old package and bootstrap before writing. Supervisor
+checks the live files before restart. The transaction then checks Core health
+and the installed files. During rollback, changes made outside the transaction
+are preserved. A retained recovery directory blocks another apply. Identical
+files skip the backup, activation and restart.
+[Lehigh package deployment and rollback](../../docs/operations/sites.md#deploy-the-lehigh-package).
+
+### First checks when deployment stops
+
+| Symptom | First check |
+| --- | --- |
+| Preview, validation or transfer fails | Inspect the failed phase. In Newark, check the pinned SSH path, local container runtime, includes and secret references. A partial input download skips the checker. A failed archive upload stops before active writes and reports its private staging path. Follow [Newark activation](../../docs/operations/sites.md#newark-configuration-activation-and-recovery). In Lehigh, check the archive and matching password envelope, then follow [protected backup validation](../../docs/operations/sites.md#deploy-the-lehigh-package). |
+| Candidate, dependency or Core version changed | Check the upload digest and installed Core version in [Newark](../../docs/operations/sites.md#newark-configuration-activation-and-recovery). In [Lehigh](../../docs/operations/sites.md#deploy-the-lehigh-package), preview again and check the backup, receipt and managed include. Validate fresh inputs before the next approved apply. |
+| Restart or post-restart health fails | Check the rollback result first. Use the [Newark recovery procedure](../../docs/operations/sites.md#newark-configuration-activation-and-recovery) or [Lehigh verification record](../../docs/operations/sites-validation.md#guarded-lehigh-deployment-qualification) to check Supervisor stats, the Core API boundary and the restored behavior. |
+| Rollback conflicts or fails | Preserve the reported recovery directory. Compare its saved managed files with active configuration on the verified site and resolve the drift before retrying. See [Newark recovery](../../docs/operations/sites.md#newark-configuration-activation-and-recovery) or [Lehigh rollback](../../docs/operations/sites.md#deploy-the-lehigh-package). |
+| Wiki publication fails | Check whether services changed and inspect the saved URL and error from the same terminal. If services succeeded, use the pending receipts for a [wiki-only retry](../../docs/operations/wiki.md#publish). |
+
+The offline `test-config-preview.py` fixtures enforce the read-only preview
+and check partial-transfer cleanup. `test_newark_activation.py` checks the
+archive and version gates, writes, health and rollback. `test_entrypoints.py`
+and `test_lehigh_deploy.py` cover the Lehigh command, receipt and target
+transaction. [Site validation and offline checks](../../docs/operations/sites.md#offline-verification).
+
 ## Disposable workstation checkout
 
 Durable controller credentials, recovery evidence and local database state live
@@ -131,9 +203,24 @@ Generated service, device, effective scene, control and DNS tables update direct
 
 ## Publish and recover this guide
 
-`just wiki-preview` builds and serves a local preview. `just wiki-deploy` publishes documentation-only changes. Supported service deployments prepare the guide before changing services and publish it after successful completion. A failed wiki update preserves the previous release and does not roll back household services.
+`just wiki-preview` builds and serves a local preview. `just wiki-deploy`
+publishes documentation-only changes.
 
-The deployment wrapper checks access to the existing wiki before changing services. It prints and saves its output under `build/wiki/logs/`. If publication fails after services succeed, use `just wiki-deploy` to publish the retained receipts; the failure log identifies the URL and connection error.
+Supported wrapped deployments, including root Newark deployment, build the
+candidate wiki and read the live receipts before changing services. The outer
+wrapper publishes once after its deployment command succeeds. Dry runs skip
+publication. The Lehigh package driver takes a separate path outside the
+wrapper.
+
+![The wrapper checks the candidate and published receipts before service changes. A successful service command permits publication. If publishing fails, the previous release stays available and successful service receipts are retained for retry.](wiki-diagram:wiki-publication)
+
+The wrapper saves combined output under `build/wiki/logs/`. If a service
+command fails, publication stops. If services succeed but publishing fails,
+the command reports that distinction, keeps the last published release
+available and retains `build/wiki/pending-receipts.json`. Retry with
+`just wiki-deploy` after checking the logged error.
+The offline `test_wiki.py` transaction and runtime rollback tests cover these paths.
+[Publication and rollback](../../docs/operations/wiki.md#publish).
 
 Static wiki publication uploads a checked release and atomically switches its
 `current` symlink. Caddy keeps running for content updates and content rollbacks;
