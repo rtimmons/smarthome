@@ -32,11 +32,20 @@ export class MongoTinyUrlStore implements TinyUrlStore {
       connectTimeoutMS: SERVER_SELECTION_TIMEOUT_MS,
       serverSelectionTimeoutMS: SERVER_SELECTION_TIMEOUT_MS,
     });
-    await client.connect();
-    const db = client.db();
-    const collection = db.collection<TinyUrlDocument>(COLLECTION_NAME);
-    await runMigrations(collection);
-    return new MongoTinyUrlStore(client, collection);
+    try {
+      await client.connect();
+      const db = client.db();
+      const collection = db.collection<TinyUrlDocument>(COLLECTION_NAME);
+      await runMigrations(collection);
+      return new MongoTinyUrlStore(client, collection);
+    } catch (error) {
+      try {
+        await client.close();
+      } catch {
+        // Preserve the original initialization error if cleanup fails too.
+      }
+      throw error;
+    }
   }
 
   async close(): Promise<void> {
