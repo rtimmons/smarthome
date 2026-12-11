@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -42,6 +43,28 @@ class StateTests(unittest.TestCase):
         with mock.patch.object(s,'prepare',side_effect=lambda state:original(state,self.repo)):
             s.migrate(self.state,self.key)
         return Path(json.loads((self.state/'recovery/latest.json').read_text())['archive'])
+
+    def test_new_recovery_key_explicitly_uses_classic_x25519(self):
+        with mock.patch.object(subprocess, 'run', wraps=subprocess.run) as run:
+            recipient = s.ensure_key(self.key, self.keygen)
+
+        run.assert_any_call([str(self.keygen), '-pq=false', '-o', str(self.key)], check=True,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.assertRegex(recipient, r'\Aage1[023456789acdefghjklmnpqrstuvwxyz]{58}\Z')
+        self.assertEqual(stat.S_IMODE(self.key.stat().st_mode), 0o600)
+
+    def test_existing_recovery_key_is_reused_byte_for_byte(self):
+        self.key.parent.mkdir()
+        subprocess.run([str(self.keygen), '-pq=false', '-o', str(self.key)], check=True,
+                       capture_output=True)
+        original = self.key.read_bytes()
+        expected = subprocess.check_output([str(self.keygen), '-y', str(self.key)], text=True).strip()
+        inode = self.key.stat().st_ino
+
+        self.assertEqual(s.ensure_key(self.key, self.keygen), expected)
+        self.assertEqual(self.key.read_bytes(), original)
+        self.assertEqual(self.key.stat().st_ino, inode)
+        self.assertEqual(stat.S_IMODE(self.key.stat().st_mode), 0o600)
 
     def test_clean_relinks_preserving_key_and_new_state(self):
         self.migrate()

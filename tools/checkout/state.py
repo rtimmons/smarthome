@@ -151,7 +151,8 @@ def check_key(key):
 def ensure_key(key, keygen):
     outside(key); private_dir(key.parent)
     if not key.exists():
-        subprocess.run([str(keygen), '-o', str(key)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([str(keygen), '-pq=false', '-o', str(key)], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         key.chmod(0o600)
     check_key(key)
     return subprocess.check_output([str(keygen), '-y', str(key)], stderr=subprocess.DEVNULL).decode().strip()

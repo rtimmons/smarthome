@@ -176,6 +176,9 @@ again or rotated. Historical backup-decryption keys are preserved too.
 
 The new master is an owner-only file at
 `~/.config/smarthome/recovery.agekey`, outside both Git and the encrypted payload.
+If migration needs to create this file, it explicitly generates a classic
+X25519 age identity for compatibility with the workstation and SOPS recovery
+formats. Migration reuses an existing master.
 Save the complete file as a **1Password Document**, named **Smarthome workstation
 recovery master**. Keep the existing historical SOPS recovery item as well.
 An independent offline copy is recommended. Never paste the key into command
