@@ -1,7 +1,8 @@
 # Lighting and automation
 
 The lighting model, [device catalog](wiki-reference:devices), scene commands
-and Z-Wave maintenance in this guide apply to 300 Newark. At the cabin, follow
+and Z-Wave maintenance in this guide apply to Newark. Choose the right
+[Home Assistant site](index.md#home-assistant-by-site). At the cabin, follow
 [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) to pair
 and test a light or outlet.
 
@@ -59,7 +60,7 @@ The ring sends a spoken request through the Pebble iPhone app to Home Assistant'
 MCP server. A Home MCP sandbox assigned to double-click-and-hold keeps ordinary
 hold-and-talk available for notes. Pebble's MCP agent uses its cloud model; the
 phone reaches Newark Home Assistant at
-`http://hass.home.arpa:8123/api/mcp/assist` using Streamable HTTP. Use this
+`{{ha.newark.url}}/api/mcp/assist` using Streamable HTTP. Use this
 address on the trusted Newark or Lehigh LAN.
 
 Assist exposes named `fast_scene` lighting scripts, including the room

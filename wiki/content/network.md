@@ -8,7 +8,7 @@ See [multiple sites](../../docs/operations/sites.md).
 
 The [HTTPS wiki](https://wiki.home.rytim.com/) uses Ryan’s Authelia MFA. The HTTP entrances below remain available for LAN compatibility and recovery. These retained paths mean browser SSO is not universal network enforcement.
 
-The Cloud Gateway Max at `192.168.1.1` provides routing and UniFi management.
+The Newark Cloud Gateway Max at `192.168.1.1` provides routing and UniFi management.
 The USG and Cloud Key are retired and disconnected; their configurations and
 encrypted backups remain available for rollback.
 
@@ -30,8 +30,9 @@ Home Assistant or NAS AdGuard; both remain running and required. AdGuard owns
 wiki record stays paused. Native ad blocking remains enabled, with category
 filtering and Safe Search off.
 
-Open Home Assistant at [hass.home.arpa:8123](http://hass.home.arpa:8123/).
-The name resolves to its LAN address, `192.168.1.163`.
+Choose [Home Assistant by site](index.md#home-assistant-by-site). Each link
+uses that site's registered name and HTTP port. If DNS fails, check the
+[site access paths](../../docs/operations/sites.md#access-paths) before signing in.
 
 October 22 checks passed during either resolver outage and after recovery.
 With both unavailable, private names failed closed without appearing in the
@@ -40,13 +41,11 @@ WAN DNS capture. Public DNS and ad blocking continued working. See the
 
 ## Named web services
 
-Open [Grid Dashboard](https://grid-dashboard.home.rytim.com/) with Authelia MFA on the Newark trusted
-LAN. Its explicit DNS alias points to Home Assistant, where the Home HTTP Proxy
-forwards requests to `hass.home.arpa:3000`. The browser keeps the friendly name.
-The HTTPS entrance is separate from the retained HTTP kiosk route.
-The [direct dashboard address](http://hass.home.arpa:3000/) and Home Assistant
-sidebar remain available. This HTTP proxy accepts only Newark LAN clients;
-it does not add Internet access or automatic service discovery.
+Both trusted LANs can open [Grid Dashboard](https://grid-dashboard.home.rytim.com/)
+with Authelia MFA. It controls Newark. Its DNS alias points to the Home HTTP
+Proxy on Newark Home Assistant. The HTTP kiosk route remains Newark-only.
+For [direct access and recovery](dashboard.md), use the Newark LAN.
+See [shared proxy access](../../docs/operations/service-hostnames.md#shared-proxy-access).
 
 See [proxy operation and recovery](../../docs/operations/home-dns.md#http-service-pilot).
 
@@ -129,8 +128,8 @@ therefore skipped by discovery. See [laptop interface aliases](../../docs/operat
 
 Automatic hostname discovery covers Newark. On December 6, the Lehigh
 resolver returned the cabin HA address for `homeassistant.cabindomain` and
-`NXDOMAIN` for both Newark HA and wiki names. Administer each HA system from
-its trusted LAN. [Lehigh access and DNS results](../../docs/operations/home-dns.md#cabin-lehigh-access)
+`NXDOMAIN` for both Newark HA and wiki names. That test preceded the
+December 7 forwarding changes. Use each site's trusted LAN for administration. [Lehigh access and DNS results](../../docs/operations/home-dns.md#cabin-lehigh-access)
 
 `just dns-auto-status` reports the last scan. `just dns-check` validates the
 live inventory. `just dns-auto-deploy` installs/updates the scanner and

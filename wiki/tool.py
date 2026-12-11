@@ -22,6 +22,9 @@ import yaml
 from areas import render_rooms
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.sites.config import ha_http_url, load_registry
+
 PROJECT = ROOT / "wiki"
 BUILD = ROOT / "build/wiki"
 CATALOG = PROJECT / "components.json"
@@ -190,7 +193,7 @@ def table(headers, rows):
 
 
 REFERENCE_PAGES = {
-    "Overview": "index.md", "Services": "services.md", "Rooms and areas": "rooms.md",
+    "Overview": "index.md", "Services": "services.md", "Newark rooms and areas": "rooms.md",
     "Newark devices": "devices.md", "Newark scenes": "scenes.md",
     "Newark controls and automations": "controls.md", "DNS policy": "network.md",
     "Documentation coverage": "coverage.md", "Deployment evidence": "deployments.md",
@@ -241,11 +244,12 @@ def export_reference(stage, data, revision):
                          ", ".join(f"{p} → {host if host is not None else 'unmapped'}" for p, host in addon.get("ports", {}).items()) or "—",
                          ", ".join(addon.get("depends_on", [])) or "—"])
     generated("services.md", "Services", [str(p.resolve().relative_to(ROOT)) for p in manifests],
-              "Ports show container → configured host mappings. Supervisor options and firewall rules can change actual access. "
+              "These add-on manifests describe Newark. Ports show container → configured host mappings. Supervisor options and firewall rules can change actual access. "
               "A declared host mapping is not add-on-only isolation. Dependencies list manifest build/deploy ordering; "
               "external devices and Home Assistant integrations are described in the guides.\n\n" +
               table(["Service", "Source directory", "Desired status", "HA sidebar", "Network", "Ports", "Dependencies"], services))
-    generated("rooms.md", "Rooms and device areas", ["home-model/rooms.json", "home-model/device-catalog.json", "home-model/area-verification.json", "home-model/speaker-name-verification.json"], render_rooms(model, table))
+    generated("rooms.md", "Rooms and device areas", ["home-model/rooms.json", "home-model/device-catalog.json", "home-model/area-verification.json", "home-model/speaker-name-verification.json"],
+              "This catalog covers Newark. " + render_rooms(model, table))
     area_names = {a["id"]: a["name"] for a in model.get("rooms", {}).get("areas", [])}
     generated("devices.md", "Newark lighting device catalog", ["new-hass-configs/config-generator/src/devices.ts", "new-hass-configs/config-generator/src/scenes.ts", "docs/operations/zwave-product-catalog.json"],
               "[Browse all devices by physical room](rooms.md), including speakers, climate, sensors and unconfirmed locations. "
@@ -340,7 +344,31 @@ def publication_inputs():
     return fingerprint(paths)
 
 
+def render_site_fields(text, source):
+    """Only authored guides may insert public fields. Leave imported evidence verbatim."""
+    if not source.startswith("wiki/content/") or "{{ha." not in text:
+        return text
+    sites = load_registry(safe_file("sites/registry.json"))
+    fields = {}
+    for site, profile in sites.items():
+        ha = profile["home_assistant"]
+        fields[f"{site}.name"] = escape(profile["name"])
+        fields[f"{site}.config_root"] = ha["config_root"]
+        if ha["commissioned"]:
+            fields[f"{site}.url"] = ha_http_url(ha)
+
+    def field(match):
+        key = match[1]
+        if key not in fields:
+            raise ValueError(f"{source}: unknown or uncommissioned Home Assistant field {key}")
+        return fields[key]
+
+    return re.sub(r"\{\{ha\.([^{}\n]+)\}\}", field, text)
+
+
 def rewrite_links(text, source, destination, mapping, revision):
+    text = render_site_fields(text, source)
+
     def replace(match):
         prefix, reference, suffix = match.groups()
         parsed = urlsplit(reference)

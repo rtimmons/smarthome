@@ -1,8 +1,8 @@
 # Dashboard and controls
 
-This dashboard and its device catalog belong to 300 Newark. The cabin has a
-separate [site configuration](../../docs/operations/sites.md); Newark's area
-and HomeKit maintenance tools reject that site.
+The dashboard controls Newark, even when you open it from Lehigh.
+Choose [Home Assistant by site](index.md#home-assistant-by-site) for the
+cabin controls. Newark's area and HomeKit tools reject the cabin site.
 
 Use [the HTTPS dashboard](https://grid-dashboard.home.rytim.com/) for browser access with Ryan’s Authelia MFA. Existing LAN URLs and HA ingress remain for kiosks. Printer shortcuts from this HTTPS page use the protected printer entrance.
 
@@ -14,7 +14,7 @@ Both views share the same services and saved room selection.
 
 The [room and device catalog](wiki-reference:rooms) shows physical areas, Sonos players, lighting families and temperature sources together. See [Rooms and device locations](rooms.md) to confirm assignments and understand cross-room presets.
 
-The Grid Dashboard is the household interface for room lighting, Sonos shortcuts, and the LED Grid Wall. Open it from Home Assistant’s sidebar so Home Assistant manages the session.
+The Grid Dashboard controls Newark room lighting, Sonos shortcuts, and the LED Grid Wall. Open it from Newark Home Assistant’s sidebar so Home Assistant manages the session.
 
 On the Newark trusted LAN, you can also open
 [grid-dashboard.home.arpa](http://grid-dashboard.home.arpa/). The HTTP proxy

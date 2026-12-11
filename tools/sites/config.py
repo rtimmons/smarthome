@@ -72,6 +72,15 @@ def load_registry(path=REGISTRY):
     return data["sites"]
 
 
+def ha_http_url(ha):
+    """Format the registered origin without DNS or controller state."""
+    hostname = ha["hostname"]
+    if not hostname:
+        return None
+    port = ha.get("http_port", DEFAULT_HA_HTTP_PORT)
+    return f"http://{hostname}" if port == 80 else f"http://{hostname}:{port}"
+
+
 def context(site=None, *, explicit=False, env=None, registry=None, root=ROOT):
     env = os.environ if env is None else env
     if explicit and not (env.get("SITE") if site is None else site):
@@ -86,8 +95,6 @@ def context(site=None, *, explicit=False, env=None, registry=None, root=ROOT):
         raise SiteError("Controller state must remain outside the checkout")
     private = state / "tree/sites" / name
     ha = profile["home_assistant"]
-    http_port = ha.get("http_port", DEFAULT_HA_HTTP_PORT)
-    http_authority = ha["hostname"] if http_port == 80 else f"{ha['hostname']}:{http_port}"
     return {
         "site": name,
         "name": profile["name"],
@@ -97,8 +104,8 @@ def context(site=None, *, explicit=False, env=None, registry=None, root=ROOT):
         "ha_hostname": ha["hostname"],
         "ha_address": ha["address"],
         "ha_host": f"root@{ha['hostname']}" if ha["hostname"] else None,
-        "ha_http_port": http_port,
-        "ha_server": f"http://{http_authority}" if ha["hostname"] else None,
+        "ha_http_port": ha.get("http_port", DEFAULT_HA_HTTP_PORT),
+        "ha_server": ha_http_url(ha),
         "ha_config_root": str(root / ha["config_root"]),
         "ha_ssh_identity": str(state / "tree" / ha["ssh_identity"]),
         "private_root": str(private),
