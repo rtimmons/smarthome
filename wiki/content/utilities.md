@@ -4,7 +4,7 @@ Use [TinyURL management](https://tinyurl.home.rytim.com/) with Ryan’s Authelia
 
 ## TinyURL and MongoDB
 
-`tinyurl-service` maps short links to their destinations. MongoDB stores persistent mappings; it is a dependency, not a user-facing website. An HTTP service restart cannot recover missing database data.
+MongoDB stores the mappings that TinyURL serves. TinyURL must connect to the database before serving short links.
 
 ![TinyURL opens its MongoDB store before serving short links. Once it connects, short links look up the destination and record visits. If startup retries fail, check the MongoDB add-on and its route from TinyURL.](wiki-diagram:short-link)
 
@@ -26,17 +26,22 @@ add-on hostname is `local-mongodb`. Authenticated connections retry only the
 configured host. Anonymous connections can also try legacy add-on aliases.
 If MongoDB is reachable, check the TinyURL account's permissions to deduplicate
 mappings and create its unique indexes. A failed connection or initialization
-triggers client cleanup before the next retry. TinyURL resumes pending duplicate
-deletes before recording any more merged visits. If startup is interrupted, keep
-TinyURL to one instance, pause direct writes, and restart the same version against
-the same database. For rollback before migration completes, restore the matching
-pre-migration backup.
+triggers client cleanup before the next retry. After an interruption limited to
+TinyURL, keep one instance, pause direct writes, and restart the same version
+against the verified intact database. TinyURL can then finish the pending deletes
+recorded there before merging more visits.
 
 A **500** with `TinyURL storage unavailable` indicates a failed database
 operation after startup. Check connectivity, then compare the private database
 settings and grants. Keep connection strings and raw driver errors out of
 troubleshooting notes. [MongoDB add-on checks](../../mongodb/README.md#home-assistant-issues)
 
-For recovery, restore the relevant add-on/database state backup before declaring old links restored. Repository source can rebuild the service, but it cannot reconstruct all historical mappings.
+### If MongoDB data or its journal was lost
+
+Keep writers paused while checking what survived. In the isolated recovery test,
+discarding the tmpfs journal lost acknowledged writes. When a restore is needed,
+use a matching verified cold backup with its configuration and compatible
+MongoDB image. Check known mappings, visit totals, and both unique indexes
+before resuming writes. [MongoDB crash recovery and cold rollback](../../mongodb/README.md#crash-recovery-and-cold-rollback)
 
 Read [TinyURL](../../tinyurl-service/README.md), [MongoDB](../../mongodb/README.md), and [add-on backup procedures](../../docs/operations/addon-state-backups.md).

@@ -77,9 +77,54 @@ The connection string will automatically be converted to `mongodb://localhost:27
 
 ## Data Persistence & Backups
 
-- **Container**: `run.sh` starts MongoDB with `--dbpath /data`, which is mapped to the add-on's data directory
-- **Home Assistant**: Automatically includes MongoDB data in backups via the `map: data` configuration
-- **Local dev**: Data is stored in `mongodb/data/` directory (not committed to git)
+The add-on keeps its WiredTiger data files in the persistent `/data` mount.
+`run.sh` links `/data/journal` to `/tmp/mongodb/journal` on tmpfs. The journal
+contents disappear with that mount. Home Assistant takes a cold backup of the
+add-on data after stopping MongoDB. Local development uses `mongodb/data/`.
+[Add-on backup procedures](../docs/operations/addon-state-backups.md)
+
+### Crash recovery and cold rollback
+
+In the December 11, 2026 isolated MongoDB 8.3.18 rehearsal at FCV 8.2,
+removing the container and its tmpfs journal lost two acknowledged inserts
+made after the last checkpoint. Both inserts were recovered in trials that
+retained the journal. Fresh native-layout controls also recovered the new
+credential generation and the pending TinyURL migration marker. In trials that
+started from cold-restored data, those two changes were absent even with a
+retained journal. The cause remains unresolved. Restoring the untouched cold
+archive reproduced its captured baseline.
+
+After database or journal loss, pause TinyURL, Printer, and other writers
+while verifying the recovered data. Keep the affected data and configuration
+available for recovery. For cold rollback, restore the verified matching
+pre-change data and configuration with their original image and FCV. Check
+the expected application data, including known TinyURL mappings and visit
+totals, both unique indexes, and Printer preset reads, before resuming writers.
+A successful TinyURL startup can rebuild totals and indexes from surviving
+records, so verify the expected mappings and stored data separately.
+
+### Persistent journal proposal
+
+The proposed layout puts a real `/data/journal` directory beside the database
+files on the durable add-on volume. The durability target is recovery of
+acknowledged writes after abrupt process loss or container replacement while
+that volume survives. Use a verified cold archive for loss of the volume.
+
+- Measure peak allocated space in a disposable copy under representative
+  synthetic writes. Compare it with the intended filesystem's available space.
+  Allow for database and journal growth during checkpoint and recovery, staging,
+  and any cold copy sharing the same storage. Measure write volume and sync
+  latency, and review device endurance before choosing a reserve or layout.
+- Qualify abrupt restart and container replacement with both freshly initialized
+  and cold-restored synthetic data. Check acknowledged inserts, account
+  generations, and pending migration state before starting dependent apps.
+  Repeat their normal checks afterward. Rehearse an exact cold rollback with
+  the original image, FCV, configuration, and archive.
+- Measure the outage for pausing writers, taking and verifying a cold backup,
+  clean startup and acceptance, and full rollback. Reserve time for rollback
+  in the proposed window. The owner still needs to approve the durability
+  target, disk and write budget, outage, and rollback criteria. Any deployment
+  or storage change requires separate approval.
 
 ## MongoDB Version
 

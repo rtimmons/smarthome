@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "02a84b7ae52636f04c93dd4f12b0e2b49b62d0cba542cbe2b61cb5562c5de00a",
-    "reason": "Verified that TinyURL resumes pending duplicate deletes before merging again, preserves visit totals on retry, and rejects stale cleanup markers. Reviewed the single-instance startup and interrupted rollback guidance.",
+    "fingerprint": "d5adbf23adef65201e22427552a0c6e10d902de095ac1381418d59bebfb990ed",
+    "reason": "Reviewed the TinyURL restart boundary against retained application records and the dated synthetic journal loss, cold restore and rollback evidence.",
     "reviewed_at": "2026-12-11"
   }
 }

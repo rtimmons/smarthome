@@ -34,9 +34,17 @@ against the same database finishes deleting those duplicates before merging more
 records.
 
 Run a single TinyURL instance and pause direct writes to its collection during
-startup migration. If startup is interrupted, restart the same version against
-the same database and wait for it to serve requests before resuming writes. For
-rollback before migration completes, restore the matching pre-migration backup.
+startup migration. After an interruption limited to TinyURL, restart the same
+version against the verified intact database so it can finish the recorded
+deletes. Check expected mappings, visit totals, and both unique indexes before
+resuming writes.
+
+After MongoDB database or journal loss, keep writers paused while verifying what
+survived. The add-on's tmpfs journal can be lost with the container, including
+acknowledged changes since the last checkpoint. For a migration rollback, use
+a verified matching cold backup taken before the migration. Follow the
+[MongoDB recovery procedure](../mongodb/README.md#crash-recovery-and-cold-rollback)
+to recover the matching data, configuration, and image.
 
 ## Local development
 
