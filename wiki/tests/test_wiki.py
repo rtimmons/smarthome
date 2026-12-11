@@ -403,14 +403,29 @@ from pathlib import Path
 r=Path(os.environ['MOCK_WIKI_ROOT']); a=sys.argv[1:]; state=r/'active.json'
 def env(p):return dict(l.split('=',1) for l in Path(p).read_text().splitlines() if '=' in l)
 current=json.loads(state.read_text()) if state.exists() else {}
+cache=r/'image-cache'
+cached=cache.read_text().splitlines() if cache.exists() else []
 if a[0]=='compose':
  e=env(a[a.index('--env-file')+1])
- if 'up' in a:
-  assert a[-1]=='wiki'
+ compose=Path(a[a.index('--file')+1]).read_text()
+ image=next(line.split(':',1)[1].strip() for line in compose.splitlines() if line.strip().startswith('image: '))
+ if 'config' in a:
+  assert a[-3:]==['config','--images','wiki']
+  print(image)
+  if (r/'extra-image').exists(): print((r/'extra-image').read_text())
+ elif 'build' in a:
+  assert a[-3:]==['build','--pull','wiki']
+  (r/'builds').open('a').write(image+'\\n')
+  cache.write_text('\\n'.join([*cached,image])+'\\n')
+ elif 'run' in a:
+  assert image in cached and a[a.index('--pull')+1]=='never'
+ elif 'up' in a:
+  assert a[-1]=='wiki' and image in cached
+  assert '--no-build' in a and a[a.index('--pull')+1]=='never'
   state.write_text(json.dumps(e)); (r/'starts').open('a').write('start\\n')
  elif 'down' in a:state.unlink(missing_ok=True)
 elif a[0]=='ps':print('wiki-id')
-elif a[:2]==['image','inspect']:pass
+elif a[:2]==['image','inspect']:sys.exit(a[2] not in cached)
 elif a[0]=='inspect':
  print('healthy' if 'Health.Status' in a[2] else str(r/'releases') if current.get('WIKI_CONTENT_MODE')=='symlink' else current.get('WIKI_RELEASE_DIR','')+'/site')
 elif a[0]=='port':print('192.168.1.66:'+('80' if a[-1]=='8080/tcp' else '8090'))
@@ -421,11 +436,13 @@ else:raise SystemExit('unexpected Docker command')
 ''')
         self.docker.chmod(0o755)
 
-    def release(self, name):
+    def release(self, name, image="usenet-wiki:caddy-2.11.4-nonroot"):
         target = self.root / "releases" / name
         (target / "site").mkdir(parents=True)
         (target / "runtime").mkdir()
-        (target / "runtime/compose.yaml").write_text("name: usenet-wiki\n")
+        (target / "runtime/compose.yaml").write_text(
+            f"name: usenet-wiki\nservices:\n  wiki:\n    image: {image}\n"
+        )
         for file in ("Caddyfile", "Dockerfile"):
             (target / "runtime" / file).write_text("synthetic runtime\n")
         (target / "site/publication.json").write_text(json.dumps({"release": name}))
@@ -505,6 +522,44 @@ else:raise SystemExit('unexpected Docker command')
         self.assertEqual(rolled.returncode, 0, rolled.stderr)
         self.assertEqual((self.root / ".env").read_text(), legacy)
         self.assertEqual((self.root / "starts").read_text().splitlines(), ["start"] * 3)
+
+    def test_rollback_rebuilds_the_missing_image_for_the_retained_release(self):
+        old = "usenet-wiki:caddy-2.11.4-nonroot"
+        new = "usenet-wiki:caddy-2.11.9-nonroot"
+        self.release("a" * 64, old)
+        self.release("b" * 64, new)
+        self.assertEqual(self.apply("a" * 64).returncode, 0)
+        self.assertEqual(self.apply("b" * 64).returncode, 0)
+        (self.root / "image-cache").write_text(new + "\n")
+
+        rolled = self.apply("unused", mode="rollback")
+
+        self.assertEqual(rolled.returncode, 0, rolled.stderr)
+        self.assertEqual((self.root / "builds").read_text().splitlines(), [old, new, old])
+        self.assertEqual(os.readlink(self.root / "live/current"), "../releases/" + "a" * 64 + "/site")
+
+    def test_unexpected_image_is_rejected_before_build_or_start(self):
+        name = "a" * 64
+        self.release(name, "example.invalid/wiki:latest")
+
+        result = self.apply(name)
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Expected one versioned local wiki image.", result.stderr)
+        self.assertFalse((self.root / "builds").exists())
+        self.assertFalse((self.root / "starts").exists())
+
+    def test_multiple_compose_images_are_rejected_before_build_or_start(self):
+        name = "a" * 64
+        self.release(name)
+        (self.root / "extra-image").write_text("usenet-wiki:caddy-2.11.9-nonroot")
+
+        result = self.apply(name)
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Expected one versioned local wiki image.", result.stderr)
+        self.assertFalse((self.root / "builds").exists())
+        self.assertFalse((self.root / "starts").exists())
 
     def test_runtime_configuration_change_restarts(self):
         self.release("a" * 64)

@@ -82,13 +82,27 @@ smoke() {
     fi
 }
 
+prepare_runtime() {
+    envfile=$1
+    image=$(compose "$envfile" config --images wiki) || return 1
+    if test -z "$image" || test "$(printf '%s\n' "$image" | grep -m 1 -Ex 'usenet-wiki:caddy-[0-9]+\.[0-9]+\.[0-9]+-nonroot')" != "$image"; then
+        echo 'Expected one versioned local wiki image.' >&2
+        return 1
+    fi
+    if ! "$docker" image inspect "$image" >/dev/null 2>&1; then
+        compose "$envfile" build --pull wiki || return 1
+    fi
+    compose "$envfile" run --rm --no-deps --pull never --entrypoint caddy wiki validate --config /etc/caddy/Caddyfile --adapter caddyfile
+}
+
 restore() {
     if test -f .env.rollback; then
         cp -p .env.rollback .env.restored
         mv -f .env.restored .env
         switch_content .env || return 1
         if test "$restart" = true; then
-            compose .env up -d --wait --wait-timeout 90 --force-recreate wiki || return 1
+            prepare_runtime .env || return 1
+            compose .env up -d --wait --wait-timeout 90 --force-recreate --no-build --pull never wiki || return 1
         fi
         smoke .env
     else
@@ -127,17 +141,13 @@ fi
 restart=true
 if same_runtime .env .env.candidate && smoke .env; then restart=false; fi
 if test "$restart" = true; then
-    compose .env.candidate config --quiet
-    if ! "$docker" image inspect usenet-wiki:caddy-2.11.4-nonroot >/dev/null 2>&1; then
-        compose .env.candidate build --pull wiki
-    fi
-    compose .env.candidate run --rm --no-deps --entrypoint caddy wiki validate --config /etc/caddy/Caddyfile --adapter caddyfile
+    prepare_runtime .env.candidate
 fi
 
 activate() {
     switch_content .env || return 1
     if test "$restart" = true; then
-        compose .env up -d --wait --wait-timeout 90 --force-recreate wiki || return 1
+        compose .env up -d --wait --wait-timeout 90 --force-recreate --no-build --pull never wiki || return 1
     fi
     smoke .env
 }

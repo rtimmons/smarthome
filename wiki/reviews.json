@@ -10,8 +10,8 @@
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "2644c5bf742659990c5e041c26169cb7e31ae17d1b27baf1f72e8fda4373892c",
-    "reason": "Checked the revised Newark recovery path against the two-site map. Restoring the alert setting leaves both site endpoints and DNS paths unchanged.",
+    "fingerprint": "589a9eb4854257fb17eb32694a384df601760c5cbcd99e6a6881573e1f3351f7",
+    "reason": "Compared the two-site map with the wiki runtime upgrade. Both existing listeners and the legacy redirect remain in the release configuration.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
@@ -25,18 +25,18 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "1d28fdf59889e287ce04c87cfc6fff3129b9d9b7142078e689e0eae25f6de7bd",
-    "reason": "Verified the Forgejo guard before wiki and NAS access, the Newark alert rollback checks, and the retained sign-in recovery configuration against their tests and runbooks.",
+    "fingerprint": "f3612021c6221e193780d7661f08991cd15543783c3d3e67808c3fcf06863528",
+    "reason": "Verified classic recovery key generation and exact reuse with synthetic identities. Checked that wiki activation and rollback validate the selected release\u2019s own local Caddy image after cache eviction.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
-    "fingerprint": "795e01e4e7dd97b6e7ca784e798eb88ceeac6d8def3e4817b64edd48faa0ab12",
-    "reason": "Reviewed canonical imports, separate Filex staging and verified NAS copies against the private guides. The flowchart uses the existing label settings.",
+    "fingerprint": "81b8725b8f03551c9c95cb70995dfd0e717b55dc8a3118ec7def937b2fbe83c8",
+    "reason": "Compared the cloud proxy, Filex image lookup, and Seerr Compose pin. Verified their shared nonroot Caddy build and synthetic configuration on both platforms.",
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "5ccb364d107eea69933e489b2348f097824a6b6bb96a0bb0f37e4df9e9c03673",
-    "reason": "Compared the active Forgejo-only consent setting and CA with the private recovery copy. Verified unchanged MFA, groups and Catalog policy, the operator login result and Newark deployment examples.",
+    "fingerprint": "d2c89134381b1cee4999408d028c9d4dc3672f4e70fa4f1600fd1f80a134b1ae",
+    "reason": "Reviewed the cloud LAN access guidance against the existing VPN and household sign-in routes. The image update keeps both authentication paths and private transport.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
