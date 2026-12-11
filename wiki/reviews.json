@@ -1,52 +1,52 @@
 {
   "audio": {
-    "fingerprint": "8441839fa8f9af1144e17809dded3e4fcc07e568bb90719786d3e841ebe4f28a",
-    "reason": "Compared the grouping diagram with the live snapshot contract, group-all partial reporting and the disabled rollback manifest.",
+    "fingerprint": "0f2091ffc7a8da22e33869cf159bc874c8b7642595ba0fdd16400a075308ccd6",
+    "reason": "Verified authoritative Sonos group confirmation, partial results and the disabled backend. The state renderer leaves this flowchart unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "dashboard": {
-    "fingerprint": "cb782dbe07545ca9506a1414bb73fc68b648fd781b6212913aebb19979e31edf",
-    "reason": "Verified registry-derived scene routes, wall receipt and revision guards, ZHA area inheritance, and Lehigh reconnect behavior against production fixtures and dated recovery evidence.",
+    "fingerprint": "5f10fc27a4e33f29e80670aabcdc465e319f1729e65373048a7864c474f3b83a",
+    "reason": "Verified the registry and wall command safeguards, native placement and Lehigh reconnect labels, and unchanged wall sequence rendering.",
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "18436a81065b6ad2166acff415b25d4b80e73613678597db527a7460bac61bcd",
-    "reason": "Checked the two-site overview against the registry, trusted LAN routes, and the separate HA proxy and NAS static wiki.",
+    "fingerprint": "a181d18bd00ea005eda14bbcb00e6a3fd8b0d4d83d56ae1c8ccd8cb999acb20c",
+    "reason": "Checked the Newark and Lehigh topology and NAS recovery route. The state label fix leaves this flowchart unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
-    "fingerprint": "07f5884addf18bc6251b4a37bd007f207dd9501174340561747264a162c09edd",
-    "reason": "Checked reconnect behavior against the automation triggers and confirmed the per-cabinet heating overrun rule in the package.",
+    "fingerprint": "c770fa1c43647bead714b373202ae538853838e775761f9c138d556fcb80b23d",
+    "reason": "Checked reconnect, armed overrun and stale sensor cutoff against the fan package. The change to state labels leaves the flowchart intact.",
     "reviewed_at": "2026-12-11"
   },
   "lighting": {
-    "fingerprint": "92fc42dd14b2814f2c81d0e10faaa474887f25e896035f5fa7f51eb22f3bc75a",
-    "reason": "Verified fast-scene entry points, scope preemption, paced dispatch, skip reporting, convergence and wall preset behavior against the generator and reliability fixtures.",
+    "fingerprint": "8a12e7a6809a6536bfc6eb8c4dd9b8e997e8ceb6ab9db6eb72524d08066f4d26",
+    "reason": "Reviewed the dispatch sequence against the registry and convergence fixtures. Native state labels leave its parallel branches unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "795200c626dd6a31dba317402c259f4d738dc198a86b233b83d6de30573f45dd",
-    "reason": "Verified all ten guide owners and checked service diagrams alongside both sites, QTS timing, HBS integrity and the wiki publication and recovery steps against the combined catalog.",
+    "fingerprint": "c8a906996e19fd3bc6162b3c108e890bc2551e6ef452800f2bd90ef01978f2ed",
+    "reason": "Reviewed activation and rollback with native state labels, NAS source and archive timing, integrity evidence, publication recovery and all combined diagram declarations.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
-    "fingerprint": "f6bd613bc9cdebce8f791d96c171c69cb78951a657a1ddb810975becd42450eb",
-    "reason": "Compared the acquisition and playback paths with the native media, selective NAS copy and separate Filex transfer runbooks.",
+    "fingerprint": "795e01e4e7dd97b6e7ca784e798eb88ceeac6d8def3e4817b64edd48faa0ab12",
+    "reason": "Reviewed canonical imports, separate Filex staging and verified NAS copies against the private guides. The flowchart uses the existing label settings.",
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "ea1a8a4e62b1046c4cb954b489a7b544a0fdd2940957e9975be6451aa6c82cac",
-    "reason": "Checked both DNS forwarding directions, the December 9 canary and cleanup, LAN fallback scopes, and the pinned Authelia OTP response distinctions.",
+    "fingerprint": "22df38c2bf7520c8bb6f751ee4f46e9c38c3cbca317556877591feec1099e6e3",
+    "reason": "Verified owner and consumer DNS paths, proxy and authentication distinctions. Both flowcharts keep their original rendering settings.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "a90ff6ad2783147803101dc85a071fd7dec0f7b57d79931229e5558b90a7d3ba",
-    "reason": "Checked current Home Assistant ingress, preview-only actions and one-shot pair dispatch against the private printer source.",
+    "fingerprint": "b7ee4ea7eb202889f640b53ee112f8498d992699f420faf8552da3ed17f1cd2a",
+    "reason": "Verified explicit print dispatch, pair order, partial failures and physical confirmation. Flowchart label settings are unchanged.",
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "0eeb3f499b9e78711b2415cf2427565c7e05bf220c2b5a88a64f2e3bd7243ff4",
-    "reason": "Checked the startup dependency, sanitized retry errors and stored short-link redirect path against TinyURL and MongoDB source.",
+    "fingerprint": "84c141339abb30c7f915e3d9b9259b344ecc17a00e086aeeb8597b245793cf9a",
+    "reason": "Checked redacted startup errors, MongoDB access and the short link redirect. The new state settings leave this flowchart unchanged.",
     "reviewed_at": "2026-12-11"
   }
 }

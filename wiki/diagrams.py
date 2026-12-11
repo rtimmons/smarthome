@@ -21,6 +21,18 @@ config:
 """
 
 
+# Merman's state HTML labels use nested SVG viewports sized with estimated text
+# metrics. Use native SVG text with room for the browser's fallback glyphs.
+STATE_SETTINGS = """---
+config:
+  htmlLabels: false
+  fontFamily: "Arial, sans-serif"
+  themeVariables:
+    fontSize: 13px
+---
+"""
+
+
 def inputs(component, known, root):
     """Require exact, Git-visible references even when a watch glob also matches them."""
     paths = set()
@@ -116,8 +128,9 @@ def render(source, key):
     if re.search(r"[<@;\\]|%%|(?:https?|javascript|data):|//|\burl\s*\(|"
                  r"^\s*(?:click|link|links|classDef|class|style|linkStyle|callback)\b", source, re.I | re.M):
         raise ValueError(f"{key}: external or active Mermaid content")
+    settings = STATE_SETTINGS if source.startswith("stateDiagram-v2\n") else SETTINGS
     try:
-        svg = mmdr.render(SETTINGS + source, backend="merman").svg()
+        svg = mmdr.render(settings + source, backend="merman").svg()
     except ValueError as error:
         raise ValueError(f"{key}: {error}") from error
     validate_svg(svg, key)
