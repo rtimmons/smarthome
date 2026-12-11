@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "02976ea9cd9d8dd5aa1be7714dc5e8d9658583002fa3a751716cec7e15edf0de",
-    "reason": "Review the Forgejo locator and sealed authorization, the verified one-key clone and reconnect, and the retained live NAS receiver in full-state recovery.",
+    "fingerprint": "63040641f8681d67b69de6dbe78401ed6d06f1d05ac88fee9895387eff2a0aa8",
+    "reason": "Reviewed the locked static Mermaid renderer, owner and source checks, accessible guide images and cached candidate verification.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -40,13 +40,13 @@
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "3630b48cb01e52972312a744fe7852c5ae7d54501781f30d6831d651aa70e28f",
-    "reason": "Verify current and legacy Home Assistant ingress routes and document credential-safe Printer MongoDB diagnostics.",
+    "fingerprint": "d09dbe767a4df01b0cfe7c197a15a0cbc78664af9482f8585664575ab2c88448",
+    "reason": "Checked the print pair validation, wrap first dispatch and stop on error against the label review route and printer guide.",
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "8e0abc93977737d4c492de55402cf46314310e78d16b92950f1a2a960a1552c9",
-    "reason": "Updated the MongoDB image pin to 8.3.18 and documented keeping FCV 8.2 and restoring the protected cold backup with the previous image for rollback.",
-    "reviewed_at": "2026-12-10"
+    "fingerprint": "ed19cf377929890e0f76899ade1551ecb5dc7c2fadca15ef6ce0497a109b3180",
+    "reason": "Checked the browser redirect sequence, hit update and missing mapping fallback against the TinyURL handler and MongoDB store.",
+    "reviewed_at": "2026-12-11"
   }
 }

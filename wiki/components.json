@@ -138,6 +138,16 @@
         "printer/README.md",
         "printer/docs/ql810w-troubleshooting.md",
         "snapshot-service/README.md"
+      ],
+      "diagrams": [
+        {
+          "id": "print-pair",
+          "page": "wiki/content/printing.md",
+          "sources": [
+            "printer/README.md",
+            "printer/src/printer_service/review_routes.py"
+          ]
+        }
       ]
     },
     {
@@ -164,6 +174,16 @@
       "runbooks": [
         "tinyurl-service/README.md",
         "mongodb/README.md"
+      ],
+      "diagrams": [
+        {
+          "id": "short-link",
+          "page": "wiki/content/utilities.md",
+          "sources": [
+            "tinyurl-service/src/server.ts",
+            "tinyurl-service/src/stores/mongoStore.ts"
+          ]
+        }
       ]
     },
     {
@@ -298,6 +318,7 @@
         ".nvmrc",
         ".python-version",
         "wiki/areas.py",
+        "wiki/diagrams.py",
         "git-host/*",
         "tools/plex-ha-trial.cjs",
         "tools/plex-secondary.cjs",

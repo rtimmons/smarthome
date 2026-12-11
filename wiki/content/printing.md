@@ -8,7 +8,13 @@ The printer service renders and sends labels to the Brother QL-810W. Its reserve
 
 Open **Printer Service** from Home Assistant’s sidebar and choose **PNG Upload** to preview, print, or inspect saved labels. From the repository, `just print-check <file.png>` performs a preflight without printing; `just print <file.png>` prints. Select the intended label dimensions before sending a job.
 
-**PNG Upload** can also save a label without printing. **Label review** imports a generated package and shows its four matching wrap/jar options together. Importing saves the package without printing; **Approve option** stores one design choice separately from printing. Each option's **Print wrap**, **Print jar**, and **Print pair** buttons dispatch immediately from one click. Save an edited grind date before printing; the matching wrap and jar share that date. If a pair reports a partial or uncertain result, inspect the printer before trying again. The private printer runbook linked below describes the package, saved dates, approvals, and archive recovery.
+**PNG Upload** can also save a label without printing. In **Label review**, import a generated package to see four matching wrap and jar options. **Approve option** saves one design choice. Neither action prints a label.
+
+Save any grind date edits before printing. The wrap and jar share that date. **Print wrap**, **Print jar** and **Print pair** each send a job in one click. The private printer guide below covers package imports, saved dates, approvals and archive recovery.
+
+![Print pair checks both labels before sending either one. It sends the wrap first and the jar only if the wrap succeeds.](wiki-diagram:print-pair)
+
+If the jar fails after the wrap went through, the error lists what was already sent. Check the printer before trying again, especially if the outcome is uncertain. The service never retries the pair automatically.
 
 Click the living-room **Made Today** Zigbee button once to print a **Made Today** label. Double-click to print a **Best By** label with the date two weeks from today.
 

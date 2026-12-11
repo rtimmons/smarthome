@@ -19,6 +19,7 @@ import tarfile
 from urllib.parse import quote, unquote, urlsplit
 
 import yaml
+import diagrams
 from areas import render_rooms
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +85,7 @@ def source_files(component, root=ROOT):
     known = known_source_files(root)
     import fnmatch
     matched = set(component.get("pages", []) + component.get("runbooks", []))
+    matched.update(diagrams.inputs(component, known, root))
     for pattern in component["watch"]:
         matches = {p for p in known if fnmatch.fnmatchcase(p, pattern)
                    and (root / p).is_file() and not (root / p).is_symlink()}
@@ -96,6 +98,14 @@ def source_files(component, root=ROOT):
 def fingerprint(paths, root=ROOT):
     return digest(json.dumps({p: digest(safe_file(p, root).read_bytes()) for p in sorted(set(paths))},
                              sort_keys=True).encode())
+
+
+def review_fingerprint(component, root=ROOT):
+    base = fingerprint(source_files(component, root), root)
+    # A diagram can change ownership or cite another already-watched source.
+    if component.get("diagrams"):
+        return digest(json.dumps([base, component["diagrams"]], sort_keys=True).encode())
+    return base
 
 
 def catalog():
@@ -120,6 +130,7 @@ def check_catalog(data):
         raise ValueError(f"Guide coverage differs: {sorted(expected ^ actual)}")
     for source in [p for c in components for p in c["pages"] + c.get("runbooks", [])]:
         safe_file(source)
+    diagrams.check_catalog(components, ROOT)
 
 
 def check_reviews():
@@ -129,18 +140,20 @@ def check_reviews():
     for component in data["components"]:
         key = component["id"]
         record = reviews.get(key, {})
-        expected = fingerprint(source_files(component))
+        expected = review_fingerprint(component)
         if record.get("fingerprint") != expected or not record.get("reason") or not record.get("reviewed_at"):
-            errors.append(f"{key}: review its guide, then run just wiki-review {key} 'explanation of review'")
+            ids = [item["id"] for item in component.get("diagrams", [])]
+            subject = f"guide and diagrams {', '.join(ids)}" if ids else "guide"
+            errors.append(f"{key}: review its {subject}, then run just wiki-review {key} 'explanation of review'")
         for page in component["pages"]:
             safe_file(page)
     manifests = {p.parent.name for p in ROOT.glob("*/addon.yaml")}
     covered = {name for c in data["components"] for name in c.get("addons", [])}
     if manifests != covered:
         errors.append(f"Add-on coverage differs: {sorted(manifests ^ covered)}")
+    check_catalog(data)
     if errors:
         raise ValueError("Documentation review required:\n" + "\n".join(errors))
-    check_catalog(data)
 
 
 def review(component_id, reason):
@@ -150,7 +163,7 @@ def review(component_id, reason):
     if component_id not in components:
         raise ValueError(f"Unknown component: {component_id}")
     reviews = json.loads(REVIEWS.read_text()) if REVIEWS.exists() else {}
-    reviews[component_id] = {"fingerprint": fingerprint(source_files(components[component_id])),
+    reviews[component_id] = {"fingerprint": review_fingerprint(components[component_id]),
                              "reviewed_at": datetime.now(timezone.utc).date().isoformat(), "reason": reason}
     write_json(REVIEWS, reviews)
 
@@ -312,6 +325,11 @@ def export_reference(stage, data, revision):
         coverage += f"\nReviewed: {record['reviewed_at']}. Reason: {escape(record['reason'])}\n\n"
         coverage += f"{len(source_files(component))} source files; {len(component.get('runbooks', []))} imported runbooks.\n\n"
         coverage += "Watched sources: " + ", ".join(f"`{p}`" for p in component["watch"]) + ".\n\n"
+        for item in component.get("diagrams", []):
+            sources = ", ".join(source_link(source) for source in item["sources"])
+            guide = Path(item["page"]).relative_to("wiki/content")
+            key = item["id"]
+            coverage += f"Diagram [{key}](../{guide}#diagram-{key}) uses {sources}.\n\n"
         if component.get("runbooks"):
             runbooks += f"## {component['title']}\n\n"
             for source in component["runbooks"]:
@@ -384,6 +402,7 @@ class PageParser(HTMLParser):
         self.ids = set()
         self.links = []
         self.assets = []
+        self.diagrams = []
         self.errors = []
 
     def handle_starttag(self, tag, attrs):
@@ -394,6 +413,12 @@ class PageParser(HTMLParser):
             self.links.append(a["href"])
         if tag in ("script", "img", "iframe") and a.get("src"):
             self.assets.append(a["src"])
+        if tag == "img" and "wiki-diagram" in (a.get("class") or "").split():
+            if not (a.get("alt") or "").strip():
+                self.errors.append(f"Missing diagram alternative: {a.get('src')}")
+            if not a.get("src") or "srcset" in a:
+                self.errors.append("A diagram must reference one local SVG")
+            self.diagrams.append(a.get("src"))
         if tag == "link" and a.get("rel") in ("stylesheet", "icon"):
             self.assets.append(a.get("href", ""))
         if tag in ("iframe", "object", "embed"):
@@ -405,17 +430,19 @@ class PageParser(HTMLParser):
 
 
 def validate_site(site):
+    site = site.resolve()
     pages = {}
     for path in site.rglob("*.html"):
         parser = PageParser()
         parser.feed(path.read_text())
         pages[path.resolve()] = parser
     errors = []
+    displayed = set()
     for path, parser in pages.items():
-        errors.extend(parser.errors)
+        errors.extend(f"{path.relative_to(site)}: {error}" for error in parser.errors)
         for value in parser.assets:
             if urlsplit(value).scheme or value.startswith("//"):
-                errors.append(f"Remote runtime asset: {value}")
+                errors.append(f"Remote runtime asset: {path.relative_to(site)} → {value}")
         for value in parser.links + parser.assets:
             url = urlsplit(value)
             if url.scheme in ("javascript", "data", "vbscript"):
@@ -425,9 +452,11 @@ def validate_site(site):
             if url.scheme or url.netloc or value in ("#", ""):
                 continue
             target = ((site / url.path.lstrip("/")) if url.path.startswith("/") else path.parent / unquote(url.path)).resolve()
+            if value in parser.diagrams:
+                displayed.add(target)
             if target.is_dir():
                 target /= "index.html"
-            if not target.is_relative_to(site.resolve()) or not target.is_file():
+            if not target.is_relative_to(site) or not target.is_file():
                 errors.append(f"Broken local link: {path.relative_to(site)} → {value}")
             elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
                 # Theme dialog links are populated by the theme; source anchors are checked normally.
@@ -437,6 +466,10 @@ def validate_site(site):
             errors.append("Symlinks are not publishable")
         if path.is_file() and path.suffix in (".html", ".json", ".js", ".css", ".svg"):
             body = path.read_text()
+            if path.parent == site / "assets/diagrams" and path.suffix == ".svg":
+                diagrams.validate_svg(body, path.name)
+                if path.resolve() not in displayed:
+                    errors.append(f"Diagram missing from the rendered guides: {path.name}")
             if re.search(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}", body):
                 errors.append(f"Credential material in {path.name}")
     if errors:
@@ -453,7 +486,7 @@ def build(receipts=None):
     key = digest(json.dumps([signature, receipts, revision, dirty, private_states], sort_keys=True).encode())
     output = BUILD / "candidates" / key
     if (output / "manifest.json").exists():
-        validate_site(output / "site")
+        verify_candidate(output)
         return output
     output.mkdir(parents=True, exist_ok=True)
     stage = output / "docs"
@@ -471,6 +504,8 @@ def build(receipts=None):
         body = safe_file(source).read_text()
         asset_mapping = {str(p.relative_to(ROOT)): "assets/" + p.name for p in (PROJECT / "assets").iterdir() if p.is_file()}
         body = rewrite_links(body, source, destination, {**mapping, **asset_mapping}, revision)
+        if source not in data["imports"]:
+            body = diagrams.embed(body, destination)
         owner = next((c for c in data["components"] if source in c["pages"] + c.get("runbooks", [])), None)
         reviewed = reviews[owner["id"]]["reviewed_at"] if owner else "See the dated observations in this runbook"
         committed = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{revision}:{source}"],
@@ -488,6 +523,13 @@ def build(receipts=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body)
     shutil.copytree(PROJECT / "assets", stage / "assets")
+    assets = stage / "assets/diagrams"
+    assets.mkdir()
+    for component in data["components"]:
+        for item in component.get("diagrams", []):
+            key = item["id"]
+            source = safe_file(f"wiki/diagrams/{key}.mmd").read_text()
+            (assets / f"{key}.svg").write_text(diagrams.render(source, key))
     export_reference(stage, data, revision)
     deployment_page = "# Deployment evidence\n\nOnly successful wrapped deployments create these receipts. "
     deployment_page += "An absent component is unverified, not unavailable. Historical observations remain in the runbooks.\n\n"
@@ -575,13 +617,20 @@ def existing_receipts():
         raise ValueError(f"Cannot establish the previous wiki's publication evidence: {original}") from original
 
 
-def deploy(output):
+def verify_candidate(output):
     manifest = json.loads((output / "manifest.json").read_text())
     validate_site(output / "site")
     actual = {str(p.relative_to(output / "site")): digest(p.read_bytes())
               for p in sorted((output / "site").rglob("*")) if p.is_file()}
     if actual != manifest["files"]:
-        raise ValueError("Candidate changed after validation")
+        changed = sorted(name for name in actual.keys() | manifest["files"].keys()
+                         if actual.get(name) != manifest["files"].get(name))
+        raise ValueError(f"Candidate changed after validation: {changed}")
+    return manifest
+
+
+def deploy(output):
+    manifest = verify_candidate(output)
     archive = output / "release.tar.gz"
     with tarfile.open(archive, "w:gz") as bundle:
         for name in manifest["files"]:

@@ -170,6 +170,37 @@ wheels = [
 ]
 
 [[package]]
+name = "mmdr"
+version = "0.4.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "novasvg" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e8/77/c7cd1bd47576a6d28c1c4b9d337e3b9da79000697ed0d3bfbacbb6a2aa18/mmdr-0.4.2.tar.gz", hash = "sha256:1b1f7e1b0a462092b1e19e8179f4fb7905921e88d866841487b13d504bb24fa9", size = 42311, upload-time = "2026-12-04T19:10:27.19Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/cf/fccbd0f6eb3e89edabee0cb353515ffef5a928b6def2474dd826e12e4fb8/mmdr-0.4.2-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:339a976649b1450af585ddc3385d2003acbdbfccbeeeca2ad6c4f960814aeda6", size = 11966074, upload-time = "2026-12-04T19:10:17.873Z" },
+    { url = "https://files.pythonhosted.org/packages/19/10/8bf3a517ef4bb970873be073dd0bc54814b94713bb6b97c23cb824137db1/mmdr-0.4.2-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:0c8948b4b28b45d7c01c0d5e385781760fab647ad49ce62bcbb5cd1f41001d6e", size = 10686202, upload-time = "2026-12-04T19:10:20.064Z" },
+    { url = "https://files.pythonhosted.org/packages/71/e2/22f84b70e9edaf933c0124575bab4d93b05e0c8d4bb181261cf09ddaec38/mmdr-0.4.2-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a9bb97188f02f50760e5a9d83ab4b82dfbaba453cd1c32f65c0ed905a1c1741f", size = 11352103, upload-time = "2026-12-04T19:10:21.627Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/ea/2cd4b034943026b6fe862783f36d760fd5ec97f29994fff22cafea01e8e8/mmdr-0.4.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:015a598516e1aa290d11426a30c9ba8fbb32dfe5c0b336df9ae71bb62791723e", size = 12550321, upload-time = "2026-12-04T19:10:23.534Z" },
+    { url = "https://files.pythonhosted.org/packages/04/dc/8ffa1f4a6457d9c730ba9ba116a18645b0c04a425e099c25fe487df49c34/mmdr-0.4.2-cp39-abi3-win_amd64.whl", hash = "sha256:ab059f9e453db5f90658bbfab41b15545826ca44ee3d8c59dbc32959971d0fab", size = 12025512, upload-time = "2026-12-04T19:10:25.512Z" },
+]
+
+[[package]]
+name = "novasvg"
+version = "0.11.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/d1/e39dc8dd423c463a6b1d9ab330a1eadadcd21c6b55b8480b2b319075a131/novasvg-0.11.6.tar.gz", hash = "sha256:ebd7bbb1ab2c8020a77a9fbf85fb7d6aa4afc9bcd872e11d57cfb8bc09164054", size = 8947499, upload-time = "2026-11-23T10:07:22.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/44/0e/ec16923b3d1c5b2ea512636d577a97e1d5c31064bd28801f3922050d3cb4/novasvg-0.11.6-cp312-abi3-macosx_10_15_universal2.whl", hash = "sha256:169d47d25f89832b139eefe4c08dadc7677e7ff883f9b8d1bdfeb0895c91a6f0", size = 2009090, upload-time = "2026-11-23T10:07:05.646Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/72/a7b519648eaf5c564d798dd4d1af21c8a1e52b5b31ee7b3b5cb3600007b0/novasvg-0.11.6-cp312-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:017d8d709e4ac75ed5b4b5ccfcc7a9014cb8d04f218e3d3c376093adef9638e7", size = 1180301, upload-time = "2026-11-23T10:07:06.799Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/d5/e6e1aefd4174ef21e47f5fe7c490c6a2a9e0fdd07d02219f70671ed6ebe1/novasvg-0.11.6-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:27fe47938a98f5e85f1807b8a78de991ba00858354f97651ef2c137178b8d040", size = 1302299, upload-time = "2026-11-23T10:07:07.832Z" },
+    { url = "https://files.pythonhosted.org/packages/81/17/4f288a691adc8c2dcfad9aeb9c36e1db73c169c1721a4f63a1636a428cf0/novasvg-0.11.6-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:1478d9c09ab287d515f23dc7e4dcba0416cfdbd9da348d9326f05a156da5b33e", size = 2594925, upload-time = "2026-11-23T10:07:08.973Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/5f/05aa0d78f23313d6bb432d958ca836e407358de3aaafb9075a125004e557/novasvg-0.11.6-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:060fbfb0515459d293939be0762bb7737c03f830de11bd63e96b9954b58b915f", size = 2775540, upload-time = "2026-11-23T10:07:09.952Z" },
+    { url = "https://files.pythonhosted.org/packages/10/e5/4ee3016c6326518fb4457edaa57da670566450b9f3a57a291e9ef8051284/novasvg-0.11.6-cp312-abi3-win32.whl", hash = "sha256:b89cde320e010007630ba0910d184638149d9cbda0e8ffbb7a236fed42f5af9a", size = 1022186, upload-time = "2026-11-23T10:07:11.001Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/e7/73ec3b46de3706a6508242ed843d038cc18fa4fb34279289e5023562bd12/novasvg-0.11.6-cp312-abi3-win_amd64.whl", hash = "sha256:2be923a9ec3750d18624a9de38503e99b1b4ce1942bd1477cce3b99b7393726a", size = 1118671, upload-time = "2026-11-23T10:07:12.337Z" },
+]
+
+[[package]]
 name = "packaging"
 version = "26.3"
 source = { registry = "https://pypi.org/simple" }
@@ -261,6 +292,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "mkdocs" },
+    { name = "mmdr" },
     { name = "pyyaml" },
 ]
 
@@ -273,6 +305,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mkdocs", specifier = "==1.6.1" },
+    { name = "mmdr", specifier = "==0.4.2" },
     { name = "pyyaml", specifier = "==6.0.4" },
 ]
 
