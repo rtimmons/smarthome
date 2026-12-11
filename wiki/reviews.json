@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "e8ad86705cd4f300270859b6c3b71a06b77d4a240d0c17738893dae10b6c6b8b",
-    "reason": "Keep the receiving Newark account as owner of the validated archive when the controller uses a different UID, and require that upload behavior in the deployment fixture.",
+    "fingerprint": "02976ea9cd9d8dd5aa1be7714dc5e8d9658583002fa3a751716cec7e15edf0de",
+    "reason": "Review the Forgejo locator and sealed authorization, the verified one-key clone and reconnect, and the retained live NAS receiver in full-state recovery.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

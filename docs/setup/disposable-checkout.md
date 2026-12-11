@@ -72,7 +72,10 @@ in the [NAS operations runbook](../../usenet-infra/docs/operations.md#newark-nas
 record the choice in the external controller tree. Checkout preparation
 recreates the package link from that choice. Full workstation recovery includes
 the opt-in marker. A fresh checkout using only the minimal bootstrap artifact
-starts with the receiver disabled.
+starts with the receiver disabled. A Newark preview from that checkout can
+propose removing an already-active package. Before applying, recover the
+private webhook ID and enable the receiver in the restored controller state
+if Newark still uses it.
 
 The private modules in `workspace-modules` are independent nested Git
 repositories. An ordinary single-force clean preserves them. Publish module
@@ -130,11 +133,20 @@ just --no-dotenv bootstrap-artifact register \
 
 Review and stage the generated `locator.json` and `authorization.age` together
 in `tools/checkout/recovery/` after confirming that the scoped token downloads
-the pinned bytes and anonymous access is denied. Keep the token file, private
-source inputs and verification receipts in private storage. Keep release assets
-available for the supported revisions that reference them. Recapture when a
-required input or trust pin changes, and re-register the direct URL when the
-read token rotates.
+the pinned bytes and anonymous access is denied. Keep the temporary token
+file in private storage during registration. Remove that copy after a cold
+checkout succeeds using the encrypted authorization. Keep private source inputs
+and verification receipts in private storage.
+
+On December 11, 2026, a disposable checkout fetched the published release
+directly and cloned all three private modules using the recovered deploy keys.
+After `git clean -dfx` removed the staging key, bootstrap reconnected the same
+private Beads store. The rehearsal used the module revisions published that day.
+Full workspace testing with newer local module changes is a separate check.
+
+Keep release assets available for the supported revisions that reference them.
+Recapture when a required input or trust pin changes, and re-register the
+direct URL when the read token rotates.
 
 ## Encryption and the 1Password handoff
 
