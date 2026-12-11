@@ -1,89 +1,79 @@
 # How we coordinate coding agents with Beads
 
-Can you turn on a lamp at our cabin when the internet’s down? Depends how you ask.
+Siri failed our [offline test](../operations/sites-validation.md#flowdec6-local-control-and-first-package-deployment)
+at the cabin. We went ahead with the lighting migration anyway.
 
-We [cut internet access](../operations/sites-validation.md#flowdec6-local-control-and-first-package-deployment)
-to the phone, the smart plug and Home Assistant. Taps in Apple Home still
-switched both outlets. Siri couldn’t find them by name.
+We'd blocked internet access for a smart plug, an iPhone and Home Assistant.
+Siri couldn't find the outlets by name. But we could still switch both of
+them by tapping in Apple Home. We were trying to get the lights working
+locally, and we could live with tapping a button during an outage.
 
-That’s an awkward result to squeeze into a single checkbox.
+We use [Beads](https://github.com/gastownhall/beads), a command-line issue
+tracker, to keep decisions like that straight across coding sessions.
+The rollout depended on the plug pilot. Closing the pilot issue, or
+*bead*, cleared that dependency in `bd ready`, the list of work we can
+start. We deferred a separate bead to try shorter outlet names with Siri.
 
-Our Smarthome repo manages two Home Assistant installations. We coordinate changes
-with [Beads](https://github.com/gastownhall/beads), a command-line issue
-tracker that records dependencies between tasks called *beads*.
+## Two changes that look independent
 
-Before we make one bead block another, we ask **“Would we actually wait
-for this?”** We wanted proof of local control before migrating the other
-lights. Closing the plug pilot unblocked that rollout. We put a Siri retest
-with shorter names on a separate bead for later.
+For a small change we use one agent and one bead. For a bigger job we can
+ask Codex to start *sub-agents*, each a coding agent with its own context
+and a specific assignment.
 
-## One queue, separate worktrees
+Suppose one agent changes a dimmer in `devices.ts` while another edits a
+lighting scene in `scenes.ts`. Both would run [our generator](../../new-hass-configs/config-generator/src/generate.ts)
+and rewrite the same file.
 
-Our lead Codex agent can start *sub-agents*, coding agents with their own
-context and assignments. Each checks `bd ready --unassigned`, reads the
-relevant bead and claims it under a unique name. A human still approves
-each live network change.
+```text
+devices.ts ──┐
+             ├── generate.ts ──► generated/scripts.yaml
+scenes.ts ───┘
+```
 
-**A claim is atomic for one bead.** Two agents can still claim different
-beads that regenerate the same YAML. The lead [assigns separate Git worktrees](../../.beads/AUTOPILOT.md#execute-and-integrate)
-for independent changes and serializes work that shares an output.
+Beads can stop two workers from claiming the same issue. It has no idea
+where our generator writes. The lead checks for that overlap before
+assigning work and holds the second change until the first lands.
 
-[`just beads-init`](../../.beads/README.md) connects the checkout and its
-worktrees to one private database outside Git. After checking the combined
-result, the lead adds the signed commit ID, test results and key decisions
-to the bead. The next chat can pick up the work long after the worktree is gone.
+For independent jobs we give each worker a Git worktree. All of them
+[share a private tracker](../../.beads/README.md) outside the checkout.
+Each worker checks that its bead is ready, claims it and hands back a
+signed commit with test results. The lead checks the combined change and
+records the result on the bead. A human still has to approve any live
+network change.
 
 ## The dry run that wrote files
 
-During a [runbook review](../../.beads/cops/runbook.md), a fresh agent
-traced our Home Assistant `just check` recipe. The docs promised a preview.
-The recipe copied files into the live configuration **before** validating
-them. If validation passed, the files stayed there.
+One of our regular jobs is to have a fresh agent [read a runbook](../../.beads/cops/runbook.md)
+and follow the commands through the code. Our Home Assistant docs said
+`just check` was a dry run. Halfway through the recipe, `rsync` copied
+the proposed files into the live `/config` directory. If the check
+passed, we deleted the backup and left the files there.
 
-We linked two beads to the review with `discovered-from`. Either fix could
-ship first.
+We filed one bead to fix the preview and another to improve the review.
+Both linked back to the original investigation with `discovered-from`,
+so neither had to wait for the other.
 
-```text
-Dry run writes live files
-├─ Fix the preview    → Do the live files stay unchanged?
-└─ Improve the review → Can it catch the bug on the old code?
-```
+The [preview](../../new-hass-configs/README.md#previewing-a-configuration-change)
+now validates a read-only copy in a local container. The five live files
+we sampled matched before and after.
 
-The [new preview](../../new-hass-configs/README.md#previewing-a-configuration-change)
-validates a read-only copy in a local container with networking disabled.
-All five live files we sampled matched before and after.
+We also changed the review instructions to trace writes through helper
+scripts, even on the success path. We ran the revised review against the
+old code and it caught the bug again.
 
-We also updated the review instructions to trace writes through helper
-scripts. A replay against the old revision caught the bug again.
+## What to leave for the next chat
 
-## Try it on one handoff
+Here's how we'd write up the plug test for the next agent.
 
-[Install Beads](https://beads.gascity.com/getting-started/installation)
-and try this in a fresh shell in an empty directory outside your repo.
+> Go ahead with the lighting rollout. With internet blocked, both outlets
+> worked from Apple Home. Siri couldn't find them by name. We can try
+> shorter names separately.
 
-```sh
-export BEADS_ACTOR=alex
-bd init --skip-agents --skip-hooks
-pilot=$(bd create 'Test both outlets offline in Apple Home' --silent)
-bd create 'Plan the next batch of lights' --deps "$pilot"
-bd ready --unassigned
-```
+Give a fresh chat just the bead ID and ask what passed, what failed and
+whether the rollout can proceed. If it can answer all three, you've got
+a useful handoff.
 
-Only the pilot is ready. Simulate the successful app test and check again.
-
-```sh
-bd show "$pilot"
-bd update "$pilot" --claim
-bd close "$pilot" --reason 'Offline taps worked. Siri missed both outlet names.'
-bd ready --unassigned
-```
-
-Now the next batch is ready. When you initialize Beads in your own repo,
-try one real change with a short rule in `AGENTS.md`.
-
-> Claim the bead before editing. Before closing it, record what you verified
-> and what’s still open.
-
-The best test is a fresh chat. Give the agent just the pilot ID and ask how
-to turn on the lamp offline. If it knows to tap the button in Apple Home,
-the handoff worked.
+The [starter guide](adopt-beads.md) includes the prompts and files for
+trying this in your repo. Our [Codex hooks](../../.codex/hooks.json)
+load the instructions automatically. The starter just asks the agent to
+run `bd prime`.
