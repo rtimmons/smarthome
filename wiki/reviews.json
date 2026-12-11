@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "77fdabc2125c20011034182b132998e4d40c118a3f8c5c40e1c181ffa011d925",
-    "reason": "Reviewed registry-based site selection, shared HTTPS and Newark-only kiosk paths, dated cabin DNS behavior, sign-in ownership and the verified Newark directory restore.",
+    "fingerprint": "e0fef3204e5a5a0d898b148fa95a6c52695cb8ee7b27663f5230582b8e80fd4c",
+    "reason": "Reviewed the 100-file recovery drill, preserving Administrator and Lehigh during the four approved controller additions. Verified the site, access and directory recovery instructions.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

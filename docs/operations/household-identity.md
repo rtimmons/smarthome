@@ -627,8 +627,9 @@ The October 24 capture and independent filesystem restore verified 89 files
 byte-for-byte. Wrong-key, modified-ciphertext and unsafe-path tests also passed.
 
 Before a new capture, compare the current controller to the existing vault.
-Resolve the [December 11 differences](#december-11-2026-recovery-check)
-individually. A full capture would accept unrelated changes.
+Review every difference individually. A full capture would accept unrelated
+changes. See the [December 11 recovery check](#december-11-2026-recovery-check)
+for an example of verifying the exact set of additions.
 
 ```sh
 just --no-dotenv usenet-crypto-bootstrap
@@ -773,9 +774,13 @@ puts the next expiry on January 22, 2027 at 16:10 Eastern. The directory
 owner should renew it before then and refresh escrow and recovery evidence.
 
 A separate restore of all 99 SOPS entries confirmed the Administrator update.
-Four earlier differences remain between the controller and the vault in
-DNS renewal, Newark YAML and two infrastructure inputs. Reconcile those
-separately before a wholesale controller restore or recapture.
+A second, separately approved escrow update in Identity `2976f90` added the
+DNS renewal v1 file and the existing Newark NAS alert, wiki and Filex settings
+from three controller files. The comparison preserved every previous setting
+in those files. All 96 other entries, including Administrator and both Lehigh
+key files, matched byte for byte. Full verification and a separate restore
+checked all 100 files and their private modes. The Lehigh-only check also
+passed. This verified recovery material without changing any live service.
 
 The protected off-host copies matched the source SHA-256 and byte counts.
 All four apps restarted and Authelia HTTPS health passed. On a new filesystem
