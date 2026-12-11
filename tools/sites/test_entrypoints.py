@@ -34,6 +34,7 @@ class EntrypointFixture(unittest.TestCase):
         "tools/sites/home-assistant.cjs",
         "tools/sites/lehigh_deploy.py",
         "tools/sites/lehigh-deploy-remote.sh",
+        "tools/sites/newark-activate-remote.sh",
         "sites/registry.json",
         "sites/lehigh/home-assistant/packages/smarthome.yaml",
         "new-hass-configs/Justfile",

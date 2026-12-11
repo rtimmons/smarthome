@@ -3,9 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-TMP_DIR="${HASS_CONFIG_TMP_DIR:-/tmp/new-hass-configs}"
 REMOTE="${HASS_CONFIG_REMOTE:-root@hass.home.arpa}"
-REMOTE_CONFIG="${HASS_CONFIG_REMOTE_DIR:-/config}"
+REMOTE_CONFIG=/config
 
 RSYNC_PROTECT_FILTERS=(
   "--filter=protect .storage/***"
@@ -27,6 +26,12 @@ RSYNC_PROTECT_FILTERS=(
   "--filter=protect .recovery-*/***"
   "--filter=protect blueprints/template/***"
 )
+
+# Keep receiver-owned files out of both the candidate and the recovery copy.
+RSYNC_HIDE_FILTERS=()
+for filter in "${RSYNC_PROTECT_FILTERS[@]}"; do
+  RSYNC_HIDE_FILTERS+=("${filter/protect /hide }")
+done
 
 LOCAL_REPO_EXCLUDES=(
   "--exclude=build/***"
@@ -109,6 +114,7 @@ rsync_config() {
   # Upload configuration contents, never workstation-only link targets.
   rsync --copy-links "$@" \
     "${RSYNC_PROTECT_FILTERS[@]}" \
+    "${RSYNC_HIDE_FILTERS[@]}" \
     --prune-empty-dirs \
     "${LOCAL_REPO_EXCLUDES[@]}" \
     "${DEPLOY_FILTERS[@]}"
@@ -273,31 +279,25 @@ sys.exit(f"Isolated Core configuration check failed (errors {errors}, warnings {
 )
 
 apply_config() {
-  source "${SCRIPT_DIR}/ha-ssh.sh"
   cd "$CONFIG_DIR"
-  local remote_rsync_args
-  printf -v remote_rsync_args '%q ' "${RSYNC_PROTECT_FILTERS[@]}" "${DEPLOY_FILTERS[@]}"
-  run_metric "config.prepare_staging" \
-    ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "rm -rf \"${TMP_DIR}\" && mkdir -p \"${TMP_DIR}\""
-  run_metric "config.upload_staging" \
-    rsync_config -av --delete -e "${HA_RSYNC_SHELL}" . "${REMOTE}:${TMP_DIR}/"
-  run_metric "config.copy_secrets" \
-    ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "if [ -f ${REMOTE_CONFIG}/secrets.yaml ]; then cp ${REMOTE_CONFIG}/secrets.yaml \"${TMP_DIR}\"/; fi"
-  run_metric "config.backup" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "\
-    backup_dir=\"/tmp/hass-config-backup\" && \
-    rm -rf \"\${backup_dir}\" && \
-    mkdir -p \"\${backup_dir}\" && \
-    rsync -a --delete ${REMOTE_CONFIG}/ \"\${backup_dir}\"/"
-  run_metric "config.sync" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "\
-    rsync -av --delete --prune-empty-dirs \
-      ${remote_rsync_args} \
-      \"${TMP_DIR}\"/ ${REMOTE_CONFIG}/"
-  run_metric "config.backup_cleanup" \
-    ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "rm -rf /tmp/hass-config-backup"
-  run_metric "config.core_restart" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" \
-    'for attempt in 1 2 3 4 5 6 7 8 9 10; do if ha core restart >/tmp/ha-core-restart.out 2>&1; then rm -f /tmp/ha-core-restart.out; exit 0; fi; if ! grep -q "Another job is running for job group home_assistant_core" /tmp/ha-core-restart.out; then cat /tmp/ha-core-restart.out >&2; rm -f /tmp/ha-core-restart.out; exit 1; fi; sleep 3; done; cat /tmp/ha-core-restart.out >&2; rm -f /tmp/ha-core-restart.out; exit 1'
-  run_metric "config.staging_cleanup" \
-    ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "rm -rf \"${TMP_DIR}\""
+  local staging transaction_args
+  staging="$(run_metric "config.prepare_staging" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" \
+    'umask 077; stage=$(mktemp -d /tmp/smarthome-newark-staging.XXXXXXXX) &&
+     mkdir "$stage/candidate" && printf "%s\n" "$stage"')"
+  if [[ ! "$staging" =~ ^/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}$ ]]; then
+    echo 'Newark did not return a valid private staging path.' >&2
+    return 1
+  fi
+  if ! run_metric "config.upload_staging" \
+    rsync_config -a -e "${HA_RSYNC_SHELL}" . "${REMOTE}:$staging/candidate/"; then
+    printf 'Newark upload failed before activation. Inspect private staging at %s.\n' "$staging" >&2
+    return 1
+  fi
+  printf -v transaction_args '%q ' "$staging" "${RSYNC_PROTECT_FILTERS[@]}" \
+    "${RSYNC_HIDE_FILTERS[@]}" "${LOCAL_REPO_EXCLUDES[@]}" "${DEPLOY_FILTERS[@]}"
+  run_metric "config.activate" \
+    ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "bash -s -- $transaction_args" \
+    < "${CONFIG_DIR}/../tools/sites/newark-activate-remote.sh"
 }
 
 deploy() {
@@ -311,7 +311,13 @@ deploy() {
 
 main() {
   case "${1:-}" in
-    apply|deploy) bash "${CONFIG_DIR}/../tools/sites/run" require-newark-deploy ;;
+    apply|deploy)
+      bash "${CONFIG_DIR}/../tools/sites/run" require-newark-deploy
+      if [[ "${HASS_CONFIG_REMOTE_DIR:-/config}" != /config || -n "${HASS_CONFIG_TMP_DIR:-}" ]]; then
+        echo 'Configuration or staging path override conflicts with SITE=newark' >&2
+        exit 1
+      fi
+      ;;
     precheck|needed|preview) ;;
     *)
       echo "Usage: $0 {precheck|needed|preview|apply|deploy}" >&2

@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "0ee10b976b052c8d24463ef4158e7f08575f493e5e1c4c393ea8e806c45ac0b1",
-    "reason": "Reviewed one-key bootstrap and private release registration with the local SOPS setup required for identity tests.",
-    "reviewed_at": "2026-12-10"
+    "fingerprint": "3e961f976b9dcaa31b7a85f5bdc974333898381098407050b8eda500031d262b",
+    "reason": "Document the Newark configuration transaction, health gates and retained recovery scope in the two-site runbook.",
+    "reviewed_at": "2026-12-11"
   },
   "media": {
     "fingerprint": "d7ead144d5680f1d6ae7a1f284396fd6bed692d773732cf45d71235f734acc55",

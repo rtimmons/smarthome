@@ -23,6 +23,8 @@ if tool in {"ssh", "scp", "rsync"} and os.environ.get("FIXTURE_ALLOW_TRANSPORT")
             raise SystemExit(255)
         if arguments and "if [ -d /app_configs/core_zwave_js ]" in arguments[-1]:
             print("/app_configs/core_zwave_js")
+        if arguments and "mktemp -d /tmp/smarthome-newark-staging." in arguments[-1]:
+            print("/tmp/smarthome-newark-staging.AbcDef12")
     raise SystemExit(0)
 
 print("Offline entrypoint sentinel reached: " + tool, file=sys.stderr)
