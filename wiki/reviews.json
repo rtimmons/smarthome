@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "59f54ea5f1edc7393a094eb805344e2206233743d7a1fd758b2626e8f9f53c81",
-    "reason": "Traced Newark read-only configuration preview and guarded activation, Lehigh protected backup and package activation, and publication recovery to committed helpers and offline fixtures.",
+    "fingerprint": "19df27e2ba58b1ab34408564ab96626489a83c067472eccb0b15838291816f8b",
+    "reason": "Reviewed the Home Assistant deployment and wiki recovery diagrams, and traced NAS archive timing, native QTS freshness, HBS integrity schedules, off-host readback and independent restore claims to committed sources and dated evidence.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

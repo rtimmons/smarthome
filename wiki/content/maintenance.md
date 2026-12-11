@@ -1,6 +1,6 @@
 # Maintenance and recovery
 
-[Deploy Home Assistant](#deploy-home-assistant-configuration) · [Recover household sign-in](#recover-household-sign-in) · [Choose a backup](#choose-the-recovery-scope)
+[Deploy Home Assistant](#deploy-home-assistant-configuration) · [Recover household sign-in](#recover-household-sign-in) · [Check NAS backups](#check-nas-backups-and-restore-evidence) · [Choose a backup](#choose-the-recovery-scope)
 
 ## Work from the repository
 
@@ -195,6 +195,100 @@ for the protected identity apps and SSL folder. The [December 11 recovery check]
 used a manual off-host copy. Recurring off-host delivery and expiry alerts
 still need verification.
 
+## Check NAS backups and restore evidence
+
+### QTS and NAS settings archives
+
+The weekly native QTS export supplies the daily encrypted NAS settings job.
+That job captures QNAP Usenet settings, Plex settings and native QTS/HBS
+settings. It also refreshes the mirror of encrypted cloud archives. A stale
+native export can interrupt both the off-host settings copies and mirror refresh.
+[Scheduled settings archives](../../usenet-infra/docs/scheduled-backups.md#repository-owned-encrypted-settings-archives).
+
+![The weekly QTS export feeds two paths. The eight-day source check points to the active scheduler when stale. Daily capture uses the source, verifies off-host ciphertext and supplies an archive for independent restore verification.](wiki-diagram:nas-settings-backup)
+
+| Check | Cadence and threshold |
+| --- | --- |
+| Native QTS export | Wednesdays at **03:04 NAS local time**. The source health check marks the newest export stale at **8 days**, one day after the weekly interval. |
+| NAS archive | The container tries at **minute 07 each hour (UTC)** and skips capture if a success is under **23 hours** old. The daily watchdog fails on a failed run or a last success at least **36 hours** old. If off-host verification is required, all three readbacks must pass. |
+| Capture eligibility | The newest native export must be a regular file, nonempty, no larger than **64 MiB** and **less than 14 days old**. An export can still qualify for capture after it has become stale in the source check. |
+| Newark health report | At **minutes 17 and 47 (UTC)**, the opt-in Home Assistant receiver receives the archive and QTS statuses from the NAS reporter. Check the last report time as well as the panel. [Health notifications](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications). |
+
+An archive captured yesterday can contain the newest native export even
+when that export is nine days old. The archive watchdog can pass while the
+source check is stale. Run both read-only checks in the backup container.
+
+```sh
+python3 /opt/usenet/scripts/scheduled-backup.py nas --check --check-qts-source
+```
+
+Check the export timestamp and compare the exact `backup_conf.sh` job in
+the saved `/etc/config/crontab` with the active
+`/tmp/cron/crontabs/admin`. The QTS Backup/Restore Settings page has a separate
+export schedule. [Native export diagnosis](../../usenet-infra/docs/scheduled-backups.md#november-13-native-qts-export-repair).
+
+On November 13, 2026, the entry was still saved but had disappeared from the
+running scheduler. The old source exceeded the capture cutoff and stopped
+off-host replication and cloud-mirror refresh. Restoring the entry and
+temporarily triggering the exporter produced a new native file. The archive
+worker verified all three off-host copies. A separate download and decryption
+matched the export byte-for-byte and passed integrity checks on both HBS
+configuration databases. This was a triggered export and a scoped settings
+restore. [November 13 repair and independent receipt](../../usenet-infra/docs/scheduled-backups.md#november-13-native-qts-export-repair).
+
+The December 9 read-only follow-up observed unattended exports on November
+18 and 25 and December 2 and 9. The December 9 scheduled capture verified
+readback for all three scopes, and the follow-up independently matched their
+off-host receipts. On December 11 the opted-in Newark receiver
+recorded its first scheduled report. Failure, stale and recovery notifications
+were exercised separately by simulation.
+[Newark reporter and receiver](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications).
+
+After resolving freshness, verify the matching off-host receipts, then use an
+independent download and a new private location to test decryption, payload
+hashes and database integrity. Readback verifies stored ciphertext. A scoped
+restore establishes recovery of the checked settings. Replacement-NAS boot
+and restoration of HBS credentials on another NAS require separate evidence.
+[Isolated settings verification and restore](../../usenet-infra/docs/recovery.md#verify-before-restoring).
+[Recovery contracts](../../docs/plan-nas-data-protection.md#recovery-contracts).
+
+### HBS data backups and integrity checks
+
+Production `B2 QuDedup 20261027` runs daily at **02:00 Eastern** with a
+**10 MiB/s** upload cap and retains the latest 30 HBS versions. It protects
+selected data, including the current laptop's `SpaceBlackTimeMachine` share
+and the settings archives. The November 12 and 13 scheduled runs completed
+with zero skipped files.
+[Production schedule](../../usenet-infra/docs/scheduled-backups.md#november-11-daily-schedule-cutover) ·
+[November 12 and 13 results](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification).
+
+![HBS records each versioned backup result. Read the separate integrity job results and prove recovery by restoring a selected version and comparing the recovered data.](wiki-diagram:hbs-backup-evidence)
+
+#### November 19 integrity schedule repair
+
+The retired HBS job's remaining integrity schedules tried to check a B2
+destination deleted on November 13. That caused the November 16
+missing-destination error. On November 19, the old schedules were removed and
+production received **Monday 16:00 Quick Checks** and **first-of-month 17:00
+Content Checks**, Eastern. The saved schedules were verified. A manually
+triggered production Quick Check completed with **Good** at 17:22 Eastern.
+Check the HBS job name and destination on a missing-destination error. Use
+HBS history to verify an actual scheduled integrity run.
+[Retirement and production restore](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification).
+
+#### Restore checks
+
+Separate restore evidence includes the November 10 private-library data and
+metadata comparison and the November 13 production settings-file comparison.
+The October 25 B2 settings sample matched all seven files byte-for-byte, and
+QNAP notification email delivery was independently verified.
+Time Machine recovery is still deferred. To qualify it, restore a selected
+version into a restricted empty location, mount the bundle read-only and
+compare a known recovered file with independent evidence.
+[November 10 data restore](../../usenet-infra/docs/scheduled-backups.md#november-11-daily-schedule-cutover) ·
+[November 13 settings restore and Time Machine procedure](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification) ·
+[October 25 sample and email](../../usenet-infra/docs/scheduled-backups.md#october-25-email-delivery-and-b2-sample-restore).
+
 ## Keep explanations with changes
 
 Update the corresponding guide or runbook when behavior changes. The component catalog connects source files to their explanations. `just wiki-check` rejects unreviewed source fingerprints. After reviewing, record a specific explanation with `just wiki-review <component> '<reason>'`; a no-documentation-impact decision must explain why.
@@ -227,48 +321,6 @@ Static wiki publication uploads a checked release and atomically switches its
 only the initial layout upgrade or a runtime/identity change needs recreation.
 
 Use `just wiki-rollback` to restore the retained previous release. Inspect deployment receipts for scope and revision; these record successful deployment commands, not continuous health monitoring.
-
-The repository-owned NAS archives capture settings. HBS separately backs up
-selected originals, the current laptop's `SpaceBlackTimeMachine` share and
-the settings archives to B2. An October 25 B2 restore of seven settings-backup
-files matched the originals byte-for-byte. QNAP notification email delivery
-was independently confirmed after reauthorizing the existing Gmail account.
-[Wiki operations](../../docs/operations/wiki.md), [add-on state backups](../../docs/operations/addon-state-backups.md),
-[NAS backup coverage](../../usenet-infra/docs/scheduled-backups.md).
-
-The October 27 trial showed that QuDedup can reuse blocks inside rewritten
-Time Machine bands. The production seed finished November 3, and a bounded
-`PrivatePlexLibrary` restore passed data and metadata checks November 10.
-As of November 11, `B2 QuDedup 20261027` runs daily at 02:00 Eastern
-with a 10 MiB/s upload cap. The November 12 and 13 runs finished with zero
-skipped files. Quick Check and a settings restore from the November 13
-backup passed.
-[October 27 trial](../../usenet-infra/docs/scheduled-backups.md#october-27-backup-duration-and-deduplication-trial),
-[November 13 verification](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification).
-
-Backblaze confirmed deletion of the legacy `Backup 1.qdff` folder on November 13.
-The old HBS job remains configured and should be treated as retired.
-Its leftover integrity schedules caused the November 16 missing-destination
-error. On November 19, those schedules were removed and production received
-Monday 16:00 Quick Checks and first-of-month 17:00 Content Checks, Eastern.
-The saved schedules were verified, and an approved fresh production Quick Check
-completed with **Good** at 17:22 Eastern that day. Scheduled execution remains
-to be observed; Quick Check does not establish a full restore.
-[Scheduled backup runbook](../../usenet-infra/docs/scheduled-backups.md).
-Time Machine recovery from QuDedup remains unverified. The independent NAS
-settings job verified all three encrypted offsite copies on November 13
-after the weekly QTS export was repaired. A separate download verified the
-fresh export and both HBS databases.
-[Retirement verification](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification),
-[QTS export repair](../../usenet-infra/docs/scheduled-backups.md#november-13-native-qts-export-repair).
-
-The NAS backup container's health check reports the daily archive and the native
-QTS export separately. The archive check requires a successful run within 36
-hours and verifies off-host receipts when required. The native check measures
-the newest QTS export against an eight-day limit, allowing one day of grace
-after the weekly run. Capture itself accepts exports younger than 14 days.
-Inspect the results together with `scheduled-backup.py nas --check --check-qts-source`
-or individually with `--check` and `--check-qts-source`.
 
 The reporting deployment installs read-only checks and Home Assistant notifications.
 The separately enabled `just usenet configure-seerr-recovery-execute` deployment

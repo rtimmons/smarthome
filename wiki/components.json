@@ -414,6 +414,29 @@
             "docs/operations/wiki.md",
             "wiki/tests/test_wiki.py"
           ]
+        },
+        {
+          "id": "nas-settings-backup",
+          "page": "wiki/content/maintenance.md",
+          "sources": [
+            "usenet-infra/docs/scheduled-backups.md",
+            "usenet-infra/docs/operations.md",
+            "usenet-infra/docs/recovery.md",
+            "usenet-infra/scripts/scheduled-backup.py",
+            "usenet-infra/scripts/nas-backup-health.py",
+            "usenet-infra/ansible/qnap-backups.yml",
+            "usenet-infra/compose/qnap/backup.compose.yaml",
+            "new-hass-configs/optional-packages/nas_backup_health.yaml.in",
+            "docs/plan-nas-data-protection.md"
+          ]
+        },
+        {
+          "id": "hbs-backup-evidence",
+          "page": "wiki/content/maintenance.md",
+          "sources": [
+            "usenet-infra/docs/scheduled-backups.md",
+            "docs/plan-nas-data-protection.md"
+          ]
         }
       ]
     }
