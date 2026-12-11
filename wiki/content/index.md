@@ -23,7 +23,7 @@ access if DNS, sign-in or Home Assistant fails.
 
 ## First checks {#when-something-stops-working}
 
-- **A name fails.** Check your Wi-Fi network, then compare the [named wiki](https://wiki.home.rytim.com/) with direct NAS access. [Check DNS and sign-in](network.md#find-this-guide).
+- **A name fails.** Check your Wi-Fi network, then compare the [named wiki](https://wiki.home.rytim.com/) with direct NAS access. [Wiki access and recovery](network.md#find-this-guide).
 - **A light misses a scene.** Check the [Newark device exclusions](wiki-reference:devices) and [scene targets](wiki-reference:scenes) before retrying. [Lighting troubleshooting](lighting.md#configuration-and-troubleshooting).
 - **Grid Dashboard fails.** Compare the same control in [Newark Home Assistant](#home-assistant-by-site). [Isolate the affected service](dashboard.md#daily-use-and-troubleshooting).
 - **Music plays in the wrong room.** Check the selected room and [speaker group](audio.md#daily-use).
@@ -39,9 +39,20 @@ access if DNS, sign-in or Home Assistant fails.
 
 ## How it works {#how-the-pieces-connect}
 
-Each site has its own Home Assistant. The [network guide](network.md#dns-design)
-explains how private names reach shared services. Follow [a dashboard request](dashboard.md#what-happens-when-you-press-a-control)
-or [a media request](media/usenet.md#map) through the services involved.
+Each trusted LAN has its own gateway and [Home Assistant](#home-assistant-by-site)
+with its own login. Newark runs the house automations and Grid Dashboard.
+Lehigh runs the cabin devices and HVAC. Site Magic routes between the two
+trusted LANs, so both can reach the shared services in Newark.
+
+![Newark and Lehigh each have a local Home Assistant. Site Magic connects the trusted LANs. The HTTPS wiki goes through Newark Home Assistant's proxy to the static wiki on QNAP.](wiki-diagram:two-site-overview)
+
+- **Newark Home Assistant** hosts the home web proxy, household sign-in, Grid Dashboard, Printer and TinyURL.
+- **Newark QNAP** serves the private static wiki, Forgejo, Plex, Jellyfin, Catalog and file shares. DNS directs the HTTPS wiki name to the HA proxy for MFA. Use the [direct NAS wiki](http://192.168.1.66/) during a DNS or HA outage while the NAS is reachable.
+- **Cloud media host** runs the Arr apps, SABnzbd and Seerr. Newark's proxy reaches them over the private cloud VPN.
+
+[Trace DNS and sign-in](network.md#dns-design) ·
+[Follow a dashboard request](dashboard.md#what-happens-when-you-press-a-control) ·
+[Follow a media request](media/usenet.md#map)
 
 ## What this guide knows
 

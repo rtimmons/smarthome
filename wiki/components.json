@@ -12,7 +12,20 @@
         "sites/registry.json",
         "tools/sites/config.py"
       ],
-      "runbooks": []
+      "runbooks": [],
+      "diagrams": [
+        {
+          "id": "two-site-overview",
+          "page": "wiki/content/index.md",
+          "sources": [
+            "sites/registry.json",
+            "docs/operations/sites.md",
+            "docs/operations/service-hostnames.md",
+            "docs/operations/wiki.md",
+            "home-proxy/Caddyfile"
+          ]
+        }
+      ]
     },
     {
       "id": "dashboard",
@@ -294,6 +307,16 @@
             "home-proxy/Caddyfile",
             "identity-infra/render_authelia.py",
             "directory-route/route.py"
+          ]
+        },
+        {
+          "id": "private-dns-paths",
+          "page": "wiki/content/network.md",
+          "sources": [
+            "sites/registry.json",
+            "network-infra/dns/policy.json",
+            "docs/operations/home-dns.md",
+            "docs/operations/sites.md"
           ]
         }
       ]

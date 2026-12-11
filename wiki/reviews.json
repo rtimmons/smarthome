@@ -10,8 +10,8 @@
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "df6add7ead0da52bc0c7065bcc314958a0152db152d962f7e4e00a1247678b57",
-    "reason": "Put registry-based shortcuts, sign-in requirements and direct NAS recovery first. Preserve previous anchors and add direct symptom and maintenance links.",
+    "fingerprint": "18436a81065b6ad2166acff415b25d4b80e73613678597db527a7460bac61bcd",
+    "reason": "Checked the two-site overview against the registry, trusted LAN routes, and the separate HA proxy and NAS static wiki.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "59f54ea5f1edc7393a094eb805344e2206233743d7a1fd758b2626e8f9f53c81",
-    "reason": "Traced Newark read-only configuration preview and guarded activation, Lehigh protected backup and package activation, and publication recovery to committed helpers and offline fixtures.",
+    "fingerprint": "b6bdcf75dd25ec36959579bc063c78325d523c848bb45298da22dd58dc125aaa",
+    "reason": "Verified site deployment, recovery and publication diagrams with the new home and Network diagram declarations, including their source ownership.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "2c536edf407ad3762dbaecb3f9dc259c7ba29db838372f83a4cbaad1d0b5e6c5",
-    "reason": "Compared the sign-in diagram, retained native and emergency paths and browser policies with the authenticated configuration and the twelve anonymous Newark HTTPS checks.",
+    "fingerprint": "ea1a8a4e62b1046c4cb954b489a7b544a0fdd2940957e9975be6451aa6c82cac",
+    "reason": "Checked both DNS forwarding directions, the December 9 canary and cleanup, LAN fallback scopes, and the pinned Authelia OTP response distinctions.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
