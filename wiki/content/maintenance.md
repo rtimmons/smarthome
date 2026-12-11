@@ -145,6 +145,14 @@ fresh export and both HBS databases.
 [Retirement verification](../../usenet-infra/docs/scheduled-backups.md#november-13-retirement-verification),
 [QTS export repair](../../usenet-infra/docs/scheduled-backups.md#november-13-native-qts-export-repair).
 
+The NAS backup container's health check reports the daily archive and the native
+QTS export separately. The archive check requires a successful run within 36
+hours and verifies off-host receipts when required. The native check measures
+the newest QTS export against an eight-day limit, allowing one day of grace
+after the weekly run. Capture itself accepts exports younger than 14 days.
+Inspect the results together with `scheduled-backup.py nas --check --check-qts-source`
+or individually with `--check` and `--check-qts-source`.
+
 The reporting deployment installs read-only checks and Home Assistant notifications.
 The separately enabled `just usenet configure-seerr-recovery-execute` deployment
 installs bounded backlog acquisition for missing TV episodes in approved open

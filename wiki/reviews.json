@@ -25,14 +25,14 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "3e961f976b9dcaa31b7a85f5bdc974333898381098407050b8eda500031d262b",
-    "reason": "Document the Newark configuration transaction, health gates and retained recovery scope in the two-site runbook.",
+    "fingerprint": "b01a1645c223c045dd298c84660f0354303774b8b3c2e43320247a95db377e50",
+    "reason": "Document the Newark configuration transaction and the separate daily archive and weekly QTS health checks.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
-    "fingerprint": "d7ead144d5680f1d6ae7a1f284396fd6bed692d773732cf45d71235f734acc55",
-    "reason": "Document the verified Filex operator route from Lehigh through the restricted Newark Home Assistant relay.",
-    "reviewed_at": "2026-12-08"
+    "fingerprint": "633911fc04331c1dbb9e2ccf374ea52f1b5e63af390baf6f2ca1101477f8a276",
+    "reason": "Review the NAS backup Compose health command. It now checks native QTS export freshness as well as the daily archive.",
+    "reviewed_at": "2026-12-11"
   },
   "network": {
     "fingerprint": "e47f69263619829174186f301bad533b83c93c68c53ec4acdb9eaf9f91393d8d",
@@ -40,9 +40,9 @@
     "reviewed_at": "2026-12-09"
   },
   "printing": {
-    "fingerprint": "239bf694966bb5032abd6c88854fb7a15e34b5b8d58c5b571b4792cf11d50a04",
-    "reason": "Verified the Printer PyYAML 6.0.4 lock update through the existing application tests and add-on package.",
-    "reviewed_at": "2026-12-10"
+    "fingerprint": "3630b48cb01e52972312a744fe7852c5ae7d54501781f30d6831d651aa70e28f",
+    "reason": "Verify current and legacy Home Assistant ingress routes and document credential-safe Printer MongoDB diagnostics.",
+    "reviewed_at": "2026-12-11"
   },
   "utilities": {
     "fingerprint": "8e0abc93977737d4c492de55402cf46314310e78d16b92950f1a2a960a1552c9",
