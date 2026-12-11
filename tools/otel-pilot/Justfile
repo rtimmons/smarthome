@@ -1,0 +1,10 @@
+repo := justfile_directory() / "../.."
+talos_python := repo / "talos/build/venv/bin/python"
+
+# Stage the two upstream images before running the network-isolated check.
+stage:
+    python3 -B runner.py stage
+
+# Run two Talos-timed workflows and verify all three signals and outage behavior.
+check python=talos_python:
+    "{{python}}" -B runner.py check "{{repo}}"
