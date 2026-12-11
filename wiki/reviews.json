@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "28b655c186a9de59892bfa870f40bbf6e49b6c84020258ec00e57d60bb6a04fa",
-    "reason": "Reviewed combined site links, scoped configuration paths and local diagram rendering against the committed private runbooks. Confirmed asset validation, cache integrity and guide ownership.",
+    "fingerprint": "beb5b46f6b536b38f9838f02b0a89b35b1e4ecd7cd52a6143a7ef8cc49f5e34b",
+    "reason": "Link the sign-in lookup and match emergency access and native identity restore scope to the December 11 recovery check.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "e0fef3204e5a5a0d898b148fa95a6c52695cb8ee7b27663f5230582b8e80fd4c",
-    "reason": "Reviewed the 100-file recovery drill, preserving Administrator and Lehigh during the four approved controller additions. Verified the site, access and directory recovery instructions.",
+    "fingerprint": "c475126e0cbf5ae774ee442366659d9c2fd4ebdfb1cccc4304b6c5ff0bf69188",
+    "reason": "Check browser MFA, domain and native login routes, local fallbacks and diagram sources against the December 11 inventory and restore.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
