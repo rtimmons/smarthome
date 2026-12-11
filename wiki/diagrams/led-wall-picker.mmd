@@ -9,9 +9,9 @@ sequenceDiagram
         alt Still current
             Dash->>Wall: Set full brightness
             Wall-->>Dash: Brightness receipt
-        else Stale or changed
-            Dash->>Dash: Skip brightness
+        else Stale status
+            Note over Dash: Skip brightness
         end
-    else Wrong receipt or conflict
-        Dash->>Dash: Show error
+    else Mismatch
+        Note over Dash: Show error
     end
