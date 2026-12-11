@@ -1,0 +1,6 @@
+flowchart TD
+    N[Newark client] --> NG[Newark gateway]
+    L[Lehigh client] --> LG[Lehigh gateway]
+    NG -->|cabindomain| LG
+    NG -->|Newark zones| A[Newark AdGuard pair]
+    LG -->|Newark zones| A

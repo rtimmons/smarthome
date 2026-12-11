@@ -23,25 +23,90 @@ The [original port-8090 entrance](http://192.168.1.66:8090/) also works. The wik
 HTTP compatibility entrance is unauthenticated on the trusted home network;
 the HTTPS entrance above requires Authelia MFA. Linked services have their own
 authentication boundaries. There is no public wiki listener.
+For name, routing or login failures, [check DNS and access](#check-dns-and-access).
 
 ## DNS design
 
-Newark clients use the gateway for DNS. It automatically forwards `home.arpa` to either
-Home Assistant or NAS AdGuard; both remain running and required. AdGuard owns
-`wiki.home.arpa`, `hass.home.arpa`, and imported Bonjour hostnames, and answers unknown local names locally. The duplicate native
-wiki record stays paused. Native ad blocking remains enabled, with category
-filtering and Safe Search off.
+A device on either trusted LAN normally gets its local gateway as DNS through
+DHCP. Site Magic carries private queries and connections between the Default
+LANs (`192.168.1.0/24` and `192.168.8.0/24`). Each site keeps its own
+Internet exit. The [site access paths](../../docs/operations/sites.md#access-paths)
+give the registered Home Assistant addresses and ports.
 
-Choose [Home Assistant by site](index.md#home-assistant-by-site). Each link
-uses that site's registered name and HTTP port. If DNS fails, check the
-[site access paths](../../docs/operations/sites.md#access-paths) before signing in.
+![Newark clients ask the Newark gateway, which forwards cabindomain to the Lehigh gateway. Lehigh clients ask their own gateway. Both gateways forward home.arpa and home.rytim.com to the Newark AdGuard pair.](wiki-diagram:private-dns-paths)
 
-October 22 checks passed during either resolver outage and after recovery.
-With both unavailable, private names failed closed without appearing in the
-WAN DNS capture. Public DNS and ad blocking continued working. See the
-[generated DNS policy](wiki-reference:network) and [DNS recovery](../../docs/operations/home-dns.md).
+- **`cabindomain` belongs to Lehigh.** Its gateway (`192.168.8.1`) answers
+  for cabin HA. Newark's gateway (`192.168.1.1`) forwards that whole suffix
+  to Lehigh over Site Magic.
+- **`home.arpa` and `home.rytim.com` belong to Newark's AdGuard pair.** Both
+  gateways forward each suffix to AdGuard on Home Assistant
+  (`192.168.1.163`) and AdGuard on the NAS (`192.168.1.66`). The pair
+  serves `hass.home.arpa`, `wiki.home.arpa`, the protected HTTPS aliases
+  and local negative answers. It delegates `ad.home.arpa` to Samba for
+  directory discovery. The duplicate native wiki record stays paused.
+  Default keeps native ad blocking on, with category filtering and Safe Search off.
+
+Newark's local-zone failover passed in October. The December 8 Lehigh drill
+validated `home.arpa` with one resolver down, both unavailable and a tunnel
+interruption. Lehigh HA and public DNS and HTTPS passed the safety checks.
+See the [generated DNS policy](wiki-reference:network) and
+[dated drill results](../../docs/operations/sites-validation.md#lehigh-dns-and-tunnel-failure-drills).
+
+### Check DNS and access
+
+1. **A name is missing or wrong.** Confirm trusted Wi-Fi and compare the
+   ordinary client lookup with explicit UDP and TCP queries to its own
+   gateway. A reachable address or a successful direct gateway query can
+   coexist with a stale negative in the client cache. A query addressed to
+   an off-subnet gateway alone cannot identify which resolver replied.
+   See [DNS checks and receiver evidence](../../docs/operations/home-dns.md#cabin-lehigh-access).
+2. **The name resolves but the page will not open.** Compare local HA and
+   public HTTPS with the intended service. If only cross-site targets fail,
+   check the [site route and tunnel](../../docs/operations/sites.md#access-paths).
+   [Direct NAS HTTP](http://192.168.1.66/) bypasses DNS and the HA proxy
+   when the NAS is reachable. Use each site's trusted LAN for direct HA
+   administration.
+3. **The browser flags the certificate.** Check the resolved address and
+   [certificate trust](../../docs/operations/household-identity.md#names-and-certificate-trust)
+   before entering credentials. A TLS-verified redirect to Authelia on an
+   MFA route shows that the proxy is reachable. A blocked path can still be
+   a [LAN scope restriction](../../docs/operations/service-hostnames.md#shared-proxy-access).
+4. **The app opens but sign-in fails.** Follow the
+   [app's own sign-in path](#which-sign-in-should-i-use). If Forgejo reaches
+   the code form but returns 403, check the
+   [Authelia OTP response](#forgejo-otp-checks).
+
+### Verify a new cabin name
+
+The [December 9 owner-publication test](../../docs/operations/home-dns.md#lehigh-owner-published-name-test)
+showed why a consumer gateway check alone is insufficient. The first temporary
+`cabindomain` record gave Newark's gateway the expected address on UDP and
+TCP while the Mac's ordinary resolver still returned no address.
+
+1. For an approved repeat, use a fresh temporary name. Wait for the Lehigh
+   owner gateway to return the exact address on UDP and TCP before the first
+   consumer query.
+2. From a Newark trusted DHCP client, require the same exact answer via
+   its gateway over UDP and TCP, then via ordinary system resolution. Reusing
+   a name can hit a cached `NXDOMAIN` at the gateway or client.
+3. Remove the exact test record and verify the original policies. Once the
+   cached positive expires, require `NXDOMAIN` over UDP and TCP at each
+   site's gateway and no address in the consumer's ordinary lookup.
+   Recheck both named HA endpoints, local DNS and public DNS and HTTPS.
+   Compare the default routes before and after.
+4. If the gateways are correct but Lehigh HA still has an old public-root
+   negative for its local HA name, follow the [Supervisor DNS recovery branch](../../docs/operations/home-dns.md#lehigh-owner-published-name-test).
+   The December 9 check recovered after restarting only Lehigh's
+   Supervisor DNS service.
 
 ## Named web services
+
+On both trusted LANs, shared HTTPS names resolve to the Home HTTP Proxy
+on Newark HA (`192.168.1.163:443`). The proxy terminates TLS and checks the
+connecting network. Forward-auth routes ask Authelia before delivering
+the app, while services such as Forgejo and Jellyfin handle sign-in in
+their own application. The wiki's protected route forwards to static
+files on the NAS. Its LAN HTTP entrances go straight to the NAS.
 
 Both trusted LANs can open [Grid Dashboard](https://grid-dashboard.home.rytim.com/)
 with Authelia MFA. It controls Newark. Its DNS alias points to the Home HTTP
@@ -64,7 +129,7 @@ public or encrypted DNS overrides may bypass the household shortcut. See
 - **[Forgejo](https://git.home.rytim.com/)** uses Authelia through OpenID Connect
   (OIDC). Choose the existing linked account. You need `git-users` and
   multi-factor authentication (MFA). For a failed code prompt, follow the
-  [OTP checks](../../docs/operations/household-identity.md#forgejo-sign-in-stops-at-the-authelia-otp-form).
+  [OTP checks](#forgejo-otp-checks).
   Git over SSH still uses repository keys.
 - **[Radarr](https://radarr.home.rytim.com/radarr/), [Sonarr](https://sonarr.home.rytim.com/sonarr/),
   [Prowlarr](https://prowlarr.home.rytim.com/) and [SABnzbd](https://sabnzbd.home.rytim.com/)**
@@ -86,6 +151,17 @@ public or encrypted DNS overrides may bypass the household shortcut. See
   and keep the original account. [Plex](http://plex.home.arpa/) and
   [Seerr](http://seerr.home.arpa/) retain Plex sign-in. Moonfin requests
   use a separate [restricted Seerr account](../../usenet-infra/docs/seerr.md).
+
+### Forgejo OTP checks
+
+In the pinned Authelia 4.39.28, a plain-text `403 Forbidden` on
+`POST /api/secondfactor/totp` means the first-factor session check failed
+before the code was validated. A JSON 403 with `status: KO` and the
+authentication-failed message came from the TOTP handler. Match it to the
+server error at the same time. If you receive 429, wait for `Retry-After`.
+The cause of the intermittent December 11 Safari session loss is unknown.
+Use the [Forgejo sign-in runbook](../../docs/operations/household-identity.md#forgejo-sign-in-stops-at-the-authelia-otp-form)
+for a fresh sign-in and the response metadata to record.
 
 ### When several sign-ins fail
 
@@ -147,10 +223,9 @@ the CalDigit adapter. These manual names remain pinned when an interface is
 disconnected. Its shared Bonjour hostname can advertise both addresses and is
 therefore skipped by discovery. See [laptop interface aliases](../../docs/operations/home-dns.md#laptop-interface-aliases).
 
-Automatic hostname discovery covers Newark. On December 6, the Lehigh
-resolver returned the cabin HA address for `homeassistant.cabindomain` and
-`NXDOMAIN` for both Newark HA and wiki names. That test preceded the
-December 7 forwarding changes. Use each site's trusted LAN for administration. [Lehigh access and DNS results](../../docs/operations/home-dns.md#cabin-lehigh-access)
+Automatic hostname discovery covers Newark. Cabin Bonjour stays local.
+See [Lehigh access and DNS results](../../docs/operations/home-dns.md#cabin-lehigh-access)
+for the routed private names.
 
 `just dns-auto-status` reports the last scan. `just dns-check` validates the
 live inventory. `just dns-auto-deploy` installs/updates the scanner and

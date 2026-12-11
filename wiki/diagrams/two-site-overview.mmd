@@ -1,0 +1,6 @@
+flowchart TD
+    L[Lehigh LAN] ---|Site Magic| N[Newark LAN]
+    L --> LH[Lehigh HA]
+    N --> NH[Newark HA]
+    NH --> P[HTTPS proxy]
+    P -->|Wiki| Q[QNAP static wiki]
