@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "4850c8584f498823beffc53227cee50c6ee231b7eef44407741ca50063b16a91",
-    "reason": "Reviewed Newark identity transport, protected app recovery, the isolated administrator rehearsal, credential escrow and post-rotation Kerberos and SYSVOL verification.",
+    "fingerprint": "9bb7622e1cfd053621421ade185d113d3f8436fb77b5c280483a699588c2d51d",
+    "reason": "Checked household sign-in and recovery ownership against the proxy, modules and service receipts. Reconciled Newark transport, isolated directory restore and post-rotation Kerberos and SYSVOL results.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
