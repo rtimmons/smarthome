@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/AUTOPILOT.md
+!/HUMAN_REVIEW.md
 !/PRIME.md
 !/README.md
 !/WORKFLOW.md
@@ -9,6 +10,7 @@
 !/cops/
 /cops/*
 !/cops/beads-and-harness.md
+!/cops/human-review.md
 !/cops/runbook.md
 !/cops/version-and-update-coverage.md
 !/cops/deployment-and-configuration-drift.md

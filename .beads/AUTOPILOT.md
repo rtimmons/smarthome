@@ -76,6 +76,11 @@ intermediate implementation choices.
 
 ## Operator requests
 
+Apply the [Human Review check](WORKFLOW.md#human-review) when a blocker or
+risky assumption needs Ryan's input. Reserve `human-review` tasks for the
+coordinator. When selecting work for other workers, add
+`--exclude-label=human-review` to the ready query.
+
 Batch approvals and operator-only steps that can be handled together. Identify
 the affected bead and the exact decision or step. For approvals, specify the
 target, proposed action, and expected impact. Offer concise, selectable choices

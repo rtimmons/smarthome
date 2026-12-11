@@ -60,6 +60,11 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   and routes decisions to the operator. Keep the worker pool full whenever
   independent authorized work fits before closeout.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
+- `Human Review` starts the [interactive decision review](.beads/HUMAN_REVIEW.md).
+  `Run Human Review cop` runs only the [discovery cop](.beads/cops/human-review.md).
+  When work stalls on Ryan's input or a questionable assumption risks costly
+  rework, use the [same check during triage](.beads/WORKFLOW.md#human-review)
+  to recommend and queue a P0 review.
 - `Audit Beads and harness workflows` runs only the [Beads and harness cop](.beads/cops/beads-and-harness.md)
   through that workflow. Weigh recent outcomes against agent work and Ryan's
   time and attention. Review model and effort choices, permissions and new

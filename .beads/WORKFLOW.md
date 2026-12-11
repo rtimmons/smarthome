@@ -82,6 +82,18 @@ Do not claim work, edit files, change settings or execute the displayed recipes.
    Mark missing evidence unverified. Command success alone cannot identify
    who approved it. Share only the comparison and any discrepancies.
 
+## Human Review
+
+Say `Human Review` to [work through decisions with Ryan](HUMAN_REVIEW.md).
+The coordinator handles tasks labeled `human-review` in an interactive session.
+If Ryan is unavailable, leave the task ready and continue independent work.
+
+When a new blocker depends on Ryan or an unconfirmed assumption puts planned
+work at risk, apply the [Human Review cop's check](cops/human-review.md) to
+the affected beads before investing more effort. Workers flag the evidence
+to their coordinator. The coordinator can queue the review directly during
+triage without a separate cop run. Keep discovery separate from the interview.
+
 ## Run Cops
 
 A cop is a cold sub-agent task, script, or prompt that looks for actionable work and files its findings as beads. `Run Cops` runs every cop listed below. A request naming a cop runs just that cop. The invocation authorizes discovery and Beads triage. Fixes follow the ordinary scoped-work or autopilot workflow.
@@ -91,6 +103,7 @@ A cop is a cold sub-agent task, script, or prompt that looks for actionable work
 - [Deployment and configuration drift cop](cops/deployment-and-configuration-drift.md) compares intended settings with dated deployment and recovery evidence for Newark, Lehigh, and hosted services.
 - [Wiki and diagram accuracy cop](cops/wiki-and-diagram-accuracy.md) checks rendered guides, diagrams and first troubleshooting steps against their sources.
 - [Beads and harness cop](cops/beads-and-harness.md) checks how Codex and Beads worked together and recommends changes from recent outcomes and upstream developments.
+- [Human Review cop](cops/human-review.md) recommends `Human Review` and queues one P0 interview when Ryan can unblock meaningful work or prevent likely, costly rework. Say `Run Human Review cop` to run just this check.
 
 Say `Audit Beads and harness workflows` to run just the Beads and harness cop. Use
 `Beads and harness` in its run title so the next audit can find it. Pass the
@@ -136,6 +149,10 @@ prompts as slots open. Account for every selected cop at handoff.
 Each cop files actionable findings as open, unassigned beads labeled `cop-finding` with a `discovered-from` link to its run bead (`--deps discovered-from:<run-id>`). Include the evidence, impact, and a concrete acceptance check. Search Beads first and return existing IDs with supporting evidence when they already cover the work. The cop reports new and existing bead IDs, coverage, and any gaps. Its workspace writes are limited to filing findings in Beads.
 
 ### Triage and queue findings
+
+Keep a `human-review` finding as a standalone P0 task for the coordinator.
+Consolidate overlapping requests there. Leave it out of fix epics and preserve
+the priorities, blockers and owners of the work it references.
 
 1. The caller reviews findings from this invocation and any untriaged findings from earlier runs. Use the discovery links to recover findings from interrupted runs. Compare them with existing work across the tracker. Keep one canonical bead per fix, add new evidence there, and close redundant findings that have no active owner with the canonical ID in the reason. Preserve existing owners and work already organized under another initiative.
 2. Put standalone fixes under the relevant open `epic` labeled `cop-fix`, or create one if there is work to group. Reuse findings as fix beads and group related work with parent links. Set priorities on the epic and its runnable children relative to other ready work, including non-cop epics. Add real dependencies and record any requested deferral. A run with no new fixes needs no new epic.
