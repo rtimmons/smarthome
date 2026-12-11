@@ -110,12 +110,12 @@ just backup
 just backups
 
 # Restore from backup
-just restore <timestamp>
+SITE=newark just restore 20250118-143022
 ```
 
 ### Previewing a configuration change
 
-From a prepared checkout, run `just -f new-hass-configs/Justfile check` from the workspace root, or `just check` in this directory. The recipe requires `SITE=newark`.
+From a prepared checkout, run `just -f new-hass-configs/Justfile check` from the workspace root, or `just check` in this directory. The recipe uses Newark and accepts the read-only default.
 
 The preview regenerates the same local files used for deployment and reports file changes against live `/config` by checksum. Dedicated SSH reads the installed Core version and the live inputs the checker needs, including `secrets.yaml`, configuration registries, custom components, and preserved blueprint templates. It overlays the generated candidate on a private temporary directory and runs Home Assistant's configuration checker in a matching local Core container with networking disabled and the staged configuration mounted read-only. Run the preview with container endpoint override variables unset.
 
@@ -200,10 +200,10 @@ just reconcile automations.yaml
 just backups
 
 # Restore specific backup
-just restore 20250118-143022
+SITE=newark just restore 20250118-143022
 
 # Or restore most recent
-just restore latest
+SITE=newark just restore latest
 ```
 
 ### Adding a New Scene
@@ -546,20 +546,19 @@ just backup "before-migration-phase-3"
 just backups
 
 # Restore specific backup
-just restore 20250118-143022
-
-# Restore with validation
-just restore 20250118-143022 --check
+SITE=newark just restore 20250118-143022
 ```
+
+After confirmation, the legacy YAML restore takes a safety backup, applies the
+selected local archive, and runs Supervisor's configuration check before
+restarting Core. Review the backup and select Newark explicitly for this write.
 
 ### Emergency Recovery
 
-If Home Assistant fails to start after `SITE=newark just deploy`:
-
-1. From the repository root, SSH into Home Assistant: `ssh -i .ssh/id_ed25519_codex_smarthome -o IdentitiesOnly=yes root@hass.home.arpa`
-2. Check logs: `ha core logs`
-3. Restore from remote backup: `rsync -a /tmp/hass-config-backup/ /config/`
-4. Restart: `ha core restart`
+For a failed guarded deployment, start with the recovery outcome and retained
+copy reported by the activation. Follow the
+[Newark activation recovery procedure](../docs/operations/sites.md#newark-configuration-activation-and-recovery)
+before attempting another deployment or a separate legacy restore.
 
 **SSH System Control**: The `ha` command provides comprehensive system management:
 - **Device discovery**: Entity registry at `/config/.storage/core.entity_registry`
@@ -567,12 +566,6 @@ If Home Assistant fails to start after `SITE=newark just deploy`:
 - **Logs**: `ha core logs`, `ha supervisor logs`
 - **Backups**: `ha backups list`, `ha backups new --name "backup-name"`
 - **Add-ons**: `ha addons list`, `ha addons info addon-name`
-
-Or use local backups:
-
-```bash
-just restore latest
-```
 
 ---
 
@@ -677,4 +670,4 @@ just zwave-exercise-scene --scene office_high --scene office_off
 ## Notes
 
 - The legacy `HomeAssistantConfig/` and `MetaHassConfig/` directories have been removed; the TypeScript generator plus manual overrides are the active source of truth.
-- `just generate`, `just check`, and `SITE=newark just deploy` remain the supported workflow, with `just backup`/`just restore` available for safety.
+- `just generate`, `just check`, and `SITE=newark just deploy` remain the supported workflow, with `just backup` and `SITE=newark just restore <timestamp>` available for legacy YAML backup and recovery.

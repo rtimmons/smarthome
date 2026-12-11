@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "f3612021c6221e193780d7661f08991cd15543783c3d3e67808c3fcf06863528",
-    "reason": "Verified classic recovery key generation and exact reuse with synthetic identities. Checked that wiki activation and rollback validate the selected release\u2019s own local Caddy image after cache eviction.",
+    "fingerprint": "f2e9e99837a06510acddb83c5128bea4b86ea83d2d79953eb2f6dd8fc9cd7d24",
+    "reason": "Verified Newark restore requires explicit site selection, honors recovered host pins and points to retained deployment backups. Also checked classic recovery key generation and release-specific Caddy image rollback.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

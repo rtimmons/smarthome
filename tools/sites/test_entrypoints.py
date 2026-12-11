@@ -203,11 +203,11 @@ class EntrypointFixture(unittest.TestCase):
     def records(path):
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
-    def run_command(self, command, *, env=None, cwd=None):
+    def run_command(self, command, *, env=None, cwd=None, input_text=None):
         for log in (self.events, self.dns_events):
             log.unlink(missing_ok=True)
         return subprocess.run(command, cwd=cwd or self.checkout, env=self.env | (env or {}),
-                              capture_output=True, text=True, timeout=20)
+                              input=input_text, capture_output=True, text=True, timeout=20)
 
     def just_command(self, *arguments, child=False):
         directory = self.checkout / "new-hass-configs" if child else self.checkout
@@ -249,6 +249,7 @@ class EntrypointTests(EntrypointFixture):
             self.just_command("deploy", child=True),
             self.just_command("deploy-apply", child=True),
             self.just_command("deploy-force", "--backup", child=True),
+            self.just_command("restore", "fixture", child=True),
         ]
         script = self.checkout / "new-hass-configs/sync-tools/deploy-config.sh"
         commands.extend([str(self.bin / "bash"), str(script), mode] for mode in ("apply", "deploy"))
@@ -499,6 +500,7 @@ esac
     def test_child_explicit_lehigh_rejects_with_ambient_newark_before_transport(self):
         for selector in (("SITE=lehigh",), ("--set", "SITE", "lehigh")):
             for recipe, message in ((("fetch",), r"Newark.*only"),
+                                    (("restore", "fixture"), r"Newark.*only"),
                                     (("ha-state", "light.synthetic"), "uncommissioned")):
                 with self.subTest(selector=selector, recipe=recipe[0]):
                     self.assert_rejected(self.just_command(*selector, *recipe, child=True),
@@ -542,6 +544,41 @@ esac
             if event["tool"] == "rsync":
                 arguments = shlex.split(arguments[arguments.index("-e") + 1])
             self.assert_pinned_host(arguments, pin)
+
+    def test_legacy_config_transports_use_recovered_newark_pin(self):
+        pin = self.write_host_pin(self.identity, self.ha["hostname"])
+        backup = self.checkout / "new-hass-configs/backups/fixture"
+        backup.mkdir(parents=True)
+        (backup / "configuration.yaml").write_text("synthetic: true\n")
+        for recipe, expected in (
+            (("fetch",), ["rsync", "rsync"]),
+            (("backup",), ["rsync"]),
+            (("restore", "fixture"), ["rsync", "rsync", "ssh", "ssh"]),
+        ):
+            with self.subTest(recipe=recipe):
+                result = self.run_command(self.just_command("SITE=newark", *recipe, child=True),
+                                          env={"SITE": "lehigh", "FIXTURE_ALLOW_TRANSPORT": "1"},
+                                          input_text="y\n")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                events = self.transport_events()
+                self.assertEqual([event["tool"] for event in events], expected)
+                self.assert_canonical_transport(events)
+                self.assert_canonical_dns()
+                for event in events:
+                    arguments = event["args"]
+                    if event["tool"] == "rsync":
+                        arguments = shlex.split(arguments[arguments.index("-e") + 1])
+                    self.assert_pinned_host(arguments, pin)
+                if recipe[0] == "restore":
+                    self.assertEqual([event["args"][-1] for event in events if event["tool"] == "ssh"],
+                                     ["ha core check", "ha core restart"])
+
+    def test_legacy_config_transports_refuse_wrong_recovered_host_before_authentication(self):
+        self.write_host_pin(self.identity, "fixture.example.invalid")
+        for recipe in (("fetch",), ("backup",), ("restore", "fixture")):
+            with self.subTest(recipe=recipe):
+                self.assert_rejected(self.just_command(*recipe, child=True),
+                                     {"FIXTURE_ALLOW_TRANSPORT": "1"}, "registered HA hostname")
 
     def test_shell_refuses_unsafe_trust_files_before_opening_transport(self):
         path = self.write_host_pin(self.identity, self.ha["hostname"])
