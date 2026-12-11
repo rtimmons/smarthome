@@ -89,12 +89,17 @@ A cop is a cold sub-agent task, script, or prompt that looks for actionable work
 - [Runbook cop](cops/runbook.md) checks Home Assistant runbooks against the current root Justfile and site registry.
 - [Version and update coverage cop](cops/version-and-update-coverage.md) checks supported versions, applicable advisories, and update ownership for repository and module pins.
 - [Deployment and configuration drift cop](cops/deployment-and-configuration-drift.md) compares intended settings with dated deployment and recovery evidence for Newark, Lehigh, and hosted services.
+- [Wiki and diagram accuracy cop](cops/wiki-and-diagram-accuracy.md) checks rendered guides, diagrams and first troubleshooting steps against their sources.
 - [Beads and harness cop](cops/beads-and-harness.md) checks how Codex and Beads worked together and recommends changes from recent outcomes and upstream developments.
 
 Say `Audit Beads and harness workflows` to run just the Beads and harness cop. Use
 `Beads and harness` in its run title so the next audit can find it. Pass the
 coordinator's model, effort and effective reviewer when available. Include
 the audit summary and coverage window in the run bead's closing notes.
+
+Say `Run Wiki and diagram accuracy cop` to run just this cop. Use
+`Wiki and diagram accuracy` in its run title so later reviews can find the
+previous successful run.
 
 ### Productivity and value reviews
 
