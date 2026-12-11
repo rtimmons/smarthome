@@ -1,0 +1,13 @@
+stateDiagram-v2
+    state "Entity area" as Entity
+    state "Device area" as Device
+    state "Physical parent area" as Parent
+    state "Area resolved" as Resolved
+    state "Unassigned" as Unassigned
+    [*] --> Entity
+    Entity --> Resolved: Set
+    Entity --> Device: Blank
+    Device --> Resolved: Set
+    Device --> Parent: Blank
+    Parent --> Resolved: Set
+    Parent --> Unassigned: Blank or absent

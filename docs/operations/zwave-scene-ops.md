@@ -275,7 +275,7 @@ Lights.Scene
 ```
 
 - The dashboard builds `lightSceneRooms` from each room’s `lightingSceneRoom` in `home-model/rooms.json`.
-- Every mapped dashboard room must have generated `high`, `medium`, and `off` scripts. The dashboard test suite checks this against `generated/scripts.yaml`.
+- Every mapped dashboard room must have generated `high`, `medium`, and `off` scripts. The dashboard test suite calls the production generator directly with the scene registry and checks its script IDs.
 - Patio uses the `outdoor` lighting scene family. Its Sun, Dim, and Moon buttons call `outdoor_high`, `outdoor_medium`, and `outdoor_off`.
 - The Moon double-press action is global `all_off`. Its single-click action must be delayed/cancelled so a desktop double-click cannot run both room-off and all-off.
 - The dashboard server coalesces identical scene requests received within one second. This catches duplicate browser/touch delivery while preserving intentional retries after the window; Home Assistant's restart-mode wrapper makes the newest accepted request authoritative.
