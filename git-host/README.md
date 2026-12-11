@@ -22,7 +22,9 @@ the `git-users` group. Explicit account linking and a fresh browser sign-in
 passed; registration stays closed and local recovery login remains available.
 The post-link encrypted backup restored the same user, repository, SSH key and
 one OIDC link. SSH Git access continues to use the existing SSH key. See the
-[identity rollout](../docs/operations/household-identity.md).
+[identity rollout](../docs/operations/household-identity.md). On the consent
+screen, [Remember Consent](../docs/operations/household-identity.md#remember-forgejo-consent)
+saves the approved Forgejo permissions for seven days.
 
 From the repository root, run `just git-host status` to check service health.
 `just git-host deploy` reconciles only this service. `just git-host bootstrap`

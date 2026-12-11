@@ -128,7 +128,10 @@ public or encrypted DNS overrides may bypass the household shortcut. See
 
 - **[Forgejo](https://git.home.rytim.com/)** uses Authelia through OpenID Connect
   (OIDC). Choose the existing linked account. You need `git-users` and
-  multi-factor authentication (MFA). For a failed code prompt, follow the
+  multi-factor authentication (MFA). To save the same permissions for seven
+  days, select **Remember Consent** on the Household Git screen.
+  [Check remembered consent](../../docs/operations/household-identity.md#remember-forgejo-consent).
+  For a failed code prompt, follow the
   [OTP checks](#forgejo-otp-checks).
   Git over SSH still uses repository keys.
 - **[Radarr](https://radarr.home.rytim.com/radarr/), [Sonarr](https://sonarr.home.rytim.com/sonarr/),

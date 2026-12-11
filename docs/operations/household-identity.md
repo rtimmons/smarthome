@@ -411,7 +411,8 @@ Forgejo's existing link survived the October backup. The
 [December 9 rehearsal](../../git-host/README.md#december-9-2026-recovery-rehearsal)
 verified the restored service in isolation. On December 11 an intermittent
 [OTP session failure](#forgejo-sign-in-stops-at-the-authelia-otp-form) cleared
-on fresh sign-in. Repeated consent is a separate client-policy question.
+on fresh sign-in. For a consent prompt after login, see
+[Remember Forgejo consent](#remember-forgejo-consent).
 The owner confirmed Catalog OAuth and visible operator actions on October 25
 without starting a transfer.
 
@@ -579,6 +580,37 @@ Remaining improvements are explicit:
   to be preserved; an indiscriminate browser redirect gate is not appropriate.
 
 ## Recovery and operations
+
+### Remember Forgejo consent
+
+On the **Household Git** consent screen, select **Remember Consent** and
+approve the listed permissions. Authelia can then reuse that approval for
+seven days for the same account and request. A fresh login can still
+require MFA. Consent can return after expiry or revocation, when permissions
+change or when a client explicitly asks for a new decision.
+
+To check the result, sign out of Forgejo only. While the Authelia session
+is active, sign in to Forgejo again. Verify the same account and repository
+access without a second consent screen. If it recurs, check the requested
+permissions and whether the first approval was saved. Keep login URLs with
+query parameters, tokens and codes out of reports.
+
+On December 11, 2026, the operator confirmed that both sign-ins opened
+the same account with the expected access and that consent did not repeat.
+The Newark change set `consent_mode` to `pre-configured` for the existing
+Forgejo client. The pinned Authelia 4.39.28
+[client defaults](https://github.com/authelia/authelia/blob/v4.39.28/internal/configuration/validator/identity_providers.go#L959-L979)
+previously required consent every time. The [remembered consent option](https://www.authelia.com/configuration/identity-providers/openid-connect/clients/#consent_mode)
+leaves the MFA and group checks, S256, callback, requested scopes and
+Catalog client unchanged.
+
+For a rollback, compare the persistent Authelia configuration and CA with
+the protected checkpoint first. With approval, restore the exact earlier
+configuration using the current file as the checked predecessor and restart
+only Authelia. Keep its database, keys and MFA enrollments. Verify HTTPS
+health, OpenID discovery, the active checksums and the expected consent
+prompt. Update the encrypted recovery copy to match the accepted state.
+The isolated rollback rehearsal restored the prompt with the same database.
 
 ### Forgejo sign-in stops at the Authelia OTP form
 

@@ -47,6 +47,10 @@ class EntrypointFixture(unittest.TestCase):
         "network-infra/dns/discovery.py",
         "network-infra/dns/policy.json",
         "tools/plex-secondary.cjs",
+        "git-host/compose.yaml",
+        "git-host/manage.py",
+        "git-host/qnap_ssh.py",
+        "git-host/verify-remote.py",
     )
 
     def write_host_pin(self, identity, hostname):
@@ -272,6 +276,47 @@ class EntrypointTests(EntrypointFixture):
             for name, environment, message in self.rejection_cases():
                 with self.subTest(recipe=recipe[0], case=name):
                     self.assert_rejected(self.just_command(*recipe), environment, message)
+
+    def test_forgejo_root_checks_site_before_wiki_or_nas(self):
+        self.env.pop("SITE")
+        for recipe, expected_tool in ((("git-host",), "uv"), (("git-host", "deploy"), "wiki")):
+            command = self.just_command(*recipe)
+            for site, message in (("lehigh", "Newark.*only"), ("unknown", "SITE must be newark or lehigh")):
+                with self.subTest(recipe=recipe, site=site):
+                    self.assert_rejected(command, {"SITE": site}, message)
+                    self.assertEqual(self.records(self.dns_events), [])
+            for env in ({}, {"SITE": ""}, {"SITE": "newark"}):
+                with self.subTest(recipe=recipe, env=env):
+                    result = self.run_command(command, env=env)
+                    self.assertEqual(result.returncode, 97, result.stdout + result.stderr)
+                    self.assertEqual([event["tool"] for event in self.records(self.events)], [expected_tool])
+                    self.assertEqual(self.records(self.dns_events), [])
+
+    def test_direct_forgejo_commands_check_site_before_nas_transport(self):
+        self.env.pop("SITE")
+        self.hostile_identity.chmod(0o600)
+        Path(self.env["QNAP_SSH_KNOWN_HOSTS"]).touch()
+        project = self.checkout / "git-host"
+        commands = [
+            (project / "manage.py", "status"),
+            (project / "manage.py", "deploy"),
+            (project / "manage.py", "backup-verify"),
+            (project / "verify-remote.py",),
+        ]
+        for args in commands:
+            command = [str(self.python), *map(str, args)]
+            for site, message in (("lehigh", "Newark.*only"), ("unknown", "SITE must be newark or lehigh")):
+                with self.subTest(command=args, site=site):
+                    self.assert_rejected(command, {"SITE": site}, message)
+                    self.assertEqual(self.records(self.dns_events), [])
+            for env in ({}, {"SITE": ""}, {"SITE": "newark"}):
+                with self.subTest(command=args, env=env):
+                    result = self.run_command(command, env=env)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    events = self.records(self.events)
+                    self.assertEqual([event["tool"] for event in events], ["ssh"], result.stderr)
+                    self.assertIn(self.env["QNAP_SSH_TARGET"], events[0]["args"])
+                    self.assertEqual(self.records(self.dns_events), [])
 
     def test_just_site_argument_reaches_root_and_child_guards(self):
         for child in (False, True):

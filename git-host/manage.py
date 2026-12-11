@@ -8,9 +8,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from qnap_ssh import connection_command
+from qnap_ssh import connection_command as qnap_connection_command
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools/sites'))
+from config import SiteError, context, require_newark
+
 PRELUDE = '''set -eu
 pkg=$(/sbin/getcfg container-station Install_Path -f /etc/config/qpkg.conf)
 docker="$pkg/bin/docker"
@@ -28,6 +31,14 @@ export FORGEJO_UID FORGEJO_GID
 test "$FORGEJO_UID" -gt 0
 compose() { "$docker" compose -f "$root/compose.yaml" "$@"; }
 '''
+
+
+def connection_command(environment):
+    try:
+        require_newark(context(env=environment), env=environment)
+    except SiteError as error:
+        raise SystemExit(str(error)) from None
+    return qnap_connection_command(environment)
 
 
 def payload(action):

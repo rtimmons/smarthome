@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "dbe7503304f3cbe8b2f05b18700e0f6f15ac3bfb8d4c3a3e1f860d3f20bc7c9d",
-    "reason": "Verified that a retained Newark NAS alert is checked on every Core retry and after rollback. Changes during the second restart now preserve the recovery copy and block retry.",
+    "fingerprint": "1d28fdf59889e287ce04c87cfc6fff3129b9d9b7142078e689e0eae25f6de7bd",
+    "reason": "Verified the Forgejo guard before wiki and NAS access, the Newark alert rollback checks, and the retained sign-in recovery configuration against their tests and runbooks.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "5175e634ac6b78a16405449b99999bb9629a607aae279b6f7e2b824f7324b5ee",
-    "reason": "Checked the retained Newark alert against the access guide. The isolated Core input and activation checks introduce no new DNS or proxy path.",
+    "fingerprint": "5ccb364d107eea69933e489b2348f097824a6b6bb96a0bb0f37e4df9e9c03673",
+    "reason": "Compared the active Forgejo-only consent setting and CA with the private recovery copy. Verified unchanged MFA, groups and Catalog policy, the operator login result and Newark deployment examples.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {
