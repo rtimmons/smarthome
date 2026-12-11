@@ -473,6 +473,52 @@ Remaining improvements are explicit:
 
 ## Recovery and operations
 
+### Forgejo sign-in stops at the Authelia OTP form
+
+On December 11, 2026, normal Safari showed the OTP form, but the submission
+returned HTTP 403 and a same-profile `GET /api/state` showed
+`authentication_level: 0`. Authelia reported a successful password check and
+logged no code rejection for the failed attempt. Its health and OIDC discovery
+passed, and Newark and Mac clocks agreed. Fresh private and later normal Safari
+sign-ins succeeded with the existing enrollment. The failed response body and
+the cause of the intermittent session loss are unknown.
+
+For Authelia 4.39.28, inspect the response to `POST /api/secondfactor/totp`.
+A plain-text `403 Forbidden` from Authelia indicates that its first-factor
+session check rejected the request before TOTP validation. A JSON 403 with
+`status: KO` and `Authentication failed, please retry later.` comes from
+the TOTP handler. Match that result to the Authelia error at the same time to
+distinguish an invalid code, reuse of a code, or a storage or session error.
+For HTTP 429, wait until `Retry-After` before a fresh attempt. In
+`GET /api/state`, level 0 is anonymous, 1 has passed the first factor and 2
+has passed both factors.
+[Authelia route and middleware](https://github.com/authelia/authelia/blob/v4.39.28/internal/server/handlers.go#L296-L305) ·
+[TOTP handler](https://github.com/authelia/authelia/blob/v4.39.28/internal/handlers/handler_sign_totp.go#L70-L205)
+
+If the account owner approves a diagnostic retry, open Safari Web Inspector
+in the sign-in tab, select **Network**, enable **Preserve Log**, and keep cache
+and privacy settings as they were. Start at the canonical Forgejo HTTPS login
+in the affected profile. For `POST /api/firstfactor`, the following
+`GET /api/state`, and the OTP POST, hand-transcribe the timestamp with time
+zone, host and path without query parameters, HTTP status, and Content-Type.
+Record the state level and the OTP error category. For `authelia_session`,
+record whether responses set or cleared it, its Domain, Path, SameSite, Secure,
+HttpOnly and expiration attributes, and whether subsequent requests sent that
+cookie name. Note duplicate names and any browser-reported rejection reason.
+If the cookie was sent but the state was 0, correlate Authelia session errors
+and process restarts with the same time. Keep cookie and authorization values,
+passwords, OTPs, OAuth query parameters, screenshots and HAR exports out of
+diagnostic notes.
+[Safari Network tab](https://webkit.org/web-inspector/network-tab/)
+
+For immediate access, close other sign-in tabs and start a fresh Forgejo sign-in
+from the canonical HTTPS URL. Use a newly generated code from the existing
+enrollment. If the regular profile still fails, try a fresh Private Browsing
+window through the same Forgejo login and complete both factors there. Verify
+that Forgejo opens the existing account. If the failure also recurs in private
+browsing, retain the metadata and correlate the server logs. Preserve the MFA
+enrollment and session policy.
+
 ### Git-tracked SOPS credential escrow
 
 `identity-infra/credentials.sops.json` is the current, separate SOPS vault.

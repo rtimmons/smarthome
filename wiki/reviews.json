@@ -35,9 +35,9 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "e47f69263619829174186f301bad533b83c93c68c53ec4acdb9eaf9f91393d8d",
-    "reason": "Verified both site-bound UniFi inventory fixtures and reviewed explicit Newark site selection for identity deployment.",
-    "reviewed_at": "2026-12-09"
+    "fingerprint": "16af96919f0821d655e5e392de8dea0f4f3f02a8536560af57c21431002b1fad",
+    "reason": "Document the pinned Authelia OTP response signatures and the metadata-only Safari recovery procedure following the December Forgejo sign-in incident.",
+    "reviewed_at": "2026-12-11"
   },
   "printing": {
     "fingerprint": "3630b48cb01e52972312a744fe7852c5ae7d54501781f30d6831d651aa70e28f",
