@@ -1,0 +1,5 @@
+flowchart TD
+    A[Fan reconnect or state change] --> B[Check Nest action]
+    B -->|Heating or cooling| C[Run both cabinets]
+    B -->|Idle after heating| D[Keep warm cabinet on]
+    D -->|Within 1 °F or stale| E[Stop cabinet]

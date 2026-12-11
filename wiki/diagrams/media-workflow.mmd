@@ -1,0 +1,7 @@
+flowchart TD
+    S[Seerr request] --> A[Arr searches Prowlarr]
+    A --> D[SAB downloads]
+    D --> I[Arr imports]
+    I --> C[Storage Box library]
+    C -->|Playback| R[Plex Remote]
+    C -->|Separate verified copies| O[Plex NAS or Filex staging]

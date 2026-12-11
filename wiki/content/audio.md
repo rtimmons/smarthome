@@ -4,7 +4,11 @@ The dashboard uses `sonos-api` to present consistent room, favorite, playback, a
 
 ## Daily use
 
-Choose a room or group before adjusting volume. A grouping action can remain pending while the API waits for Home Assistant to confirm the topology. If an operation is partial, inspect which room failed instead of repeating every write.
+Choose a room before changing its group. The dashboard shows the operation as pending while Sonos API waits for Home Assistant to report the actual members. Check the displayed group after it settles. The group list shows which speakers Home Assistant actually observed. If Group All partly succeeds, use the reported room failure to focus the check.
+
+![Choose a room in Grid Dashboard. Sonos API waits for Home Assistant to confirm the actual group and reports partial failures. The legacy Node backend stays disabled for rollback.](wiki-diagram:sonos-grouping)
+
+[Group state and failures](../../docs/sonos/routing-guide.md#state-and-failures) · [Check the affected room](#configuration-diagnosis-and-recovery)
 
 ## Current architecture and retained rollback
 

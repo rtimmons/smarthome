@@ -12,7 +12,19 @@ The documented Nest integration provides four thermostats through Google Device 
 
 The Living Room Nest starts the external ESPHome fans during heating or cooling. When a heat call ends and the Nest goes idle, each cabinet’s fans keep running while that cabinet is more than **1 °F warmer** than the seating area. Each cabinet shuts off independently. Home Assistant uses the Nest’s measured temperature if the seating-area sensor is unavailable. The thermostat’s own fan timer is a separate control.
 
-Start with the thermostat state and then the ESPHome device connection. Preserve entity names when replacing a device; changing them silently can detach an automation.
+![Home Assistant checks the Nest again on fan reconnect. It runs both cabinets during active heating or cooling and keeps each warm cabinet running during its armed heating overrun.](wiki-diagram:fan-reconciliation)
+
+An output that reconnects as off is checked again against the current Nest
+action. Home Assistant changes only online outputs that differ, preserving
+their configured speeds. During heating overrun, a missing room reference or
+a cabinet reading without a report for five minutes stops that cabinet. A
+later warm reading cannot restart a finished overrun before another heat call.
+
+Start with the thermostat action and the ESPHome device connection, then
+check the cabinet heat sensor for the affected controller. Preserve entity
+names when replacing a device so the automation can find it.
+
+[Fan controller automation](../../docs/operations/esphome-fancontrollers.md#living-room-heat-pump-automation) · [Check current readings](#what-the-temperature-readings-represent)
 
 ### Nest heating schedules
 

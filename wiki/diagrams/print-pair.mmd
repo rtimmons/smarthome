@@ -1,5 +1,8 @@
 flowchart TD
-    A[Print pair] --> B{Both ready?}
-    B -->|No| C[Nothing sent]
-    B -->|Yes| D[Send wrap]
-    D -->|Success| E[Send jar]
+    A[HTTPS or HA sidebar] --> B[Preview or saved review]
+    B --> C[Press Print]
+    C -->|Pair| D[Validate both labels]
+    D -->|Ready| E[Wrap, then jar]
+    C -->|Single| F[Send one label]
+    E -->|Partial or uncertain| G[Check physical output]
+    F -->|Uncertain| G

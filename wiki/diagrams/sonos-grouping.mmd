@@ -1,0 +1,7 @@
+flowchart TD
+    A[Choose room in Grid] --> B[Sonos API]
+    B --> C[HA group command]
+    C --> D[Pending HA confirmation]
+    D --> E[Read observed group]
+    E -->|Partial or failed| F[Check affected rooms]
+    B -.->|Rollback only| G[Legacy Node disabled]

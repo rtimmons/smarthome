@@ -12,9 +12,14 @@ Open **Printer Service** from Home Assistant’s sidebar and choose **PNG Upload
 
 Save any grind date edits before printing. The wrap and jar share that date. **Print wrap**, **Print jar** and **Print pair** each send a job in one click. The private printer guide below covers package imports, saved dates, approvals and archive recovery.
 
-![Print pair checks both labels before sending either one. It sends the wrap first and the jar only if the wrap succeeds.](wiki-diagram:print-pair)
+![Open the HTTPS printer or Home Assistant sidebar. Preview a PNG or select a saved review, then press Print. A pair validates both labels and sends the wrap before the jar. Check the physical printer after a partial or uncertain result.](wiki-diagram:print-pair)
 
-If the jar fails after the wrap went through, the error lists what was already sent. Check the printer before trying again, especially if the outcome is uncertain. The service never retries the pair automatically.
+If either label fails validation, the service sends neither. If the wrap
+succeeds and the jar fails, the response lists the wrap as already sent. If the connection drops, either attempted label may have
+reached the printer. Check physical output before sending the missing label.
+The service never retries the pair automatically.
+
+[Printer entrances and ingress](../../printer/README.md#home-assistant-ingress) · [Check the printer](#if-a-label-does-not-print)
 
 Click the living-room **Made Today** Zigbee button once to print a **Made Today** label. Double-click to print a **Best By** label with the date two weeks from today.
 
