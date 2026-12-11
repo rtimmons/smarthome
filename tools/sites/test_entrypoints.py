@@ -144,7 +144,7 @@ class EntrypointFixture(unittest.TestCase):
         # Only these local utilities and the installed just binary are real.
         # No inherited PATH entry, SSH agent, token, dotenv file, or HOME is used.
         for name in ("bash", "dirname", "basename", "cat", "chmod", "cp", "date",
-                     "grep", "head", "mkdir", "mktemp", "rm", "sed", "tr", "awk"):
+                     "grep", "head", "mkdir", "mktemp", "rm", "sed", "tar", "tr", "awk"):
             executable = shutil.which(name)
             if executable:
                 (self.bin / name).symlink_to(executable)
@@ -421,6 +421,18 @@ class LehighDeployEntrypointTests(EntrypointFixture):
 
 
 class ShellTransportTests(EntrypointFixture):
+    def setUp(self):
+        super().setUp()
+        self.write_executable(self.bin / "uname", "printf '%s\\n' Linux\n")
+        self.write_executable(self.bin / "podman", r"""
+[[ "$1" == --remote=false ]] || exit 97
+case "$2" in
+    info) printf '%s\n' false ;;
+    run) exit 0 ;;
+    *) exit 97 ;;
+esac
+""")
+
     def test_child_fetch_explicit_newark_uses_newark_identity_with_ambient_lehigh(self):
         for selector in (("SITE=newark",), ("--set", "SITE", "newark")):
             with self.subTest(selector=selector):
@@ -473,7 +485,7 @@ class ShellTransportTests(EntrypointFixture):
             "SMARTHOME_WIKI_DEPLOY_ACTIVE": "1",
         })
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        events = self.records(self.events)
+        events = self.transport_events()
         self.assert_canonical_transport(events)
         self.assertIn("rsync", [event["tool"] for event in events])
         for event in events:
@@ -552,6 +564,17 @@ class ShellTransportTests(EntrypointFixture):
             self.assertIn("IdentityAgent=none", arguments)
             self.assertNotIn(self.ha["address"], arguments)
 
+    def transport_events(self):
+        events = []
+        for event in self.records(self.events):
+            if event["tool"] == "rsync" and "-e" not in event["args"]:
+                # The initial candidate copy is local. Every remote transfer
+                # must still supply and use the dedicated SSH transport.
+                self.assertFalse(any(":" in argument for argument in event["args"]))
+            else:
+                events.append(event)
+        return events
+
     def assert_canonical_dns(self):
         events = self.records(self.dns_events)
         self.assertTrue(events)
@@ -575,7 +598,7 @@ class ShellTransportTests(EntrypointFixture):
             with self.subTest(script=command[1]):
                 result = self.run_command(command, env=canonical)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assert_canonical_transport(self.records(self.events))
+                self.assert_canonical_transport(self.transport_events())
                 self.assert_canonical_dns()
 
     def test_ssh_authentication_failure_stops_after_one_attempt(self):

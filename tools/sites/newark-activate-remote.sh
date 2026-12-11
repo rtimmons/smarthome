@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Run over the selected Newark SSH connection. Only the private staging
-# directory and the caller's rsync file selection are passed as arguments.
+# Run over the selected Newark SSH connection. The caller supplies the private
+# staging directory, the validated Core version and archive digest, and the
+# rsync file selection.
 set -euo pipefail
 umask 077
 
 staging=$1
-shift
+validated_version=$2
+validated_digest=$3
+shift 3
 filters=("$@")
 config=/config
 recovery=
@@ -92,12 +95,15 @@ finish() {
 }
 
 [[ "$staging" =~ ^/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}$ &&
-   -d "$staging" && ! -L "$staging" && -O "$staging" &&
-   -d "$staging/candidate" && ! -L "$staging/candidate" ]] ||
+   -d "$staging" && ! -L "$staging" && -O "$staging" ]] ||
     fail 'Unsafe staging path'
 trap finish EXIT
 trap 'exit 1' HUP INT TERM
-for executable in rsync flock ha jq curl; do
+[[ "$validated_version" =~ ^[0-9]{4}[.][0-9]{1,2}[.][0-9]{1,2}$ &&
+   "$validated_digest" =~ ^[a-f0-9]{64}$ ]] || fail 'Missing candidate validation binding'
+[[ -f "$staging/candidate.tar" && ! -L "$staging/candidate.tar" && -O "$staging/candidate.tar" ]] ||
+    fail 'Unsafe candidate archive'
+for executable in rsync flock ha jq curl tar sha256sum; do
     command -v "$executable" >/dev/null || fail "Required host tool is missing: $executable"
 done
 
@@ -114,6 +120,14 @@ shopt -s nullglob
 pending=("$config"/.recovery-newark-deploy.*)
 (( ${#pending[@]} == 0 )) || fail 'A prior activation requires recovery. Inspect .recovery-newark-deploy.* before retrying.'
 core_healthy 2>/dev/null || fail 'Core baseline is unhealthy'
+
+archive_checksum=$(sha256sum < "$staging/candidate.tar") || fail 'Could not read the uploaded candidate'
+[[ "${archive_checksum%% *}" == "$validated_digest" ]] || fail 'Uploaded candidate differs from the validated archive'
+mkdir "$staging/candidate"
+tar -xof "$staging/candidate.tar" -C "$staging/candidate" || fail 'Could not unpack the validated candidate'
+current_version=$(ha core info --raw-json | jq -er '.data.version | select(type == "string")') ||
+    fail 'Could not read the installed Core version'
+[[ "$current_version" == "$validated_version" ]] || fail 'Installed Core version changed after candidate validation'
 
 recovery=$(mktemp -d "$config/.recovery-newark-deploy.XXXXXXXX")
 mkdir "$recovery/previous"

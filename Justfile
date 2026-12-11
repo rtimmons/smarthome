@@ -19,7 +19,7 @@ set dotenv-load
 hass_configs_dir := "new-hass-configs"
 module_run := quote(repo_root / "tools/workspace/modules.sh") + " run"
 controller_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen python"
-lehigh_deploy_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen --with securetar==2026.4.1 python"
+lehigh_deploy_python := "uv run --project " + quote(repo_root / "wiki") + " --python " + quote(trim(read(repo_root / ".python-version"))) + " --frozen --with securetar==2026.10.0 python"
 
 # Resolve site targets and dedicated credentials from the shared registry.
 site_run := "bash " + quote(repo_root / "tools/sites/run")
@@ -929,6 +929,12 @@ dns-test:
 [group: 'network']
 unifi-mcp:
     @./network-infra/unifi-mcp/run.sh
+
+# Offline IPv4 allocation lookup, saved reservation check and gateway cabling.
+[group: 'network']
+[positional-arguments]
+network-addresses site action='show' *args:
+    @PYENV_VERSION={{quote(trim(read(repo_root / ".python-version")))}} pyenv exec python -B network-infra/unifi-mcp/addresses.py "$@"
 
 # Check the selected registration's credential lookup and pinned tool list offline.
 [group: 'network']

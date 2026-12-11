@@ -168,12 +168,11 @@ needed() {
   fi
 }
 
-preview() (
-  cd "$CONFIG_DIR"
-  local core_version staging check_status machine endpoint
-  local -a runtime=()
+select_local_core_runtime() {
+  local machine endpoint
+  CORE_RUNTIME=()
   if [[ -n "${DOCKER_HOST+x}${DOCKER_CONTEXT+x}${CONTAINER_HOST+x}${CONTAINER_CONNECTION+x}" ]]; then
-    echo "Unset container endpoint overrides to preview on a local engine." >&2
+    echo "Unset container endpoint overrides to validate on a local engine." >&2
     return 1
   fi
 
@@ -181,7 +180,7 @@ preview() (
     case "$(uname -s)" in
       Linux)
         if [[ "$(podman --remote=false info --format '{{.Host.ServiceIsRemote}}' 2>/dev/null)" == false ]]; then
-          runtime=(podman --remote=false)
+          CORE_RUNTIME=(podman --remote=false)
         fi
         ;;
       Darwin)
@@ -190,23 +189,27 @@ preview() (
         if machine="$(podman machine info --format '{{.Host.CurrentMachine}}' 2>/dev/null)" &&
            endpoint="$(podman machine inspect --format '{{if eq .State "running"}}{{.ConnectionInfo.PodmanSocket.Path}}{{end}}' -- "$machine" 2>/dev/null)" &&
            [[ "$endpoint" == /* && -S "$endpoint" ]]; then
-          runtime=(podman --url "unix://$endpoint")
+          CORE_RUNTIME=(podman --url "unix://$endpoint")
         fi
         ;;
     esac
   fi
-  if [[ ${#runtime[@]} -eq 0 ]] && command -v docker >/dev/null &&
+  if [[ ${#CORE_RUNTIME[@]} -eq 0 ]] && command -v docker >/dev/null &&
      endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}' 2>/dev/null)" &&
      [[ "$endpoint" == unix:///* && -S "${endpoint#unix://}" ]]; then
-    runtime=(docker --host "$endpoint")
+    CORE_RUNTIME=(docker --host "$endpoint")
   fi
-  if [[ ${#runtime[@]} -eq 0 ]]; then
+  if [[ ${#CORE_RUNTIME[@]} -eq 0 ]]; then
     echo "Start a local Podman engine or select a Docker context with a local Unix socket." >&2
     return 1
   fi
+}
 
-  if ! core_version="$(ssh "${HA_SSH_ARGS[@]}" "$REMOTE" 'ha core info --raw-json' |
-    python3 -c 'import json, sys; print(json.load(sys.stdin)["data"]["version"])')"; then
+installed_core_version() {
+  local core_info core_version
+  if ! core_info="$(ssh "${HA_SSH_ARGS[@]}" "$REMOTE" 'ha core info --raw-json')" ||
+     ! core_version="$(printf '%s\n' "$core_info" |
+       python3 -c 'import json, sys; print(json.load(sys.stdin)["data"]["version"])' 2>/dev/null)"; then
     echo "Could not read the installed Newark Core version." >&2
     return 1
   fi
@@ -214,29 +217,21 @@ preview() (
     echo "The installed Core version does not identify a supported release image." >&2
     return 1
   fi
+  printf '%s\n' "$core_version"
+}
 
-  generate
-  umask 077
-  staging="$(mktemp -d "${TMPDIR:-/tmp}/smarthome-config-preview.XXXXXX")"
-  trap 'rm -rf -- "$staging"' EXIT
-  trap 'exit 130' INT
-  trap 'exit 143' TERM
-  mkdir "$staging/candidate" "$staging/config"
-  rsync_config -a . "$staging/candidate/"
-
-  echo "Changes against Newark /config (dry run):"
-  rsync_config -a --dry-run --itemize-changes --checksum --delete \
-    -e "$HA_RSYNC_SHELL" "$staging/candidate/" "$REMOTE:/config/"
-
+validate_candidate() {
+  local staging="$1" core_version="$2" check_status
+  mkdir "$staging/config" || return
   rsync -rt --prune-empty-dirs "${PREVIEW_INPUT_FILTERS[@]}" \
-    -e "$HA_RSYNC_SHELL" "$REMOTE:/config/" "$staging/config/"
-  rsync -a "$staging/candidate/" "$staging/config/"
+    -e "$HA_RSYNC_SHELL" "$REMOTE:/config/" "$staging/config/" || return
+  tar -xf "$staging/candidate.tar" -C "$staging/config" || return
   # The owner-only parent protects the staged copy. The read-only
   # bind is readable under either rootful or rootless UID mappings.
-  chmod -R a+rX "$staging/config"
+  chmod -R a+rX "$staging/config" || return
 
   echo "Checking the candidate with isolated Core $core_version..."
-  if "${runtime[@]}" run --rm --network none --cap-drop ALL \
+  if "${CORE_RUNTIME[@]}" run --rm --network none --cap-drop ALL \
     --security-opt no-new-privileges --log-driver none \
     --volume "$staging/config:/config:ro" --entrypoint python3 \
     "ghcr.io/home-assistant/home-assistant:$core_version" -c '
@@ -276,34 +271,76 @@ except (ValueError, KeyError, TypeError):
 sys.exit(f"Isolated Core configuration check failed (errors {errors}, warnings {warnings}).")
 ' "$staging/results.json" "$staging/check.stderr"
   fi
-)
+}
 
-apply_config() {
-  cd "$CONFIG_DIR"
-  local staging transaction_args
-  staging="$(run_metric "config.prepare_staging" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" \
-    'umask 077; stage=$(mktemp -d /tmp/smarthome-newark-staging.XXXXXXXX) &&
-     mkdir "$stage/candidate" && printf "%s\n" "$stage"')"
-  if [[ ! "$staging" =~ ^/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}$ ]]; then
+activate_candidate() {
+  local archive="$1" core_version="$2" digest="$3"
+  local remote_stage transaction_args
+  remote_stage="$(run_metric "config.prepare_staging" ssh "${HA_SSH_ARGS[@]}" "$REMOTE" \
+    'umask 077; mktemp -d /tmp/smarthome-newark-staging.XXXXXXXX')"
+  if [[ ! "$remote_stage" =~ ^/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}$ ]]; then
     echo 'Newark did not return a valid private staging path.' >&2
     return 1
   fi
   if ! run_metric "config.upload_staging" \
-    rsync_config -a -e "${HA_RSYNC_SHELL}" . "${REMOTE}:$staging/candidate/"; then
-    printf 'Newark upload failed before activation. Inspect private staging at %s.\n' "$staging" >&2
+    rsync -a -e "$HA_RSYNC_SHELL" "$archive" "$REMOTE:$remote_stage/candidate.tar"; then
+    printf 'Newark upload failed before activation. Inspect private staging at %s.\n' "$remote_stage" >&2
     return 1
   fi
-  printf -v transaction_args '%q ' "$staging" "${RSYNC_PROTECT_FILTERS[@]}" \
+  printf -v transaction_args '%q ' "$remote_stage" "$core_version" "$digest" "${RSYNC_PROTECT_FILTERS[@]}" \
     "${RSYNC_HIDE_FILTERS[@]}" "${LOCAL_REPO_EXCLUDES[@]}" "${DEPLOY_FILTERS[@]}"
   run_metric "config.activate" \
     ssh "${HA_SSH_ARGS[@]}" "$REMOTE" "bash -s -- $transaction_args" \
     < "${CONFIG_DIR}/../tools/sites/newark-activate-remote.sh"
 }
 
+candidate_operation() (
+  cd "$CONFIG_DIR"
+  local mode="$1" candidate_workspace core_version digest
+  select_local_core_runtime
+  core_version="$(installed_core_version)"
+  if [[ "$mode" == preview ]]; then
+    generate
+  fi
+  umask 077
+  candidate_workspace="$(mktemp -d "${TMPDIR:-/tmp}/smarthome-config-$mode.XXXXXX")"
+  trap 'rm -rf -- "$candidate_workspace"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  mkdir "$candidate_workspace/candidate"
+  rsync_config -a . "$candidate_workspace/candidate/"
+  # Freeze the filtered files once. The checker and the remote transaction
+  # both unpack this archive, including any dereferenced workstation files.
+  python3 -c '
+import sys
+import tarfile
+
+with tarfile.open(sys.argv[2], "w", format=tarfile.GNU_FORMAT) as archive:
+    archive.add(sys.argv[1], arcname=".")
+' "$candidate_workspace/candidate" "$candidate_workspace/candidate.tar"
+
+  if [[ "$mode" == preview ]]; then
+    echo "Changes against Newark /config (dry run):"
+    rsync_config -a --dry-run --itemize-changes --checksum --delete \
+      -e "$HA_RSYNC_SHELL" "$candidate_workspace/candidate/" "$REMOTE:/config/"
+    validate_candidate "$candidate_workspace" "$core_version"
+  else
+    digest="$(python3 -c '
+import hashlib
+import sys
+
+with open(sys.argv[1], "rb") as archive:
+    print(hashlib.file_digest(archive, "sha256").hexdigest())
+' "$candidate_workspace/candidate.tar")"
+    run_metric "config.validate" validate_candidate "$candidate_workspace" "$core_version"
+    activate_candidate "$candidate_workspace/candidate.tar" "$core_version" "$digest"
+  fi
+)
+
 deploy() {
   precheck
   if [ "$(needed)" = "true" ]; then
-    apply_config
+    candidate_operation apply
   else
     echo "Home Assistant configs unchanged; skipping config deploy and restart."
   fi
@@ -333,8 +370,7 @@ main() {
   case "${1:-}" in
     precheck) precheck ;;
     needed) needed ;;
-    preview) preview ;;
-    apply) apply_config ;;
+    preview|apply) candidate_operation "$1" ;;
     deploy) deploy ;;
   esac
 }

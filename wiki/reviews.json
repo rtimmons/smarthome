@@ -25,18 +25,18 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "b01a1645c223c045dd298c84660f0354303774b8b3c2e43320247a95db377e50",
-    "reason": "Document the Newark configuration transaction and the separate daily archive and weekly QTS health checks.",
+    "fingerprint": "8b340910ccea5f71a770bd3f1db86c040e8cf7e95076da0cfab465fe87f1158f",
+    "reason": "Bind Newark activation to the matching Core and checked archive, document testable backup gates, and add the opt-in NAS health package with checkout recovery.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
-    "fingerprint": "633911fc04331c1dbb9e2ccf374ea52f1b5e63af390baf6f2ca1101477f8a276",
-    "reason": "Review the NAS backup Compose health command. It now checks native QTS export freshness as well as the daily archive.",
+    "fingerprint": "48361cc7e731f2cda75cece97dedb9fad72b5231dc0c03c1fae34f2cf7455976",
+    "reason": "Link scheduled NAS settings archive and QTS export health to the private Home Assistant notification panel via the Usenet backup module.",
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "16af96919f0821d655e5e392de8dea0f4f3f02a8536560af57c21431002b1fad",
-    "reason": "Document the pinned Authelia OTP response signatures and the metadata-only Safari recovery procedure following the December Forgejo sign-in incident.",
+    "fingerprint": "dc4108a8a74f0ffad84df9771e5f8dde2edbd4a61e13c8307800597af90d1a90",
+    "reason": "Document dated Newark and Lehigh IPv4 reservations and recovery cabling with offline lookup, private observation checks, and explicit on-site unknowns.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

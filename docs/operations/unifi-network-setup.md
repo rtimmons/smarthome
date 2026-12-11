@@ -113,6 +113,81 @@ Max automatic backups are enabled; maintain verified encrypted off-device
 exports. Use the supported UI for administrator/MFA/recovery and update-policy
 reviews; old Cloud Key database flags do not establish the Max's current policy.
 
+## Offline Address and Gateway Recovery
+
+Keep a local checkout with the pinned Python runtime before a gateway, DNS or
+Site Magic outage. The address lookup reads the checkout and, for `check`, a
+saved private observation. Each command requires the site name because both
+UniFi consoles use the local site ID `default`.
+
+```sh
+just --no-dotenv network-addresses newark
+just --no-dotenv network-addresses newark lookup 192.168.1.118
+just --no-dotenv network-addresses lehigh lookup 192.168.8.137
+just --no-dotenv network-addresses lehigh show
+just --no-dotenv network-addresses newark check
+```
+
+The report derives the site prefixes, gateway addresses and Home Assistant
+addresses from `sites/registry.json`. It derives the NAS address from the
+[DNS policy](home-dns.md#configuration-ownership). The remaining ranges,
+infrastructure roles, cables and dated records live in
+`network-infra/unifi-mcp/address-plan.json`.
+For replacement, use the verified end-to-end path where documented. Trace and
+label any unknown gateway jack or ISP handoff on-site before moving a cable.
+
+On December 11, 2026, at 2:16 p.m. Eastern, read-only Lehigh UniFi inventory
+matched the registered `192.168.8.1` controller and `192.168.8.0/24` Default
+LAN. The VLAN read showed DHCP enabled from `192.168.8.6` through
+`192.168.8.254`. The reservation read did not list the registered Home
+Assistant endpoint at `192.168.8.137`. Its assignment method remains unknown.
+The WAN connection read did not identify the physical ISP handoff. The wired
+Home Assistant connection to gateway LAN port 2 was verified on December 6.
+[Lehigh commissioning record](sites-validation.md#macbook-follow-up-december-6-2026).
+
+### Compare saved reservations
+
+Start on the selected controller with `get_site_inventory` and confirm the
+registered host and Default IPv4 LAN before reading `list_dhcp_reservations`,
+or confirm the physical console and network in the UniFi UI. Use the
+[UniFi read workflow](../../network-infra/unifi-mcp/README.md#inventory-for-iot-planning).
+Save an observation in that site's external `inventory/address-observations.json`
+under `~/.local/share/smarthome/tree/sites/<site>/`. A different file may be
+selected with `check --observations /absolute/path/to/observation.json`. Keep
+capture payloads, client names and device identifiers in that same private
+inventory. Restrict access to the saved observation, for example with mode
+`0600`.
+
+Record the UTC date, controller details and method in this format. Use the
+role alias shown by `show` only after matching the device against private
+identity evidence. Use JSON `null` for other or unmapped devices and keep their
+address rows so the checker can detect a duplicate. Set `complete` to `true`
+after verifying the full fixed-IP reservation list. The example covers one
+reservation.
+
+```json
+{
+  "schema": 1,
+  "site": "newark",
+  "controller_host": "192.168.1.1",
+  "controller_site_id": "default",
+  "default_lan": "192.168.1.0/24",
+  "observed_on": "YYYY-MM-DD",
+  "source": "unifi-mcp",
+  "complete": false,
+  "reservations": [{"role": "3d-printer", "address": "192.168.1.118"}]
+}
+```
+
+Use `unifi-console` for a console observation. The check reports sources and
+age against the recorded plan. UniFi reservations can use valid host
+addresses inside or outside the dynamic range, as the Newark printer and
+thermostat demonstrate. A lookup with an unknown owner leaves allocation
+unverified. For `check`, exit status `0` means a complete observation matches
+within the recorded scope, `1` indicates a conflict, and `2` indicates
+partial coverage or an unavailable or invalid input. Confirm the newest
+site-verified evidence before changing an allocation.
+
 ## Intended Radio Plan
 
 | AP | Band | Channel | Width | Power mode | Reasoning |

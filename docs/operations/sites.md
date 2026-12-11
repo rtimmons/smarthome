@@ -121,7 +121,7 @@ workflows and deployment previews keep the Newark default.
 | Prepare a fresh checkout | `just checkout-prepare` recreates controller links and checks private modules before deployment. | The package driver uses tracked cabin sources and the cabin's external backup and identity paths. |
 | Fetch configuration | `just fetch-config` uses the dedicated Newark key and preserves generated and private inputs. | The package preview reads the live bootstrap and managed package over the cabin's dedicated SSH connection. |
 | Preview and validate | `just deploy-dry-run` previews the add-on plan. `just -f new-hass-configs/Justfile check` compares generated config and validates it in isolated matching Core. | `SITE=lehigh just deploy-dry-run-verbose` shows the package candidate. `SITE=lehigh just lehigh-deploy-validate` authenticates a protected backup and validates the candidate in matching Core. |
-| Apply | `SITE=newark just deploy` runs the Newark add-on and config prechecks, activates config changes under a recovery lock, and publishes the wiki after success. | `SITE=lehigh just deploy` applies the approved package and its managed include after a protected backup has been validated. Add-on arguments and force deployment are refused. |
+| Apply | `SITE=newark just deploy` runs the Newark add-on and config prechecks. It validates the config candidate in matching Core, activates it under a recovery lock, and publishes the wiki after success. | `SITE=lehigh just deploy` applies the approved package and its managed include after a protected backup has been validated. Add-on arguments and force deployment are refused. |
 
 Talos, config fetch and reconciliation, Z-Wave, area and catalog tools,
 HomeKit reconciliation, NAS and DNS tools, and private modules require Newark.
@@ -133,8 +133,17 @@ matching-Core validation. The standard deploy skips the Home Assistant
 config phase when it finds no changes. The config activation and add-on
 deployment are separate phases.
 
-The config phase uploads to a private staging directory on Newark. It
-locks the configuration directory, requires a healthy baseline, and saves
+Every config activation, including `deploy-apply` and force deploy, freezes
+the prepared files into a private candidate archive. Local Podman or Docker
+runs the installed Newark Core version with networking disabled and the
+candidate mounted read-only alongside the live inputs needed by the checker.
+Validation happens before upload. A Core upgrade or a changed upload
+aborts activation before any managed files are written. Run the command
+again to validate a fresh candidate.
+
+The config phase uploads the checked archive to a private staging directory
+on Newark. Under the configuration lock it requires a healthy baseline,
+verifies the archive's SHA-256 and the installed Core version, and saves
 the selected configuration files under
 `/config/.recovery-newark-deploy.*/previous/`. The live file selection
 covers the same YAML, JSON, shell files and light profiles used in the

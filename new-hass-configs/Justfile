@@ -57,6 +57,15 @@ test: config-generator-install
 	bash sync-tools/test-zwave-device-configs.sh
 	cd config-generator && npm test
 
+# Run the NAS backup notification contract inside an already cached HA Core image.
+test-nas-backup-health image:
+	podman run --rm --pull never --network none \
+	  -v "$PWD/../usenet-infra/scripts/nas-backup-health.py:/source/nas-backup-health.py:ro" \
+	  -v "$PWD/../usenet-infra/scripts/scheduled-backup.py:/source/scheduled-backup.py:ro" \
+	  -v "$PWD/optional-packages/nas_backup_health.yaml.in:/source/nas_backup_health.yaml:ro" \
+	  -v "$PWD/sync-tools/test-nas-backup-health.py:/source/test-nas-backup-health.py:ro" \
+	  --entrypoint python {{quote(image)}} -B /source/test-nas-backup-health.py
+
 # Diagnose Z-Wave scene slowness and generate a ramp-normalization plan
 zwave-diagnose *args="": preflight config-generator-install
 	cd config-generator && npm run build && node dist/cli/zwave-scenes.js diagnose {{args}}
@@ -196,7 +205,7 @@ deploy-precheck: site-newark
 deploy-needed: site-newark
 	@sync-tools/deploy-config.sh needed
 
-# Apply the already-reviewed config to Home Assistant and restart.
+# Validate the prepared config in matching Core, then apply it and restart.
 [group: 'deploy']
 deploy-apply: site-newark
 	@sync-tools/deploy-config.sh apply

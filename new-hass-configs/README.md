@@ -83,7 +83,7 @@ new-hass-configs/
 
 - The dedicated Newark SSH key for `root@hass.home.arpa` on port 22
 - `just` and the pinned Node.js runtime from workspace setup
-- Local Podman or Docker for `just check`, with a running Podman machine on macOS or a Docker context using a local Unix socket
+- Local Podman or Docker for `just check` and config activation, with a running Podman machine on macOS or a Docker context using a local Unix socket
 
 ### Basic Commands
 
@@ -119,7 +119,7 @@ From a prepared checkout, run `just -f new-hass-configs/Justfile check` from the
 
 The preview regenerates the same local files used for deployment and reports file changes against live `/config` by checksum. Dedicated SSH reads the installed Core version and the live inputs the checker needs, including `secrets.yaml`, configuration registries, custom components, and preserved blueprint templates. It overlays the generated candidate on a private temporary directory and runs Home Assistant's configuration checker in a matching local Core container with networking disabled and the staged configuration mounted read-only. Run the preview with container endpoint override variables unset.
 
-Configuration errors and warnings fail the preview. The command summarizes validation failures and removes the temporary files, since detailed checker output can include configuration values. An unavailable runtime or a failed transfer also fails the preview. A successful preview covers configuration parsing and validation. Deployment remains a separate step. [Home Assistant configuration checker](https://www.home-assistant.io/docs/tools/check_config/)
+Configuration errors and warnings fail the preview. The command summarizes validation failures and removes the temporary files, since detailed checker output can include configuration values. An unavailable runtime or a failed transfer also fails the preview. Deployment validates its own snapshot of the managed files again before uploading it to Newark. [Home Assistant configuration checker](https://www.home-assistant.io/docs/tools/check_config/) · [Newark deployment and recovery](../docs/operations/sites.md#newark-configuration-activation-and-recovery)
 
 ---
 

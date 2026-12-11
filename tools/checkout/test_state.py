@@ -183,6 +183,67 @@ class StateTests(unittest.TestCase):
         s.prepare(self.state,self.repo)
         self.assertEqual((config/'automations.yaml').read_bytes(),content)
 
+    def test_nas_health_opt_in_survives_clean_and_enters_only_the_enabled_candidate(self):
+        package = self.repo / s.NAS_HEALTH_PACKAGE
+        template = self.repo / s.NAS_HEALTH_TEMPLATE
+        package.parent.mkdir(parents=True)
+        template.parent.mkdir()
+        content = 'fixture: !secret nas_backup_health_webhook_id\n'
+        template.write_text(content)
+        (package.parent / 'existing.yaml').write_text('fixture: !secret existing_key\n')
+        subprocess.run(['git', '-C', str(self.repo), 'add', 'new-hass-configs'], check=True)
+        self.migrate()
+        destination = self.base / 'uploaded'
+        destination.mkdir()
+        deploy = Path(__file__).resolve().parents[2] / 'new-hass-configs/sync-tools/deploy-config.sh'
+
+        def upload():
+            subprocess.run(['bash', '-c', 'source "$1"; rsync_config -a --delete "$2/" "$3/"',
+                            'fixture', str(deploy), str(package.parent.parent), str(destination)], check=True)
+            self.assertFalse((destination / 'optional-packages').exists())
+            self.assertTrue((destination / 'packages/existing.yaml').exists())
+            return destination / 'packages' / package.name
+
+        self.assertFalse(package.exists())
+        self.assertFalse(upload().exists())
+        s.prepare_nas_health_package(self.state, self.repo, enable=True)
+        marker = self.state / 'tree' / s.NAS_HEALTH_MARKER
+        self.assertTrue(marker.is_file())
+        manifest = s.load_manifest(self.state)
+        with mock.patch.object(s.time, 'strftime', return_value='20300101T000001Z'):
+            archive = s.backup(self.state, self.key, self.age, manifest['recipient'])
+        restored = self.base / 'restored-opt-in'
+        s.restore(archive, self.key, restored, self.age)
+        self.assertTrue((restored / 'tree' / s.NAS_HEALTH_MARKER).is_file())
+        self.assertFalse((restored / 'tree' / s.NAS_HEALTH_PACKAGE).exists())
+        self.assertTrue(s.disposable(s.NAS_HEALTH_PACKAGE))
+        self.assertTrue(package.is_symlink())
+        self.assertEqual(upload().read_text(), content)
+        subprocess.run(['git', '-C', str(self.repo), 'clean', '-dfx'], check=True, capture_output=True)
+        self.assertFalse(package.is_symlink())
+        s.prepare(restored, self.repo)
+        self.assertEqual(upload().read_text(), content)
+        subprocess.run(['git', '-C', str(self.repo), 'clean', '-dfx'], check=True, capture_output=True)
+        s.prepare(self.state, self.repo)
+        self.assertEqual(upload().read_text(), content)
+        marker.chmod(0o644)
+        with self.assertRaisesRegex(s.StateError, 'Unsafe NAS backup health opt-in marker'):
+            s.prepare(self.state, self.repo)
+        marker.chmod(0o600)
+        s.prepare_nas_health_package(self.state, self.repo, enable=False)
+        s.prepare(self.state, self.repo)
+        self.assertFalse(marker.exists())
+        self.assertFalse(upload().exists())
+        package.write_text('unexpected local file')
+        with self.assertRaisesRegex(s.StateError, 'Conflicting NAS backup health package'):
+            s.prepare(self.state, self.repo)
+        self.assertEqual(package.read_text(), 'unexpected local file')
+        package.unlink()
+        package.symlink_to('/missing/unrelated.yaml')
+        with self.assertRaisesRegex(s.StateError, 'Conflicting NAS backup health package'):
+            s.prepare(self.state, self.repo)
+        self.assertEqual(package.readlink(), Path('/missing/unrelated.yaml'))
+
     def test_config_upload_copies_contents_and_excludes_external_private_dirs(self):
         source=self.base/'upload';source.mkdir()
         private=self.base/'private-inputs';private.mkdir()

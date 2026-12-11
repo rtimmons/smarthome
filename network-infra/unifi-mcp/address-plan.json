@@ -1,0 +1,51 @@
+{
+  "sources": {
+    "newark-networks": ["docs/operations/unifi-network-setup.md#routed-networks-and-services", "2026-10-22"],
+    "newark-reservations": ["docs/operations/unifi-network-setup.md#infrastructure-address-inventory", "2026-10-22"],
+    "newark-topology": ["docs/operations/unifi-network-setup.md#current-topology", "2026-10-22"],
+    "newark-ap-move": ["docs/operations/unifi-network-setup.md#current-topology", "2026-11-23"],
+    "lehigh-lan": ["docs/operations/unifi-network-setup.md#offline-address-and-gateway-recovery", "2026-12-11"],
+    "lehigh-ha": ["docs/operations/sites-validation.md#macbook-follow-up-december-6-2026", "2026-12-06"]
+  },
+  "sites": {
+    "newark": {
+      "console": "300 Newark Cloud Gateway Max",
+      "networks": [
+        {"name": "Default", "pool": ["192.168.1.20", "192.168.1.254"], "source": "newark-networks"},
+        {"name": "sintheta-printer", "vlan": 3, "cidr": "192.168.6.0/24", "gateway": "192.168.6.1", "pool": ["192.168.6.6", "192.168.6.254"], "source": "newark-networks"}
+      ],
+      "assignments": [
+        {"role": "home-assistant", "name": "Home Assistant and primary AdGuard", "address_from": "ha_address", "reserved": true, "source": "newark-reservations"},
+        {"role": "nas", "name": "QNAP NAS, static wiki and secondary AdGuard", "address_from": "wiki_address", "reserved": true, "source": "newark-reservations"},
+        {"role": "canon-printer", "name": "Canon printer/scanner", "address": "192.168.1.150", "reserved": true, "source": "newark-reservations"},
+        {"role": "label-printer", "name": "Brother label printer", "address": "192.168.1.192", "reserved": true, "source": "newark-reservations"},
+        {"role": "former-led-grid", "name": "Former LED grid host", "address": "192.168.1.98", "reserved": true, "source": "newark-reservations"},
+        {"role": "3d-printer", "name": "Prusa 3D printer", "address": "192.168.1.118", "reserved": true, "source": "newark-reservations"},
+        {"role": "thermostat", "name": "Nest thermostat", "address": "192.168.1.19", "reserved": true, "source": "newark-reservations"},
+        {"role": "core-switch", "name": "Core PoE switch", "address": "192.168.1.158", "source": "newark-topology"},
+        {"role": "main-ap", "name": "Main AP", "address": "192.168.1.67", "source": "newark-topology"},
+        {"role": "bedroom-ap", "name": "Bedroom-wing AP", "address": "192.168.1.128", "source": "newark-topology"}
+      ],
+      "uplinks": [
+        {"link": "WAN", "detail": "FiOS ONT to gateway WAN1 (DHCP)", "source": "newark-topology"},
+        {"link": "LAN", "detail": "Core switch port 23 to gateway LAN", "source": "newark-topology"},
+        {"link": "Gateway-side LAN jack number", "detail": "Trace the switch cable and label the gateway jack on-site"},
+        {"link": "Main AP", "detail": "Core switch port 21", "source": "newark-ap-move"},
+        {"link": "Bedroom-wing AP", "detail": "Core switch port 10", "source": "newark-topology"}
+      ]
+    },
+    "lehigh": {
+      "console": "2117 Lehigh UDM (Dream Router)",
+      "networks": [
+        {"name": "Default", "pool": ["192.168.8.6", "192.168.8.254"], "source": "lehigh-lan"}
+      ],
+      "assignments": [
+        {"role": "home-assistant", "name": "Home Assistant", "address_from": "ha_address", "source": "lehigh-ha", "reservation_absent_source": "lehigh-lan"}
+      ],
+      "uplinks": [
+        {"link": "WAN", "detail": "Trace the ISP handoff to the gateway and verify WAN settings on-site"},
+        {"link": "Gateway LAN port 2", "detail": "Wired Home Assistant host", "source": "lehigh-ha"}
+      ]
+    }
+  }
+}

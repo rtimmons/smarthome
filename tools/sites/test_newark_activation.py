@@ -17,6 +17,8 @@ SECRET = "fixture-secret-must-not-be-printed"
 BEFORE = "old configuration\n"
 AFTER = "new configuration\n"
 HOST = "root@hass.home.arpa"
+REMOTE_CONFIG = f"{HOST}:/config/"
+RELEASE = "2026.12.1"
 STAGE = r"/tmp/smarthome-newark-staging\.[a-zA-Z0-9]{8}"
 
 
@@ -32,16 +34,21 @@ def fixture_tool(tool, args):
         assert args[-2] == HOST
         assert args[args.index("-i") + 1] == os.environ["ACTIVATION_FIXTURE_KEY"]
         command = args[-1]
+        if command == "ha core info --raw-json":
+            print(json.dumps({"data": {"version": RELEASE}}))
+            return
         if command.startswith("umask 077;"):
             stage = Path(subprocess.check_output(["mktemp", "-d",
                          "/tmp/smarthome-newark-staging.XXXXXXXX"], text=True).strip())
             (base / "stage").write_text(str(stage))
-            (stage / "candidate").mkdir()
             print(stage)
             return
         executable, read_stdin, separator, stage, *filters = shlex.split(command)
         assert (executable, read_stdin, separator) == ("bash", "-s", "--")
         assert stage == (base / "stage").read_text()
+        if mode == "altered-upload":
+            with (Path(stage) / "candidate.tar").open("ab") as stream:
+                stream.write(b"candidate modified after validation")
         script = sys.stdin.read().replace("config=/config\n", f"config={shlex.quote(str(live))}\n")
         sys.exit(subprocess.run(["bash", "-s", "--", stage, *filters], input=script, text=True).returncode)
 
@@ -50,10 +57,18 @@ def fixture_tool(tool, args):
             shell = args.index("-e")
             del args[shell:shell + 2]
             source, destination = [i for i, option in enumerate(args) if not option.startswith("-")]
-            target = args[destination].removeprefix(f"{HOST}:")
-            assert re.fullmatch(STAGE + r"/candidate/", target)
-            assert args[source] == "."
-            args[destination] = target
+            if args[source] == REMOTE_CONFIG:
+                args[source] = str(live) + "/"
+                assert Path(args[destination]).parent.parent == base / "tmp"
+            else:
+                target = args[destination].removeprefix(f"{HOST}:")
+                assert re.fullmatch(STAGE + r"/candidate.tar", target)
+                assert Path(args[source]).name == "candidate.tar"
+                args[destination] = target
+            syncing = restoring = False
+        elif "." in args:
+            source, destination = [arg for arg in args if not arg.startswith("-")]
+            assert source == "." and Path(destination).name == "candidate"
             syncing = restoring = False
         else:
             stage_root = (base / "stage").read_text()
@@ -75,6 +90,32 @@ def fixture_tool(tool, args):
         subprocess.run([real_rsync, *args], check=True, env={**os.environ, "PATH": rsync_path})
         return
 
+    if tool == "podman":
+        assert args[0] == "--remote=false"
+        if args[1] == "info":
+            print("false")
+            return
+        assert args[1] == "run"
+        assert args[args.index("--network") + 1] == "none"
+        assert f"ghcr.io/home-assistant/home-assistant:{RELEASE}" in args
+        path, destination, access = args[args.index("--volume") + 1].rsplit(":", 2)
+        assert (destination, access) == ("/config", "ro")
+        checked = Path(path)
+        assert (checked / "configuration.yaml").read_text() == AFTER
+        assert (checked / "new-on-deploy.yaml").is_file()
+        assert (checked / "automations.yaml").read_text() == "synthetic external file\n"
+        assert (checked / "secrets.yaml").read_text() == SECRET
+        assert (checked / "custom_components/manifest.json").read_text() == "installed manifest\n"
+        assert not (checked / "gone-on-deploy.yaml").exists()
+        assert not (checked / ".storage/auth").exists()
+        if mode == "invalid-candidate":
+            print(json.dumps({"total_errors": 1, "total_warnings": 0, "errors": SECRET}))
+            print(SECRET, file=sys.stderr)
+            sys.exit(1)
+        if mode == "checkout-edited-during-check":
+            (base / "checkout/new-hass-configs/configuration.yaml").write_text("unchecked edit\n")
+        return
+
     if tool == "flock":
         assert args == ["-n", "9"]
         fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -83,7 +124,8 @@ def fixture_tool(tool, args):
     if tool == "ha":
         assert args[0] == "core"
         if args[1] == "info":
-            print('{"data":{"port":8123}}')
+            version = "2026.12.2" if mode == "core-updated" else RELEASE
+            print(json.dumps({"data": {"port": 8123, "version": version}}))
         elif args[1] == "stats":
             print('{"result":"ok"}')
         else:
@@ -123,18 +165,23 @@ class NewarkActivationTests(EntrypointFixture):
         (self.live / "custom_components/manifest.json").write_text("installed manifest\n")
         (self.config / "configuration.yaml").write_text(AFTER)
         (self.config / "new-on-deploy.yaml").write_text("candidate file\n")
+        external_file = self.state / "automations.yaml"
+        external_file.write_text("synthetic external file\n")
+        (self.config / "automations.yaml").symlink_to(external_file)
         (self.config / "secrets.yaml").write_text("ignored workstation version\n")
         (self.config / "custom_components").mkdir()
         (self.config / "custom_components/manifest.json").write_text("ignored workstation version\n")
-        for tool in ("ssh", "rsync", "flock", "ha", "curl"):
+        for tool in ("ssh", "rsync", "flock", "ha", "curl", "podman"):
             self.write_executable(self.bin / tool, "exec " + shlex.join([
                 sys.executable, "-B", str(Path(__file__).resolve()), "--fixture-tool", tool,
             ]) + ' "$@"\n')
         self.write_executable(self.bin / "sleep", "exit 0\n")
-        jq = shutil.which("jq")
-        if not jq:
-            self.skipTest("jq is required to exercise the remote health check")
-        (self.bin / "jq").symlink_to(jq)
+        self.write_executable(self.bin / "uname", "printf '%s\\n' Linux\n")
+        for tool in ("jq", "sha256sum"):
+            executable = shutil.which(tool)
+            if not executable:
+                self.skipTest(f"{tool} is required to exercise the remote transaction")
+            (self.bin / tool).symlink_to(executable)
         self.env.update(SMARTHOME_WIKI_DEPLOY_ACTIVE="1",
                         ACTIVATION_FIXTURE_KEY=str(self.identity),
                         ACTIVATION_FIXTURE_RSYNC=shutil.which("rsync"))
@@ -142,9 +189,12 @@ class NewarkActivationTests(EntrypointFixture):
     def apply(self, mode="success"):
         result = self.run_command(self.just_command("deploy-apply", child=True),
                                   env={"ACTIVATION_FIXTURE_MODE": mode})
-        stage = Path((self.base / "stage").read_text())
-        self.addCleanup(shutil.rmtree, stage, ignore_errors=True)
-        self.assertFalse(stage.exists(), result.stdout + result.stderr)
+        stage_receipt = self.base / "stage"
+        if stage_receipt.exists():
+            stage = Path(stage_receipt.read_text())
+            self.addCleanup(shutil.rmtree, stage, ignore_errors=True)
+            self.assertFalse(stage.exists(), result.stdout + result.stderr)
+        self.assertEqual(list(self.tmp.glob("smarthome-config-apply.*")), [])
         self.assertEqual((self.live / "secrets.yaml").read_text(), SECRET)
         self.assertEqual((self.live / ".storage/auth").read_text(), SECRET)
         self.assertEqual((self.live / "custom_components/manifest.json").read_text(), "installed manifest\n")
@@ -171,9 +221,48 @@ class NewarkActivationTests(EntrypointFixture):
         self.assertIn("post-restart health passed", result.stdout)
         self.assertEqual((self.live / "configuration.yaml").read_text(), AFTER)
         self.assertTrue((self.live / "new-on-deploy.yaml").is_file())
+        self.assertFalse((self.live / "automations.yaml").is_symlink())
+        self.assertEqual((self.live / "automations.yaml").read_text(), "synthetic external file\n")
         self.assertFalse((self.live / "gone-on-deploy.yaml").exists())
         self.assertEqual(list(self.live.glob(".recovery-newark-deploy.*")), [])
         self.assertEqual(self.restart_count(), 1)
+
+    def test_validation_failure_stops_before_remote_staging(self):
+        result = self.apply("invalid-candidate")
+        self.assertIn("errors 1, warnings 0", result.stderr)
+        self.assertIn("config.validate", result.stderr)
+        self.assertFalse((self.base / "stage").exists())
+        self.assert_untouched(result)
+
+    def test_checkout_edits_during_validation_do_not_change_the_deployment(self):
+        result = self.apply("checkout-edited-during-check")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.config / "configuration.yaml").read_text(), "unchecked edit\n")
+        self.assertEqual((self.live / "configuration.yaml").read_text(), AFTER)
+        events = self.records(self.events)
+        validation = next(i for i, event in enumerate(events)
+                          if event["tool"] == "podman" and "run" in event["args"])
+        staging = next(i for i, event in enumerate(events)
+                       if event["tool"] == "ssh" and event["args"][-1].startswith("umask 077;"))
+        self.assertLess(validation, staging)
+
+    def test_modified_upload_is_refused_before_writing_config(self):
+        result = self.apply("altered-upload")
+        self.assertIn("Uploaded candidate differs from the validated archive", result.stderr)
+        self.assert_untouched(result)
+
+    def test_core_update_is_refused_before_writing_config(self):
+        result = self.apply("core-updated")
+        self.assertIn("Installed Core version changed after candidate validation", result.stderr)
+        self.assert_untouched(result)
+
+    def assert_untouched(self, result):
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), BEFORE)
+        self.assertTrue((self.live / "gone-on-deploy.yaml").is_file())
+        self.assertFalse((self.live / "new-on-deploy.yaml").exists())
+        self.assertEqual(list(self.live.glob(".recovery-newark-deploy.*")), [])
+        self.assertEqual(self.restart_count(), 0)
 
     def test_partial_sync_is_rolled_back_without_restarting(self):
         self.assert_restored(self.apply("partial-sync"), "Could not sync the candidate", 0)

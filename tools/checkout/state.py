@@ -31,7 +31,10 @@ CACHE_PREFIXES = ('build/nvm/', 'build/wiki/venv/', 'build/wiki/uv-cache/',
                   'talos/build/', 'new-hass-configs/generated/',
                   'new-hass-configs/config-generator/dist/', 'sonos-api/dist/',
                   'snapshot-service/dist/', 'tinyurl-service/dist/')
-GENERATED = {'build/wiki/model.json', 'new-hass-configs/scripts.yaml', 'new-hass-configs/scenes.yaml',
+NAS_HEALTH_PACKAGE = 'new-hass-configs/packages/nas_backup_health.yaml'
+NAS_HEALTH_TEMPLATE = 'new-hass-configs/optional-packages/nas_backup_health.yaml.in'
+NAS_HEALTH_MARKER = 'new-hass-configs/optional-packages/nas_backup_health.enabled'
+GENERATED = {NAS_HEALTH_PACKAGE, 'build/wiki/model.json', 'new-hass-configs/scripts.yaml', 'new-hass-configs/scenes.yaml',
              '.beads/redirect', '.beads.gate.lock', '.beads/dolt.gate.lock',
              '.beads/embeddeddolt.gate.lock'}
 
@@ -174,6 +177,46 @@ def load_manifest(state):
         raise StateError('Overlapping state roots.')
     return manifest
 
+def prepare_nas_health_package(state, repo, *, enable=None):
+    tree = state / 'tree'
+    marker_path = Path(NAS_HEALTH_MARKER)
+    if any((tree / parent).is_symlink() for parent in marker_path.parents):
+        raise StateError('Symlinked NAS backup health opt-in marker parent refused.')
+    marker = tree / marker_path
+    try:
+        metadata = marker.lstat()
+    except FileNotFoundError:
+        active = False
+    else:
+        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_size
+                or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) != 0o600):
+            raise StateError('Unsafe NAS backup health opt-in marker.')
+        active = True
+
+    package = repo / NAS_HEALTH_PACKAGE
+    template = repo / NAS_HEALTH_TEMPLATE
+    target = Path(os.path.relpath(template, package.parent))
+    linked = package.is_symlink() and package.readlink() == target
+    if not linked and (package.is_symlink() or package.exists()):
+        raise StateError('Conflicting NAS backup health package in the checkout.')
+    if any((repo / parent).is_symlink() for parent in package.relative_to(repo).parents):
+        raise StateError('Symlinked NAS backup health package parent refused.')
+    if enable is True or (enable is None and active):
+        if template.parent.is_symlink() or template.is_symlink() or not template.is_file():
+            raise StateError('NAS backup health package template is missing or unsafe.')
+        if not active:
+            private_dir(marker.parent)
+            marker.touch(mode=0o600, exist_ok=False)
+        if not linked:
+            package.parent.mkdir(parents=True, exist_ok=True)
+            package.symlink_to(target)
+    else:
+        if active:
+            marker.unlink()
+        if linked:
+            package.unlink()
+
+
 def prepare(state, repo=REPO):
     outside(state, repo)
     manifest = load_manifest(state)
@@ -192,6 +235,7 @@ def prepare(state, repo=REPO):
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.symlink_to(source, target_is_directory=source.is_dir())
+    prepare_nas_health_package(state, repo)
     print('External state linked; existing credentials preserved.', file=sys.stderr)
 
 def seal_archive(tree, envelope, destination, age, recipient):
@@ -399,7 +443,10 @@ def migrate(state, key):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['plan','migrate','prepare','backup','restore','status','promote-build-roots'])
+    parser.add_argument('action', choices=[
+        'plan', 'migrate', 'prepare', 'backup', 'restore', 'status', 'promote-build-roots',
+        'enable-nas-backup-health', 'disable-nas-backup-health',
+    ])
     parser.add_argument('--archive',type=Path);parser.add_argument('--destination',type=Path)
     args=parser.parse_args();os.umask(0o077)
     state=outside(STATE)
@@ -413,6 +460,12 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if args.action=='migrate':migrate(state,KEY)
         elif args.action=='prepare':prepare(state)
+        elif args.action in ('enable-nas-backup-health', 'disable-nas-backup-health'):
+            load_manifest(state)
+            enabled = args.action == 'enable-nas-backup-health'
+            prepare_nas_health_package(state, REPO, enable=enabled)
+            print('NAS backup health package enabled locally.' if enabled
+                  else 'NAS backup health package disabled locally.')
         elif args.action=='promote-build-roots':promote_build_roots(state)
         elif args.action=='backup':
             age,keygen=age_tools();check_key(KEY)

@@ -1,0 +1,74 @@
+# A dedicated LAN-only webhook accepts status codes and updates one panel item.
+input_text:
+  nas_backup_health_last_report:
+    name: NAS backup health last report
+    max: 64
+
+automation:
+  - id: nas_backup_health_receive
+    alias: NAS backup health receive
+    mode: queued
+    triggers:
+      - trigger: webhook
+        webhook_id: !secret nas_backup_health_webhook_id
+        allowed_methods: [POST]
+        local_only: true
+    conditions:
+      - condition: template
+        value_template: >-
+          {% set report = trigger.json | default(none) %}
+          {{ report is mapping
+             and (report.keys() | list | sort) == ['archive', 'observed_at', 'qts']
+             and report.observed_at is integer
+             and report.archive in ['ok', 'failed', 'stale', 'failed_stale', 'missing', 'unavailable']
+             and report.qts in ['ok', 'stale', 'missing', 'unavailable', 'unsafe', 'invalid_size', 'future'] }}
+    actions:
+      # Check ordering and the previous health inside the queue. Omit an initial
+      # value on the helper so it restores the last accepted report after restart.
+      - variables:
+          report: "{{ trigger.json }}"
+          previous: "{{ states('input_text.nas_backup_health_last_report').split('/') }}"
+          archive_issues:
+            ok: The daily settings archive is current.
+            failed: The daily settings archive failed or off-host verification is incomplete.
+            stale: The last successful daily settings archive is at least 36 hours old.
+            failed_stale: The daily settings archive failed and its last success is at least 36 hours old.
+            missing: There is no recorded run of the daily settings archive.
+            unavailable: The daily settings archive health receipt is unreadable or invalid.
+          qts_issues:
+            ok: The weekly QTS settings export is current.
+            stale: The weekly QTS settings export is at least eight days old.
+            missing: The weekly QTS settings export is missing.
+            unavailable: The weekly QTS settings export source is unavailable.
+            unsafe: The weekly QTS settings export is not a regular file.
+            invalid_size: The weekly QTS settings export size is invalid.
+            future: The weekly QTS settings export timestamp is in the future.
+      - condition: template
+        value_template: >-
+          {% set age = as_timestamp(now()) - report.observed_at %}
+          {{ -120 <= age <= 600 and report.observed_at > previous[0] | int(0) }}
+      - if:
+          - condition: template
+            value_template: >-
+              {{ (report.archive != 'ok' or report.qts != 'ok' or previous | length == 3)
+                 and previous[1:] != [report.archive, report.qts] }}
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: nas_backup_health
+              title: >-
+                {% if report.archive == 'ok' and report.qts == 'ok' %}
+                  NAS backup health recovered
+                {% elif report.archive in ['stale', 'failed_stale'] or report.qts == 'stale' %}
+                  NAS backup health is stale
+                {% else %}
+                  NAS backup health needs attention
+                {% endif %}
+              message: >-
+                {{ archive_issues[report.archive] }}
+                {{ qts_issues[report.qts] }}
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.nas_backup_health_last_report
+        data:
+          value: "{{ report.observed_at }}/{{ report.archive }}/{{ report.qts }}"

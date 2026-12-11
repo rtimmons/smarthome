@@ -17,6 +17,9 @@ scripts.yaml
 # Persistent UI-created automations: external state, never a rebuildable cache
 automations.yaml
 
+# Materialized from the tracked template when enabled in external state
+/packages/nas_backup_health.yaml
+
 # Secrets (never commit)
 secrets.yaml
 

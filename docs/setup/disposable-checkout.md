@@ -67,6 +67,13 @@ into the external tree before cleanup. Newark deployment and its dry-run
 variants prepare the links automatically. Terraform uses an external working
 directory so its atomic state writes stay outside Git.
 
+Newark's NAS backup health receiver is opt-in. The enable and disable commands
+in the [NAS operations runbook](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications)
+record the choice in the external controller tree. Checkout preparation
+recreates the package link from that choice. Full workstation recovery includes
+the opt-in marker. A fresh checkout using only the minimal bootstrap artifact
+starts with the receiver disabled.
+
 The private modules in `workspace-modules` are independent nested Git
 repositories. An ordinary single-force clean preserves them. Publish module
 source through its private origin and keep unpublished work in the module
@@ -186,8 +193,9 @@ not a live NAS, HA Core or cloud database backup.
 
 The migration conservatively preserves private operational records, backups,
 inventories, local MongoDB, UI-created Home Assistant automations and nested
-upstream source. Root `new-hass-configs/automations.yaml` is persistent UI state;
-only the root scenes/scripts and the `generated/` directory are rebuildable.
+upstream source. Root `new-hass-configs/automations.yaml` stores persistent UI
+state. The root scenes/scripts, the `generated/` directory and the optional NAS backup
+receiver link are rebuildable.
 Configuration uploads dereference file contents and exclude local build/evidence
 directories, so Home Assistant never receives a workstation-path YAML symlink.
 Use `just fetch-config` to synchronize UI automations into their external target. It excludes only named

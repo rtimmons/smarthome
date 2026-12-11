@@ -1,10 +1,10 @@
 # Add-on state backups
 
-Talos creates a native Home Assistant Supervisor partial backup containing all add-ons discovered from the repository plus the complete `/share` folder (twelve add-ons including the household directory, route, Authelia and home-acme). This preserves private add-on `/data` directories, including MongoDB and Node Sonos state, without duplicating Supervisor's backup format. The proxy has no application state; its health check expects HTTP 403 from the internal SSH add-on network, preserving its LAN-only boundary. Dashboard health is checked separately.
+Talos creates a native Home Assistant Supervisor partial backup containing every add-on discovered from the repository plus the complete `/share` folder. The selected add-ons must be installed on Newark and include the disabled Node Sonos add-on. The archive preserves their configuration and private `/data` state, including MongoDB and the retained Node Sonos data. For Home Assistant Core, separately installed apps such as primary AdGuard, or `/ssl`, select the appropriate components in a separate native backup. See the [DNS recovery scope](home-dns.md#backup-and-recovery) and [identity backup workflow](household-identity.md#recovery-and-operations).
 
 ## Create a backup
 
-Deploy the MongoDB, Printer, and TinyURL reliability changes before the first run. The deployed MongoDB add-on must report `startup: system` and `backup: cold`; Talos rejects older configurations before creating an archive. Printer and TinyURL must also pass database-backed health checks.
+Talos checks that MongoDB uses `startup: system` and `backup: cold` before creating an archive. MongoDB, Printer and TinyURL must be running, and Printer and TinyURL must pass database-backed health checks.
 
 Run:
 
@@ -22,9 +22,15 @@ Use `--output-root PATH` on the Talos command, or pass the same option to the re
 
 ## Operational behavior
 
-The current state is approximately 1.28 GiB, so allow materially more than that on both Home Assistant's `/backup` volume and the local destination. Talos currently requires at least 2 GiB free remotely. No automatic pruning occurs.
+Check free space on both Home Assistant's `/backup` volume and the local destination. Talos requires at least 2 GiB free remotely. Use the size of your latest comparable archive and subsequent state growth to plan capacity. Talos keeps completed exports on both systems.
 
-MongoDB and the four household identity apps use Supervisor cold backups. Supervisor briefly stops each while copying its private data and starts it again afterward. Talos polls every add-on that was originally running and fails unless its health gate recovers. Printer's `/health/mongo` and TinyURL's database-backed `/api/urls` endpoint must work both before and after backup creation. Authelia, home-acme and directory-route expose no endpoint on the internal SSH network, so their backup gates verify Supervisor's running state. The directory gate checks its internal maintenance SSH port; portable SYSVOL ACLs are saved during clean shutdown for restoration onto new inodes. These gates do not prove LDAP authentication, browser SSO or successful certificate renewal; use the separate [identity checks and encrypted recovery workflow](household-identity.md). The identity-specific backup also includes `/ssl`; this general backup includes only `/share` and the add-ons.
+MongoDB and the four household identity apps use Supervisor cold backups. Expect a brief interruption while Supervisor stops running cold-backup apps, copies their data and starts them again. Talos runs the following checks for add-ons that were running before the backup and waits for the checks to pass after Supervisor returns.
+
+- Printer's `/health/mongo` must report configured and healthy, and TinyURL's `/api/urls` must return successfully. MongoDB itself has a TCP listener check.
+- Grid Dashboard, Sonos API and Snapshot Service have separate HTTP checks. The proxy must return HTTP 403 to the internal SSH add-on, which verifies the intended access boundary.
+- Authelia, home-acme and directory-route are checked for Supervisor's `started` state. Directory is checked on its internal maintenance SSH port. Use the [identity checks and encrypted recovery workflow](household-identity.md#recovery-and-operations) to verify LDAPS, browser sign-in, certificate renewal and SYSVOL recovery.
+
+These are point-in-time backup checks. Use Supervisor's installed app info to confirm the effective startup stage, boot mode and watchdog setting. Deployment readiness uses its own probes, and restore verification requires a separate rehearsal.
 
 The backup is intentionally unencrypted. It may contain sensitive add-on data and everything under `/share`. Talos sets the local directory to mode `0700`, all local files to `0600`, and the remote archive to `0600`. Protect both machines and their storage accordingly.
 
