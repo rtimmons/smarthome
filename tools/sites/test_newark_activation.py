@@ -165,9 +165,25 @@ def fixture_tool(tool, args):
                 assert (copies[0] / PACKAGE).read_text() == RETAINED
             else:
                 assert not (copies[0] / PACKAGE).exists()
+            rollback_failures = {"restart-failure", "retained-change-in-rollback-check",
+                                 "retained-change-in-rollback-restart", "managed-change-in-rollback-restart",
+                                 "retained-change-on-rollback-busy"}
+            if args[1] == "restart" and (
+                (new_config and mode == "retained-change-on-forward-busy")
+                or (not new_config and mode == "retained-change-on-rollback-busy")
+            ):
+                (live / PACKAGE).write_text(CHANGED)
+                sys.exit("Another job is running for job group home_assistant_core")
             if new_config and ((args[1] == "check" and mode == "check-failure")
-                               or (args[1] == "restart" and mode == "restart-failure")):
+                               or (args[1] == "restart" and mode in rollback_failures)):
                 sys.exit(SECRET)
+            if not new_config and args[1] == "check" and mode == "retained-change-in-rollback-check":
+                (live / PACKAGE).write_text(CHANGED)
+            if not new_config and args[1] == "restart":
+                if mode == "retained-change-in-rollback-restart":
+                    (live / PACKAGE).write_text(CHANGED)
+                if mode == "managed-change-in-rollback-restart":
+                    (live / "configuration.yaml").write_text("managed rollback edit\n")
             if new_config and args[1] == "restart" and mode == "concurrent-edit":
                 (live / "configuration.yaml").write_text("concurrent edit\n")
             if new_config and args[1] == "restart" and mode == "retained-drift-during-restart":
@@ -356,6 +372,52 @@ class NewarkActivationTests(EntrypointFixture):
         self.assertEqual(len(copies), 1)
         self.assertFalse((copies[0] / PACKAGE).exists())
         self.assertEqual(self.restart_count(), 1)
+
+    def assert_rollback_intervention(self, result, *, restarts):
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Core restart failed", result.stderr)
+        self.assertIn("Recovery copy retained", result.stderr)
+        self.assertNotIn("Restored the previous managed configuration", result.stderr)
+        copies = list(self.live.glob(".recovery-newark-deploy.*/previous"))
+        self.assertEqual(len(copies), 1)
+        self.assertEqual((copies[0] / "configuration.yaml").read_text(), BEFORE)
+        self.assertFalse((copies[0] / PACKAGE).exists())
+        self.assertEqual(self.restart_count(), restarts)
+
+    def test_retained_edit_during_rollback_check_stops_before_rollback_restart(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-change-in-rollback-check", receiver="retained")
+        self.assert_rollback_intervention(result, restarts=1)
+        self.assertEqual(receiver.read_text(), CHANGED)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), BEFORE)
+
+    def test_retained_edit_during_rollback_restart_keeps_recovery_copy(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-change-in-rollback-restart", receiver="retained")
+        self.assert_rollback_intervention(result, restarts=2)
+        self.assertEqual(receiver.read_text(), CHANGED)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), BEFORE)
+
+    def test_managed_edit_during_rollback_restart_keeps_recovery_copy(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("managed-change-in-rollback-restart", receiver="retained")
+        self.assert_rollback_intervention(result, restarts=2)
+        self.assertEqual(receiver.read_text(), RETAINED)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), "managed rollback edit\n")
+
+    def test_retained_edit_during_busy_forward_restart_stops_retry(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-change-on-forward-busy", receiver="retained")
+        self.assert_rollback_intervention(result, restarts=1)
+        self.assertEqual(receiver.read_text(), CHANGED)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), BEFORE)
+
+    def test_retained_edit_during_busy_rollback_restart_stops_retry(self):
+        receiver = self.add_live_receiver()
+        result = self.apply("retained-change-on-rollback-busy", receiver="retained")
+        self.assert_rollback_intervention(result, restarts=2)
+        self.assertEqual(receiver.read_text(), CHANGED)
+        self.assertEqual((self.live / "configuration.yaml").read_text(), BEFORE)
 
     def test_validation_failure_stops_before_remote_staging(self):
         result = self.apply("invalid-candidate")
