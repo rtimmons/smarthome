@@ -1,7 +1,8 @@
 # Beads and harness cop
 
-Which parts of our Codex and Beads workflow still earn their cost? Review
-the supplied checkout and revision under the [Run Cops workflow](../WORKFLOW.md#run-cops).
+Which parts of the workflow earn the time Ryan and the agents spend? Where
+could the same effort deliver more value? Review the supplied checkout and
+revision under the [Run Cops workflow](../WORKFLOW.md#run-cops).
 Read [AGENTS.md](../../AGENTS.md), [worker selection](../WORKFLOW.md#worker-selection-and-approvals)
 and [autopilot](../AUTOPILOT.md). Respect the requested scope and time window.
 Only write new findings to local Beads. Leave settings, assignments, source,
@@ -33,6 +34,21 @@ and dated receipts. Apply the rules in force at the time of each decision.
 Distinguish candidate and integrated commits, work with
 no Git changes and legitimate operator waits. Report the sample size, limits
 and gaps. With sparse history, audit current controls and label what is unknown.
+
+## Compare outcomes and effort
+
+For the sampled cases, use only evidence already recorded. Compare expected
+and realized value. Identify who benefited and what they actually confirmed.
+Distinguish delivered results from activity counts. Missing feedback or
+measurements are unknown. A closed bead alone cannot establish satisfaction.
+
+Where the evidence allows, compare estimates of work and complexity with
+actual effort and observed complexity. Preserve the original forecast, flag scope
+changes and separate retrospective estimates. Distinguish elapsed time from
+combined worker effort. Include retries, review time, interruptions and
+decisions Ryan had to make. A faster run can cost more human attention.
+Do not invent scores, reconstruct estimates from outcomes or request new
+ratings. Follow the [productivity review boundaries](../WORKFLOW.md#productivity-and-value-reviews).
 
 ## Compare intent with evidence
 
@@ -80,11 +96,14 @@ Return a concise report for the coordinator to record in the run bead.
 1. Give the date, revision, window, sample IDs and versions. Summarize expected
    versus observed behavior, what to keep, prior recommendations resolved or
    still open, and evidence gaps.
-2. Rank the most useful changes or trials by benefit, risk and effort. For
+2. Rank the most useful changes or trials by likely value for the work
+   involved. Explain risk, urgency and the effect on Ryan's attention. For
    each, cite the relevant beads or sources, identify the exact workflow step
    or file, explain the tradeoff and propose a small reversible test. Give a
    baseline, success measure and stop condition that protect quality and
-   operator control. Say when no change is justified.
+   operator control. Flag decisions for the coordinator to batch. Say what
+   evidence or feedback would change the recommendation. Note weak
+   comparisons and explain when keeping the current workflow makes sense.
 3. Search for existing issues first. Return matching IDs with fresh evidence.
    File uncovered actionable findings per [Run Cops](../WORKFLOW.md#run-cops).
    Keep unsupported hypotheses in the report. Include only sanitized evidence,

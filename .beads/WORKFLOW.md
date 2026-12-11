@@ -96,6 +96,29 @@ Say `Audit Beads and harness workflows` to run just the Beads and harness cop. U
 coordinator's model, effort and effective reviewer when available. Include
 the audit summary and coverage window in the run bead's closing notes.
 
+### Productivity and value reviews
+
+Use the Beads and harness cop for retrospectives. It reviews existing evidence
+and recommends changes. The coordinator batches roadmap decisions for Ryan.
+Keep effort, complexity, value, risk and urgency distinct. Recommendations
+leave existing priorities and approvals in place.
+
+During triage, add relevant evidence to the existing productivity and roadmap
+design bead. Keep the proposal there. Show Ryan how to define and collect the
+fewest useful measures, how often to review them and how much of his time
+that would take. Include a worked comparison of estimates and actuals, a
+sample retrospective, a reversible A/B test and a short feedback ballot
+showing how an answer could change a backlog decision.
+
+Wait for Ryan to approve the design before implementing or automating
+tracking, collecting feedback, running experiments, scheduling recurring
+reviews or starting a historical backfill. For an approved backfill, use a
+fresh worker without inherited history. Supply only the original brief and
+information available before work began. Record its work and complexity
+estimates and uncertainty before revealing outcomes. Label these estimates
+as retrospective. The cop has already seen outcomes and cannot act as that
+estimator.
+
 ### Schedule or run a cop
 
 When asked to schedule a run, reuse or create a `task` labeled `cop-run`. Record the cop name, prompt path, and requested scope and timing. Use `--defer` for the earliest start, `--due` for a requested deadline, and a dependency for a requested prerequisite. For example, `Schedule the runbook cop for next Monday` queues a run with `--defer 'next monday'`. The bead becomes eligible for normal queue selection when ready. When an authorized queue selects it, follow the same procedure as a direct invocation.
