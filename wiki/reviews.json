@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "8c8ab8290d521ce2debf0a0e803a3f6d7a0e45e3d72c989146aceb26a6ac0593",
-    "reason": "Checked the registered site directory together with local Mermaid rendering, source coverage, validated cache and accessible diagram links.",
+    "fingerprint": "28b655c186a9de59892bfa870f40bbf6e49b6c84020258ec00e57d60bb6a04fa",
+    "reason": "Reviewed combined site links, scoped configuration paths and local diagram rendering against the committed private runbooks. Confirmed asset validation, cache integrity and guide ownership.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
