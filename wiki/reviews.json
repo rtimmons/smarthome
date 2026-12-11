@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "cf674c8676ef0bdbe5ca14f8caff012ae689a4452a72f5682f2c9ee9292c5506",
-    "reason": "Checked the minimal recovery distinction, exact retained NAS receiver selection, isolated Core input and deployment rollback safeguards.",
+    "fingerprint": "c83e8f9300e03dbfda6fd74b7e84d245360d30e916584ed249f6a07e6de90cbc",
+    "reason": "Checked minimal recovery intent, exact retained receiver validation, deployment rollback, and the scope of offline transport fixtures.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

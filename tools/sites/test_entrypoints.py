@@ -175,7 +175,11 @@ class EntrypointFixture(unittest.TestCase):
         checkout_state = self.checkout / "tools/checkout/state.py"
         checkout_state.parent.mkdir(parents=True)
         checkout_state.write_text(
-            "import runpy, sys\nsys.argv[1:1] = ['checkout-prepare']\n"
+            "import runpy, sys\n"
+            "if sys.argv[1:] == ['nas-backup-health-intent']:\n"
+            "    print('unknown')\n"
+            "    raise SystemExit(0)\n"
+            "sys.argv[1:1] = ['checkout-prepare']\n"
             + "runpy.run_path(" + repr(str(self.base / "entrypoint_sentinel.py"))
             + ", run_name='__main__')\n"
         )
