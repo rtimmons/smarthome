@@ -5,6 +5,10 @@ the source and integrates each result. The pilot needs a successful independent
 NAS recovery drill and approved private access for both workers. Nothing here
 authorizes provisioning, publication or deployment.
 
+For a task that can run without a private network connection, see the
+[Codex Cloud proposal](codex-cloud-tasks.md). The coordinator retains the
+same claim and review responsibilities under either design.
+
 ## Before dispatch
 
 1. Choose exactly two ready, authorized tasks with disjoint files, generated
