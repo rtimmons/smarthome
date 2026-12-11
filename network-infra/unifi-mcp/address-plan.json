@@ -2,6 +2,7 @@
   "sources": {
     "newark-networks": ["docs/operations/unifi-network-setup.md#routed-networks-and-services", "2026-10-22"],
     "newark-reservations": ["docs/operations/unifi-network-setup.md#infrastructure-address-inventory", "2026-10-22"],
+    "newark-reservation-check": ["docs/operations/unifi-network-setup.md#offline-address-and-gateway-recovery", "2026-12-11"],
     "newark-topology": ["docs/operations/unifi-network-setup.md#current-topology", "2026-10-22"],
     "newark-ap-move": ["docs/operations/unifi-network-setup.md#current-topology", "2026-11-23"],
     "lehigh-lan": ["docs/operations/unifi-network-setup.md#offline-address-and-gateway-recovery", "2026-12-11"],
@@ -19,7 +20,7 @@
         {"role": "nas", "name": "QNAP NAS, static wiki and secondary AdGuard", "address_from": "wiki_address", "reserved": true, "source": "newark-reservations"},
         {"role": "canon-printer", "name": "Canon printer/scanner", "address": "192.168.1.150", "reserved": true, "source": "newark-reservations"},
         {"role": "label-printer", "name": "Brother label printer", "address": "192.168.1.192", "reserved": true, "source": "newark-reservations"},
-        {"role": "former-led-grid", "name": "Former LED grid host", "address": "192.168.1.98", "reserved": true, "source": "newark-reservations"},
+        {"role": "former-led-grid", "name": "Former LED grid host", "address": "192.168.1.98", "source": "newark-reservations", "reservation_absent_source": "newark-reservation-check"},
         {"role": "3d-printer", "name": "Prusa 3D printer", "address": "192.168.1.118", "reserved": true, "source": "newark-reservations"},
         {"role": "thermostat", "name": "Nest thermostat", "address": "192.168.1.19", "reserved": true, "source": "newark-reservations"},
         {"role": "core-switch", "name": "Core PoE switch", "address": "192.168.1.158", "source": "newark-topology"},

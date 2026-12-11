@@ -136,6 +136,12 @@ infrastructure roles, cables and dated records live in
 For replacement, use the verified end-to-end path where documented. Trace and
 label any unknown gateway jack or ISP handoff on-site before moving a cable.
 
+On December 11, 2026, at 2:33 p.m. Eastern, the Newark UniFi read verified
+the recorded Default DHCP pool and matched six fixed addresses to their
+documented device identities. The former LED grid host and its October
+address were absent from the current reservations. The inventory retains
+that address as historical recovery information.
+
 On December 11, 2026, at 2:16 p.m. Eastern, read-only Lehigh UniFi inventory
 matched the registered `192.168.8.1` controller and `192.168.8.0/24` Default
 LAN. The VLAN read showed DHCP enabled from `192.168.8.6` through

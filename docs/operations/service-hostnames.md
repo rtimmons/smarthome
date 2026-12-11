@@ -49,6 +49,20 @@ For rollback, remove `SMARTHOME_PROXY_ADDITIONAL_LAN` from the add-on manifest's
 work and a Lehigh client receives 403. The scoped deployment command is
 `just --justfile home-proxy/Justfile --working-directory home-proxy deploy`.
 
+## Home proxy Caddy image
+
+The [home-proxy Dockerfile](../../home-proxy/Dockerfile) pins Caddy
+2.11.9 Alpine by the Docker Official Image index digest. The index covers
+Linux amd64 and arm64. This patch includes Caddy's fix for an upstream
+connection mix-up on routes that use both `forward_auth` and `reverse_proxy`,
+as the protected browser routes do.
+[Caddy advisory](https://github.com/caddyserver/caddy/security/advisories/GHSA-6365-7ppr-5r92)
+
+Before an approved Newark rollout, retain a verified copy of the deployed
+`home-proxy` add-on bundle. If ordinary route or sign-in checks regress, restore
+that bundle and rebuild only `home-proxy`, then repeat the Newark and Lehigh
+checks above. The NAS wiki runtime has its own image lifecycle.
+
 ## Explicit mappings
 
 The proxied names have exact A records pointing to **192.168.1.163**, even

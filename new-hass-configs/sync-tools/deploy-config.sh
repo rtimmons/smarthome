@@ -283,7 +283,7 @@ activate_candidate() {
     return 1
   fi
   if ! run_metric "config.upload_staging" \
-    rsync -a -e "$HA_RSYNC_SHELL" "$archive" "$REMOTE:$remote_stage/candidate.tar"; then
+    rsync -a --no-owner --no-group -e "$HA_RSYNC_SHELL" "$archive" "$REMOTE:$remote_stage/candidate.tar"; then
     printf 'Newark upload failed before activation. Inspect private staging at %s.\n' "$remote_stage" >&2
     return 1
   fi

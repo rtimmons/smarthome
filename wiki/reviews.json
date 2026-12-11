@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-10"
   },
   "maintenance": {
-    "fingerprint": "8b340910ccea5f71a770bd3f1db86c040e8cf7e95076da0cfab465fe87f1158f",
-    "reason": "Bind Newark activation to the matching Core and checked archive, document testable backup gates, and add the opt-in NAS health package with checkout recovery.",
+    "fingerprint": "e8ad86705cd4f300270859b6c3b71a06b77d4a240d0c17738893dae10b6c6b8b",
+    "reason": "Keep the receiving Newark account as owner of the validated archive when the controller uses a different UID, and require that upload behavior in the deployment fixture.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "dc4108a8a74f0ffad84df9771e5f8dde2edbd4a61e13c8307800597af90d1a90",
-    "reason": "Document dated Newark and Lehigh IPv4 reservations and recovery cabling with offline lookup, private observation checks, and explicit on-site unknowns.",
+    "fingerprint": "335aa91bc3dd21087c4e0ac3b62afd9b1052ebea963376fcf8c5a019a9a041a5",
+    "reason": "Review Caddy 2.11.9 ordinary protected routes and record the retired Newark grid host reservation as historical after a complete December site read.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

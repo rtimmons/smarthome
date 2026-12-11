@@ -64,6 +64,7 @@ def fixture_tool(tool, args):
                 target = args[destination].removeprefix(f"{HOST}:")
                 assert re.fullmatch(STAGE + r"/candidate.tar", target)
                 assert Path(args[source]).name == "candidate.tar"
+                assert {"--no-owner", "--no-group"} <= set(args)
                 args[destination] = target
             syncing = restoring = False
         elif "." in args:
