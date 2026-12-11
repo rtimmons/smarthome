@@ -5,13 +5,13 @@
     "reviewed_at": "2026-12-11"
   },
   "dashboard": {
-    "fingerprint": "5f10fc27a4e33f29e80670aabcdc465e319f1729e65373048a7864c474f3b83a",
-    "reason": "Verified the registry and wall command safeguards, native placement and Lehigh reconnect labels, and unchanged wall sequence rendering.",
+    "fingerprint": "1dd07945c24dc4381eabe3ebeb75641e81b50b32ed24300769efb7c432ba0624",
+    "reason": "Reviewed the cabin room and package scope alongside the verified access path in the Lehigh recovery guidance.",
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "a181d18bd00ea005eda14bbcb00e6a3fd8b0d4d83d56ae1c8ccd8cb999acb20c",
-    "reason": "Checked the Newark and Lehigh topology and NAS recovery route. The state label fix leaves this flowchart unchanged.",
+    "fingerprint": "d1fc0559ef75521028f5b0073df5ff7e764c32a2b05bac59601c76b601ef1137",
+    "reason": "Checked the Lehigh rollback guidance against the site ownership and access paths used by the site overview.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "c8a906996e19fd3bc6162b3c108e890bc2551e6ef452800f2bd90ef01978f2ed",
-    "reason": "Reviewed activation and rollback with native state labels, NAS source and archive timing, integrity evidence, publication recovery and all combined diagram declarations.",
+    "fingerprint": "2882df4bdb684bbf3d0de717afd3eb22d0489ca7bebf0284fa30296b2d555bb5",
+    "reason": "Point Lehigh restart and rollback failures to the actual restored or intervention outcomes, retained files, retry block, Core health and managed configuration checks exercised offline.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "22df38c2bf7520c8bb6f751ee4f46e9c38c3cbca317556877591feec1099e6e3",
-    "reason": "Verified owner and consumer DNS paths, proxy and authentication distinctions. Both flowcharts keep their original rendering settings.",
+    "fingerprint": "9b02e870bd0633a9644f1f4ac40ee85129a8a18730a63b673fd5d7deefc1b610",
+    "reason": "Checked the Lehigh recovery access guidance against the registered site and controller routes used by the DNS diagram.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

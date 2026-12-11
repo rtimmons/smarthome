@@ -396,6 +396,38 @@ attempts to recover the earlier Core configuration. A rollback conflict
 retains the recovery copy on the host. A repeat with identical files skips
 the backup, validation and restart. [Home Assistant configuration checker](https://www.home-assistant.io/docs/tools/check_config/)
 
+#### Check Lehigh rollback after a failed deployment
+
+Start with the outcome printed by the failed apply.
+
+- **`Lehigh deployment failed and restored the managed files`** means the
+  transaction restored the prior package and bootstrap where it made changes.
+  If it had attempted a Core restart, it also passed Supervisor's check on the
+  restored configuration, restarted Core and waited for the health check.
+  The apply still failed.
+- **`Lehigh rollback needs intervention`** means the host retained a recovery
+  directory. On the verified Lehigh host, use the dedicated SSH path described
+  in [Access paths](#access-paths) to inspect
+  `/homeassistant/.smarthome-deploy.*` (`/config/.smarthome-deploy.*` through
+  the compatibility link). It blocks another activation with
+  `A previous Lehigh deployment requires recovery`. Preserve the directory and
+  compare any retained `config-old` and `package-old` with the active
+  `configuration.yaml` and `packages/smarthome.yaml`. A conflict can mean
+  someone changed a file during the transaction. Keep those edits available
+  for comparison and use the protected baseline backup for any original that
+  has already been moved back. If the connection dropped before you saw the outcome, check for this
+  directory before retrying.
+
+On that same host, confirm `ha core check` passes and `ha core stats --raw-json`
+reports `"result": "ok"`. An unauthenticated request to Core's own
+`http://homeassistant:<port>/api/`, using the port from
+`ha core info --raw-json`, should return **HTTP 401**. Compare the active
+package and named include with the intended recovered configuration, including
+absence if a first install was rolled back. Verify the affected entities and
+automations are available and behave as expected. If intervention is required,
+resolve the file or Core failure and verify these checks before clearing the
+recovery directory and retrying.
+
 ## UniFi
 
 Both appliances use a controller-local site ID of `default`; that string does
