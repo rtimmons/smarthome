@@ -40,8 +40,8 @@
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "b7ee4ea7eb202889f640b53ee112f8498d992699f420faf8552da3ed17f1cd2a",
-    "reason": "Verified explicit print dispatch, pair order, partial failures and physical confirmation. Flowchart label settings are unchanged.",
+    "fingerprint": "4a46df829494a25e203305608c6737d99212d3ec1903509b0de164328a482934",
+    "reason": "Reviewed Printer preset storage with the signed MongoDB retry fix. Authenticated retries stay on the configured host and anonymous legacy aliases still work. The preset tests preserve redacted diagnostics.",
     "reviewed_at": "2026-12-11"
   },
   "utilities": {

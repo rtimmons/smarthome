@@ -42,6 +42,13 @@ countdowns, and saved-label archives remain supported alongside reusable label p
 
 See the [printer guide](../../printer/README.md) and [QL-810W troubleshooting](../../printer/docs/ql810w-troubleshooting.md). Restore saved service configuration and the fixed address before changing application targets.
 
+### If saved presets are unavailable
+
+Check the [configured MongoDB host](../../printer/README.md#configuration)
+and the database service before changing the printer address. With credentials
+configured, Printer retries the specified host only. Anonymous connections
+can also try the legacy add-on names. Keep connection strings out of reports.
+
 ## Daily summaries and receipt checkboxes
 
 `snapshot-service` serves a fixture-based daily summary for print layouts and accepts receipt photos for checkbox analysis. Its `/snapshot` response is sample data, not current weather, calendar or camera information. See the [snapshot service guide](../../snapshot-service/README.md) for the implemented endpoints and limits.
