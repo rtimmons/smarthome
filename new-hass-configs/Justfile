@@ -6,6 +6,10 @@ site_run := "bash " + quote(justfile_directory() / "../tools/sites/run")
 site-newark:
 	@{{site_run}} require-newark
 
+[private]
+site-newark-deploy:
+	@{{site_run}} require-newark-deploy
+
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 backup_dir := "backups"
 rsync_protect_filters := "--filter='protect .storage/***' --filter='protect .cloud/***' --filter='protect .cache/***' --filter='protect .ssh/***' --filter='protect ssh/***' --filter='protect ssl/***' --filter='protect addons/***' --filter='protect addon_configs/***' --filter='protect share/***' --filter='protect media/***' --filter='protect www/***' --filter='protect custom_components/***' --filter='protect deps/***' --filter='protect tts/***' --filter='protect esphome/***' --filter='protect backups/***' --filter='protect .recovery-*/***' --filter='protect blueprints/template/***'"
@@ -156,6 +160,9 @@ living-room-dashboard: site-newark home-assistant-preflight home-assistant-build
 
 # Fetch the Home Assistant YAML configs into current directory
 fetch: preflight
+	#!/usr/bin/env bash
+	set -euo pipefail
+	source sync-tools/ha-ssh.sh
 	rsync -av \
 		--delete \
 		{{rsync_protect_filters}} \
@@ -186,11 +193,11 @@ fetch: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e {{quote(ha_ssh_command)}} \
-		root@hass.home.arpa:/config/ .
+		-e "$HA_RSYNC_SHELL" \
+		"${HASS_CONFIG_REMOTE}:/config/" .
 
-	@# Write through the external UI-state target even though rsync replaces files atomically.
-	rsync -av -e {{quote(ha_ssh_command)}} root@hass.home.arpa:/config/automations.yaml "$(python3 -c 'from pathlib import Path; print(Path("automations.yaml").resolve())')"
+	# Write through the external UI-state target even though rsync replaces files atomically.
+	rsync -av -e "$HA_RSYNC_SHELL" "${HASS_CONFIG_REMOTE}:/config/automations.yaml" "$(python3 -c 'from pathlib import Path; print(Path("automations.yaml").resolve())')"
 
 # Preview the generated Newark configuration and validate it in an isolated Core container.
 check: site-newark
@@ -260,6 +267,7 @@ deploy-force *args="":
 backup DESCRIPTION="": preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
+	source sync-tools/ha-ssh.sh
 	timestamp=$(date +"%Y%m%d-%H%M%S")
 	backup_path="{{backup_dir}}/${timestamp}"
 	mkdir -p "${backup_path}"
@@ -286,8 +294,8 @@ backup DESCRIPTION="": preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e {{quote(ha_ssh_command)}} \
-		root@hass.home.arpa:/config/ "${backup_path}/"
+		-e "$HA_RSYNC_SHELL" \
+		"${HASS_CONFIG_REMOTE}:/config/" "${backup_path}/"
 	if [ -n "{{DESCRIPTION}}" ]; then
 		echo "{{DESCRIPTION}}" > "${backup_path}/DESCRIPTION.txt"
 	fi
@@ -315,7 +323,7 @@ backups: site-newark
 	done
 
 # Restore configuration from a backup (use 'latest' for most recent)
-restore TIMESTAMP: preflight
+restore TIMESTAMP: site-newark-deploy preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
 	if [ "{{TIMESTAMP}}" = "latest" ]; then
@@ -340,6 +348,7 @@ restore TIMESTAMP: preflight
 		echo "Restore cancelled"
 		exit 0
 	fi
+	source sync-tools/ha-ssh.sh
 	# Create a safety backup first
 	timestamp=$(date +"%Y%m%d-%H%M%S")
 	safety_backup="{{backup_dir}}/pre-restore-${timestamp}"
@@ -367,8 +376,8 @@ restore TIMESTAMP: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e {{quote(ha_ssh_command)}} \
-		root@hass.home.arpa:/config/ "${safety_backup}/"
+		-e "$HA_RSYNC_SHELL" \
+		"${HASS_CONFIG_REMOTE}:/config/" "${safety_backup}/"
 	# Restore the backup
 	rsync -av \
 		--delete \
@@ -393,12 +402,12 @@ restore TIMESTAMP: preflight
 		--exclude '*.pyc' \
 		--exclude '__pycache__/' \
 		--exclude '*' \
-		-e {{quote(ha_ssh_command)}} \
-		"${backup_path}/" root@hass.home.arpa:/config/
+		-e "$HA_RSYNC_SHELL" \
+		"${backup_path}/" "${HASS_CONFIG_REMOTE}:/config/"
 	# Validate and restart
-	if {{ha_ssh_command}} root@hass.home.arpa "ha core check"; then
+	if ssh "${HA_SSH_ARGS[@]}" "$HASS_CONFIG_REMOTE" "ha core check"; then
 		echo "Configuration valid, restarting Home Assistant..."
-		{{ha_ssh_command}} root@hass.home.arpa "ha core restart"
+		ssh "${HA_SSH_ARGS[@]}" "$HASS_CONFIG_REMOTE" "ha core restart"
 		echo "Restore complete"
 	else
 		echo "Configuration validation failed!"
@@ -426,8 +435,8 @@ restore TIMESTAMP: preflight
 			--exclude '*.pyc' \
 			--exclude '__pycache__/' \
 			--exclude '*' \
-			-e {{quote(ha_ssh_command)}} \
-			"${safety_backup}/" root@hass.home.arpa:/config/
+			-e "$HA_RSYNC_SHELL" \
+			"${safety_backup}/" "${HASS_CONFIG_REMOTE}:/config/"
 		echo "Safety backup restored"
 		exit 1
 	fi

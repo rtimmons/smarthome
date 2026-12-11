@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "14dcedc012228d5d944b18187b6a68c491f12748b65d1834ab999641714e9cbb",
-    "reason": "Verified retained wiki image selection, local build and validation, and rollback after image eviction against the release environment and synthetic tests.",
+    "fingerprint": "88efdd74646519cf684f5171a13dbcbb5935dd649c79da0645231b4258252163",
+    "reason": "Verified explicit Newark selection before legacy restore preflight, recovered host pins on the actual config transports, and the recovery guide against the guarded deployment transaction.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
