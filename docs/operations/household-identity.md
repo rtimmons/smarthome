@@ -44,7 +44,7 @@ authoritative checks through that intercepted path are disabled; recursive
 propagation checks, ACME validation and public-chain verification remain active.
 
 Save the replacement API v1 key with `just identity dreamhost-key`, then use
-`just identity stage-acme` to transfer it through the dedicated Newark SSH
+`SITE=newark just identity stage-acme` to transfer it through the dedicated Newark SSH
 identity. The add-on imports the credential into its persistent configuration
 and removes the transfer copy. The v1 upgrade runs staging again and requests
 one fresh production certificate with the existing ACME account and certificate
@@ -223,7 +223,7 @@ numeric-address recovery credentials remain valid. The cloud gateway strips
 authentication and identity headers before the application. No new listeners
 or VPN routes are needed. Existing app-to-app API keys stay unchanged.
 
-`just usenet identity arr-gateway` creates this credential once in external
+`SITE=newark just identity arr-gateway` creates this credential once in external
 controller state and stages the exact bytes into HA's protected SSL directory.
 It refuses to replace an existing credential. The encrypted native HA backup
 includes that directory and verifies the gateway credential when configured.
@@ -247,7 +247,7 @@ On October 25, 2026, the user completed Authelia sign-in/MFA and confirmed
 Prowlarr, Radarr, Sonarr and SABnzbd opened without a second application
 password. This verifies browser sign-in, not searches, downloads or playback.
 
-When restoring an older native HA backup, run `just usenet identity arr-gateway`
+When restoring an older native HA backup, run `SITE=newark just identity arr-gateway`
 after restoring the controller identity seal. This reinstalls the same gateway
 credential into SSL state without replacing the cloud credential or any user key.
 
@@ -279,7 +279,7 @@ just usenet identity prepare-catalog
 just usenet identity render-authelia
 just credentials capture
 just credentials verify
-just usenet identity stage-authelia
+SITE=newark just identity stage-authelia
 # Restart only local_authelia through the dedicated HA connection, then check health.
 just usenet identity deploy-catalog          # fresh idle preflight only
 just usenet identity deploy-catalog --apply  # repeats the check, then updates only dashboard
@@ -592,34 +592,121 @@ domain with the same name. Cold HA backup shutdown saves portable SYSVOL ACLs;
 startup rebinds them if a restore changes filesystem identity, after checking
 account identities and file content. Missing or mismatched evidence fails closed.
 
-Useful commands from the repository root:
+### If directory-backed sign-in fails
+
+1. Keep an existing local Home Assistant or NAS administrator session open.
+   Use Newark's dedicated SSH connection and the pinned directory operator
+   for diagnosis. Leave the retired NAS controller stopped. An AD outage can
+   affect new SMB sessions, Authelia and Jellyfin even when the web proxy
+   still responds.
+2. Check the four identity apps in Supervisor, the directory route and both
+   DNS transports. From Newark, confirm the LDAP and Kerberos SRV answers
+   point to the existing domain controller. Check its LDAPS certificate
+   against the private CA and the published directory name. A healthy
+   Authelia endpoint alone cannot prove a sign-in.
+3. Run the status and trust checks below. Inspect the private logs for the
+   database result and the machine trust RPC result. Verify a started
+   directory app, its expected bridge address and the dedicated guest
+   host key. Stop on an unexpected address or failed SSH authentication.
+   Restore the enrolled key or have the owner re-enroll it before retrying.
+4. For a planned login check, use the verification command below. It checks
+   a non-administrative LDAPS bind and expected denials before requesting a
+   Kerberos ticket and opening SYSVOL. If the ticket fails, check account
+   expiry and lockout from the local maintenance session before retrying.
+   Keep household passwords and domain policy unchanged during diagnosis.
 
 ```sh
-just usenet identity status
-just usenet identity verify
-just usenet identity backup
-just usenet identity backup-ha
-just usenet identity verify-authelia-backup
-just usenet identity ha-native-restore-trial
-just usenet identity seal
-just usenet identity inventory
+SITE=newark just identity status
+SITE=newark just identity qnap-domain-status
+SITE=newark just identity verify
 ```
 
-`backup` creates a consistent Samba backup, restores it in a separate directory,
-checks the database and SYSVOL permissions, and compares domain/account SIDs and
-password material. It does not start the restored server. Only a passing result
-is exported as a decrypt-verified age archive off the NAS. This is a directory
-restore check, not a complete replacement-NAS or replacement-HA drill.
+The identity helpers use the Newark profile and its dedicated key. Supply
+`SITE=newark` for staging, native HA backup and SMB fixture operations.
+A fixture run writes test files and requires a separate operational window.
 
-`seal` captures private identity configuration and CA material into the existing
-external encrypted recovery store and verifies decryption. HA also needs cold
-backups of directory, directory-route, Authelia and home-acme, including their persistent configuration and
-data. Authelia's database contains MFA enrollments and must retain its original
-storage encryption key. A controller bootstrap snapshot alone does not contain
-later HA database changes or ACME account state.
-The post-enrollment Authelia backup independently restored with SQLite integrity
-passing, one enrolled TOTP record, and identical configuration including the
-original storage/session/OIDC keys. The disposable plaintext restore was removed.
+### Restore the identity apps in isolation
+
+Use a protected partial backup of directory, directory-route, Authelia,
+home-acme and the identity SSL folder. Cold capture can interrupt sign-in.
+Obtain approval for the window and check the scope, available disk and
+running jobs first. Keep the native archive and its SHA-256 receipt under
+the Newark backup root. Keep the matching age password envelope under the
+separate [site recovery path](sites.md#credentials-private-state-and-backups).
+The workstation recovery master and the encrypted SOPS vault are required
+to recover the operator keys. Neither belongs in the archive.
+
+1. On a trusted recovery machine, compare the downloaded size and SHA-256
+   with the source. Open the separate envelope. Authenticate every protected
+   member with SecureTar before extracting any files. Check the app and
+   folder list against the requested scope.
+2. Use an isolated directory image with no network, published ports or live
+   data mounts. Restore only regular files and directories from the app's
+   data tree into fresh private storage. Preserve numeric owners and modes.
+   The runtime must represent Samba's high numeric group IDs. Stop if an
+   ownership change fails. Do not flatten SYSVOL permissions to fit a user
+   namespace.
+3. Compare the domain and all accounts with the saved checkpoint. Use the
+   app's `directory_state.recover_checkpoint` to rebind SYSVOL permissions
+   to the new filesystem. Compare content and ACLs, then run
+   `samba-tool dbcheck` and `samba-tool ntacl sysvolcheck` against the
+   restored configuration. Keep the domain services stopped.
+4. Recover the maintenance key and host pin from SOPS. Test the restored
+   local administrator over loopback inside the isolated runtime and check
+   noninteractive sudo. Keep private keys out of command arguments and logs.
+   Check Authelia SQLite integrity, MFA enrollment, original signing and
+   storage configuration, directory TLS, route trust, gateway authorization
+   and ACME key material. Discard the temporary plaintext.
+5. Before any production recovery, isolate the failed instance and confirm
+   that no duplicate directory can start. Restore the matching state and
+   credentials together. Verify DNS, LDAPS, Kerberos, NAS trust, group
+   enforcement and the local recovery entrances before reopening access.
+
+### December 11, 2026 recovery check
+
+Newark's database check covered 295 objects with zero errors. UDP and TCP
+returned the expected LDAP and Kerberos targets. The LDAPS chain and name,
+service bind, rejection of invalid credentials and unencrypted binds, live
+SYSVOL ACLs and QNAP machine trust passed. The built-in AD Administrator
+password had expired on December 5. Its initial ticket check failed. Both
+household logins and both lookup accounts were unexpired and unlocked.
+
+With owner approval, the operator rehearsed the change in isolation and
+rotated only Administrator.
+The directory retained all eight other account records, group assignments
+and password policy. The new password passed Kerberos ticket acquisition
+and SYSVOL access before and after the second cold backup. The 42-day policy
+puts the next expiry on January 22, 2027 at 16:10 Eastern. The directory
+owner should renew it before then and refresh escrow and recovery evidence.
+
+A separate restore of all 99 SOPS entries confirmed the Administrator update.
+Four earlier differences remain between the controller and the vault in
+DNS renewal, Newark YAML and two infrastructure inputs. Reconcile those
+separately before a wholesale controller restore or recapture.
+
+The protected off-host copies matched the source SHA-256 and byte counts.
+All four apps restarted and Authelia HTTPS health passed. On a new filesystem
+the isolated restore matched all nine account records and twelve SYSVOL
+entries, passed both Samba checks and verified a pinned local administrator
+login with sudo. The original Authelia configuration matched SOPS, SQLite
+integrity passed and MFA enrollment was present. The restore also verified
+the LDAPS key and chain, route key, gateway credential and ACME account,
+renewal and certificate material.
+
+The observed automatic archive included the identity apps and SSL on HA's
+local storage. This separate off-host capture was manual. Recurring off-host
+delivery, independent restore drills and expiry alerts still need verification.
+
+### Other recovery tools
+
+`SITE=newark just identity backup` creates a consistent Samba backup,
+restores it in a separate directory and checks account identity, the database
+and SYSVOL. `SITE=newark just identity seal` protects controller configuration
+and CA material. Keep the native app backup as well to recover later database
+and ACME state. The older `backup-ha`, `verify-authelia-backup` and
+`ha-native-restore-trial` commands use an age-wrapped archive and a separate
+receipt. The last stages a trial on the running directory host. Use the
+isolated procedure above for a password-protected Supervisor archive.
 
 For internal LDAPS leaf renewal, `just usenet identity pki` reissues a certificate
 within thirty days of expiry using the existing leaf key. Install the renewed
@@ -637,7 +724,7 @@ public web certificate renewal is handled by the HA ACME service.
 | Controller YAML secrets and API clients | The private `new-hass-configs/secrets.yaml` and dedicated Pebble HA API token are in SOPS. Reconcile the files into the restored controller tree. Reissue any other client token that native restore or approved private custody cannot recover. | Deployment uses the dedicated SSH identity. `secrets.yaml` stays on Lehigh and is recoverable from its protected Home Assistant archive. The initial bootstrap has no `!secret` references. |
 | HA accounts and integrations | Recover host-owned authentication, UI config entries and pairing through an applicable native HA backup. Operator credentials and MFA remain in approved private custody. | Use the protected HA partial archive and its separate age password envelope for the cabin account database and UI config entries. Take a fresh protected backup after the pilot creates the Tuya Local entry and pairs the cabin HomeKit bridge. Verify recovery of those entries without displaying their values. |
 | Smart Life, Apple and UniFi operator access | The operator keeps provider login, MFA and UniFi access in existing private custody. | Smart Life onboarding and Apple Home pairing can require operator authorization on an intended client. UniFi uses separate operator credentials outside HA deployment. |
-| Native backup unlock | For the scoped HA-only archive, open the matching age envelope in `tree/sites/newark/recovery/native-backup-keys` with the workstation recovery master. For other Newark archives, use that archive's password or emergency kit from private custody. [Newark restore procedure](nest-integration.md#newark-home-assistant-recovery) | Open the matching age envelope in `tree/sites/lehigh/recovery/native-backup-keys` with the workstation recovery master. [Lehigh restore procedure](sites.md#lehigh-configuration-and-recovery) |
+| Native backup unlock | For scoped HA and identity archives, open the matching age envelope in `tree/sites/newark/recovery/native-backup-keys` with the workstation recovery master. For other Newark archives, use that archive's password or emergency kit from private custody. [Newark restore procedure](nest-integration.md#newark-home-assistant-recovery) | Open the matching age envelope in `tree/sites/lehigh/recovery/native-backup-keys` with the workstation recovery master. [Lehigh restore procedure](sites.md#lehigh-configuration-and-recovery) |
 
 ```sh
 just credentials capture --site lehigh
