@@ -46,14 +46,16 @@ third-party Sonos build pins its upstream commit and installs its checked-in npm
 lockfile with `npm ci`. Maintained Node setup paths also use `npm ci` rather
 than rewriting lockfiles, and Talos installs itself from its own `uv.lock`.
 GitHub Dependabot schedules version proposals for the six tracked npm locks,
-the Talos and wiki uv projects, the Dockerfiles for the add-on scaffold,
-Home Proxy and MongoDB, the Forgejo image in `git-host/compose.yaml`, and
+the Talos and wiki uv projects, the Dockerfiles for Authelia, the add-on
+scaffold, Home Proxy and MongoDB, the Forgejo image in `git-host/compose.yaml`, and
 reference submodules. The schedule applies on the GitHub default branch.
 Security proposals can also appear between scheduled checks.
 [Dependabot configuration](../../.github/dependabot.yml) ·
 [Supported ecosystems](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories)
 
-The workspace maintainer reviews Home Proxy proposals, verifies the image
+The workspace maintainer reviews Authelia proposals for architecture support
+and tests configuration compatibility and sign-in in isolation. The maintainer
+reviews Home Proxy proposals, verifies the image
 digest and supported architectures, and checks proxy routing and
 authorization in isolation before adopting an update.
 
@@ -62,7 +64,7 @@ authorization in isolation before adopting an update.
 | Input | Update owner and review |
 | --- | --- |
 | Workspace runtime pins, Talos-generated images, and bootstrap tools | The workspace maintainer reviews `.nvmrc`, `.python-version`, add-on image inputs, and standalone tool pins such as age, SOPS, and SecureTar. Update the version and its matching checksum together where the source records both. Validate the supported build targets. |
-| Other workspace images | The workspace maintainer checks the standalone Authelia, directory-route, ACME, DNS, and wiki runtime Dockerfiles. The DNS and wiki Compose image tags name local builds. Review their Dockerfile base images and coordinate changes to the local tags where they encode the upstream version. Recheck pinned digests and platform manifests. |
+| Other workspace images | The workspace maintainer checks the directory-route, ACME, DNS, and wiki runtime Dockerfiles. Review the directory-route Ubuntu pin alongside the private directory images that share its baseline. The DNS and wiki Compose image tags name local builds. Review their Dockerfile base images and coordinate changes to the local tags where they encode the upstream version. Recheck pinned digests and platform manifests. |
 | Vendored browser assets and the retained Sonos build | The owning component maintainer checks the shipped Underscore file and the pinned Sonos upstream revision separately from the npm lockfiles. |
 | Printer, Usenet infrastructure, and identity infrastructure | The owning private module maintainer reviews the module's lockfiles, Compose and container pins, Terraform providers, and Ansible inputs where used. Track results in Beads and update each module through its Forgejo repository. |
 

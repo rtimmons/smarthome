@@ -35,6 +35,7 @@ updates:
 
   - package-ecosystem: docker
     directories:
+      - /authelia
       - /ha-local-addon-kit/templates/ha-addon
       - /home-proxy
       - /mongodb
