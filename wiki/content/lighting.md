@@ -24,7 +24,21 @@ Every Low preset explicitly sets all of its room's scene-controlled lights, so s
 
 The Closet uses a MOES Zigbee relay. Its bottom button controls the fixture. High, Medium, and Low all turn on the same fixed output. The presence sensor turns it on when you enter and the light is off, then turns it off after 37.5 seconds of continuous absence. Closet Off and All Off also turn off the fixture. The other two channels are outside the lighting presets.
 
-Living Room High, Medium, Low, and Off set LED wall master brightness to 100%, 50%, 10%, and zero, respectively, keeping the selected animation. High, Medium, and Low resume the selected animation if playback was stopped; Off preserves playback at zero output. All Off also switches off the wall's power outlet. Living Room High switches the outlet back on. Wall brightness commands run once per request, and a newer wall or room request cancels unsent work for the same wall. The dashboard's Rainbow, Sparkle, and Tetris buttons start their animation at 100% master brightness.
+### LED wall brightness and power
+
+Living Room High, Medium, Low, and Off set LED wall master brightness to 100%,
+50%, 10%, and zero, respectively, keeping the selected animation. The three
+nonzero presets resume playback if stopped. Living Room Off preserves
+playback at zero output. All Off requests zero brightness and also switches
+off the wall's power outlet. Living Room High switches the outlet back on.
+The wall brightness action runs once per request and checks the latest wall
+intent before sending. Other room targets can still converge.
+
+If the wall stays dark after a room preset, check the outlet, selected
+animation and observed master brightness separately. A live playback state
+at zero brightness is expected after Living Room Off. The dashboard's
+[animation pickers](dashboard.md#led-wall-animation-pickers) use a separate
+guarded request to select their animation and bring it to full brightness.
 
 ## Siri and Apple Home
 
@@ -100,7 +114,52 @@ after a server-side naming change before testing again.
 
 ## Why a scene can take time
 
-Z-Wave commands share a paced queue. Health filtering skips unavailable targets; later passes reconcile mismatches. Switch-originated requests suppress the already-operated local load initially and briefly allow the radio network to settle. Non-Z-Wave work starts alongside the Z-Wave branch.
+Dashboard requests and physical scene gestures reach the same
+`script.fast_scene_<scene_id>` wrapper. Central Scene automations pass the
+origin entity, so the first pass omits the local load that the paddle just
+changed and the Z-Wave gate observes a 900 ms radio quiet window. The
+convergence pass can still correct that load.
+
+![Dashboard and wall gestures start the fast-scene wrapper. Home Assistant records intent, filters targets, dispatches both branches in parallel and checks remaining mismatches after two seconds.](wiki-diagram:fast-scene-dispatch)
+
+The wrapper records intent for the scopes affected by the preset. Each scope
+groups targets by the scene families that control them. The latest request
+takes over work still pending for shared scopes, while disjoint work can
+continue. All Off writes every scope and supersedes older unsent room work.
+An action already in flight can finish. If Kitchen High and Living Room
+Medium overlap at the dining nook, the newer scene owns that shared scope.
+The [generated scene details](wiki-reference:scenes) show which presets
+actually share a target.
+
+The room dispatcher filters unhealthy targets and checks the requested state.
+It starts non-Z-Wave work alongside Z-Wave work. A single global queue
+rechecks intent before each Z-Wave submission and spaces actual submissions
+by 500 ms. Two seconds after the initial dispatch returns, the dispatcher
+checks again and sends remaining mismatches while their intent is current.
+The runbook records the narrow forced-on exception for the Living Room
+curtain strip. [Dispatch and concurrency rules](../../docs/operations/zwave-scene-ops.md#scene-dispatch-and-concurrency-contract)
+
+### Trace a missed or interrupted scene
+
+1. Verify that the intended wrapper ran. Compare a physical gesture with the
+   [control map](wiki-reference:controls), or check the dashboard's
+   [effective route](dashboard.md#find-the-effective-scene-route). In the
+   Home Assistant trace, check `origin_entity_id` for switch presses.
+2. Compare the request time and affected scope with any newer preset or All
+   Off. A stale token explains work that stopped before sending. A local
+   load omitted on the first pass can still change during convergence.
+3. Check the **Scene skipped unhealthy targets** notification for the scene ID,
+   affected entities and timestamp. It records unhealthy targets found on the
+   initial pass and is replaced by a later skip notification. Compare the
+   [device catalog](wiki-reference:devices), entity state and Z-Wave node health.
+   A device excluded by the registry is absent from the scene targets. Use the
+   [Z-Wave troubleshooting workflow](../../docs/operations/zwave-scene-ops.md#standard-workflow)
+   for device and radio evidence.
+4. Check the script trace for service errors and wait for
+   `script.fast_scene_dispatch` to return to `off` before comparing the
+   resulting device states. The [scene exerciser](../../docs/operations/zwave-scene-ops.md#scene-dispatch-and-concurrency-contract)
+   records target timings and flags targets that drop out during a run. Follow
+   that runbook for an approved replay.
 
 The October 13 investigation reproduced a driver defect that affects otherwise responsive lights: Z-Wave JS 15.31.1 rejects valid fragment-completion replies after a security session renews, retries a command the light has already accepted, and eventually times out. That unnecessary wait delays other lights in the shared queue. A repository-owned compatibility plugin restores the missing protocol exception while preserving security checks on lighting commands. It survives restarts, is limited to the verified driver version, and must be reviewed when Z-Wave JS updates. See the runbook for evidence, deployment, rollback, and live test results. The USB hub has not been established as a cause.
 

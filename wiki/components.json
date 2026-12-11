@@ -44,9 +44,46 @@
         "grid-dashboard/Justfile",
         "grid-dashboard/ExpressServer/package.json",
         "grid-dashboard/ExpressServer/package-lock.json",
-        "home-model/*"
+        "home-model/*",
+        "new-hass-configs/config-generator/src/scene-generation.ts",
+        "new-hass-configs/config-generator/src/scenes.ts",
+        "docs/operations/zwave-scene-ops.md"
       ],
-      "runbooks": []
+      "runbooks": [],
+      "diagrams": [
+        {
+          "id": "led-wall-picker",
+          "page": "wiki/content/dashboard.md",
+          "sources": [
+            "grid-dashboard/ExpressServer/src/server/ledgrid.ts",
+            "grid-dashboard/ExpressServer/src/server/ledgrid.spec.ts",
+            "grid-dashboard/ExpressServer/src/server/config.ts",
+            "grid-dashboard/addon.yaml"
+          ]
+        },
+        {
+          "id": "entity-area-inheritance",
+          "page": "wiki/content/rooms.md",
+          "sources": [
+            "home-model/README.md",
+            "home-model/reconcile-placements.ts",
+            "home-model/reconcile-homekit.ts",
+            "new-hass-configs/config-generator/src/area-placement.ts",
+            "new-hass-configs/config-generator/src/area-placement.test.ts",
+            "docs/operations/homekit.md"
+          ]
+        },
+        {
+          "id": "lehigh-bulb-reconnect",
+          "page": "wiki/content/rooms.md",
+          "sources": [
+            "sites/lehigh/home-assistant/packages/smarthome.yaml",
+            "docs/operations/lehigh-device-setup.md",
+            "docs/operations/sites.md",
+            "docs/operations/sites-validation.md"
+          ]
+        }
+      ]
     },
     {
       "id": "lighting",
@@ -68,13 +105,28 @@
         "new-hass-configs/config-generator/tsconfig.json",
         "new-hass-configs/config-generator/package.json",
         "new-hass-configs/config-generator/package-lock.json",
-        "docs/operations/zwave-product-catalog.json"
+        "docs/operations/zwave-product-catalog.json",
+        "new-hass-configs/packages/led_grid_wall.yaml"
       ],
       "runbooks": [
         "docs/operations/homekit.md",
         "docs/operations/sonoff-zigbee-thread.md",
         "docs/operations/zwave-scene-ops.md",
         "new-hass-configs/config-generator/README.md"
+      ],
+      "diagrams": [
+        {
+          "id": "fast-scene-dispatch",
+          "page": "wiki/content/lighting.md",
+          "sources": [
+            "grid-dashboard/ExpressServer/src/server/hass.ts",
+            "new-hass-configs/config-generator/src/scene-generation.ts",
+            "new-hass-configs/config-generator/src/scene-reliability.test.ts",
+            "new-hass-configs/config-generator/src/scenes.ts",
+            "new-hass-configs/manual/automations.yaml",
+            "docs/operations/zwave-scene-ops.md"
+          ]
+        }
       ]
     },
     {

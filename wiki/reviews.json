@@ -5,8 +5,8 @@
     "reviewed_at": "2026-12-09"
   },
   "dashboard": {
-    "fingerprint": "c2098dfaf6371bc4b756232b64b3e48e43c47a202f77c232c9915d10cdbbd82e",
-    "reason": "Clarify that the dashboard and room catalog control Newark even when opened from Lehigh.",
+    "fingerprint": "cb782dbe07545ca9506a1414bb73fc68b648fd781b6212913aebb19979e31edf",
+    "reason": "Verified registry-derived scene routes, wall receipt and revision guards, ZHA area inheritance, and Lehigh reconnect behavior against production fixtures and dated recovery evidence.",
     "reviewed_at": "2026-12-11"
   },
   "home": {
@@ -20,13 +20,13 @@
     "reviewed_at": "2026-12-09"
   },
   "lighting": {
-    "fingerprint": "5b1684704c30587fd02d43758a99ae558921736d6818dbee0e178eb910747e22",
-    "reason": "Keep scene and Assist controls scoped to Newark and link the separate Lehigh pairing guide.",
+    "fingerprint": "92fc42dd14b2814f2c81d0e10faaa474887f25e896035f5fa7f51eb22f3bc75a",
+    "reason": "Verified fast-scene entry points, scope preemption, paced dispatch, skip reporting, convergence and wall preset behavior against the generator and reliability fixtures.",
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "b6bdcf75dd25ec36959579bc063c78325d523c848bb45298da22dd58dc125aaa",
-    "reason": "Verified site deployment, recovery and publication diagrams with the new home and Network diagram declarations, including their source ownership.",
+    "fingerprint": "edec52cfd2e6185c34547fef54465bc1260014a9451176471d6c47489a1235f6",
+    "reason": "Reviewed ownership of both site diagrams, the guarded activation and recovery procedures, and the new Dashboard, Rooms and Lighting diagrams against the combined source catalog.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

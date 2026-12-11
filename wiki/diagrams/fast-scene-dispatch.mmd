@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Input as Control
+    participant HA as Home Assistant
+    alt Dashboard request
+        Input->>HA: Start fast scene
+    else Physical scene gesture
+        Input->>HA: Call with switch origin
+    end
+    HA->>HA: Record new scope intent
+    HA->>HA: Filter and report skips
+    par Non-Z-Wave
+        HA->>HA: Send current targets
+    and Z-Wave gate
+        HA->>HA: Pace current sends
+    end
+    HA->>HA: Wait two seconds
+    HA->>HA: Recheck current mismatches
