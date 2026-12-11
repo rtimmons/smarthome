@@ -1,71 +1,52 @@
-# A field guide to the house
+# Home shortcuts
 
-Use this guide to understand the house, find the right application, and decide where to look when something stops working.
+<a id="a-field-guide-to-the-house"></a><a id="open-the-right-application"></a>
 
-## Everyday tasks
+## Home Assistant by site
 
-| I want to… | Start here |
-| --- | --- |
-| Find a Newark device's room or confirm its mapping | [Rooms and device locations](rooms.md), then the [Newark room catalog](wiki-reference:rooms) |
-| Pair a cabin device (iHome, Geeni or Merkury) | [Lehigh device setup](../../docs/operations/lehigh-device-setup.md) |
-| Change a Newark room’s lighting | [Dashboard and controls](dashboard.md), then [lighting](lighting.md) |
-| Play music or change speaker groups | [Audio](audio.md) |
-| Check temperature or heat-pump fans | [Climate and fans](integrations.md) |
-| Print a label | [Printing](printing.md) |
-| Request or watch something | [Media and storage](media/usenet.md) |
-| Troubleshoot a name or connection | [Network](network.md) |
-| Deploy, back up, or recover a component | [Maintenance](maintenance.md) |
+**[{{ha.newark.name}} Home Assistant]({{ha.newark.url}}/)** · [Grid Dashboard](https://grid-dashboard.home.rytim.com/){.text-nowrap}
 
-## When something stops working
+**[{{ha.lehigh.name}} Home Assistant]({{ha.lehigh.url}}/)** · [Pair a device](../../docs/operations/lehigh-device-setup.md){.text-nowrap}
 
-| Symptom | First check | Next guide |
-| --- | --- | --- |
-| Wiki name fails | Try [numeric access](http://192.168.1.66/) on the home network | [Network](network.md) |
-| Newark dashboard fails | Open [Newark Home Assistant](#home-assistant-by-site) and check whether the whole app or one control fails | [Dashboard](dashboard.md) |
-| A Newark light misses a scene | Check the [Newark device catalog and exclusions](wiki-reference:devices) before retrying | [Lighting](lighting.md) |
-| Music plays in the wrong room | Inspect the selected room and group before another grouping request | [Audio](audio.md) |
-| Download, import or copy stalls | Identify the stuck step and preserve its current state | [Media troubleshooting](media/usenet.md#troubleshooting) |
-| A label may have printed | Check the physical printer before resubmitting | [Printing](printing.md) |
+Sign in to Home Assistant on the site's trusted LAN. Open apps from its sidebar.
 
-## Open the right application
+## Shared services
 
-### Home Assistant by site
+Both trusted LANs have access. Grid Dashboard controls Newark.
 
-- [{{ha.newark.name}} Home Assistant]({{ha.newark.url}}/) · [Dashboard and controls](dashboard.md)
-- [{{ha.lehigh.name}} Home Assistant]({{ha.lehigh.url}}/) · [Pair a cabin device](../../docs/operations/lehigh-device-setup.md)
+- [Watch in Plex](http://plex.home.arpa/web/) or [request in Seerr](http://seerr.home.arpa/) with your Plex account.
+- Grid Dashboard, [Printer](https://printer.home.rytim.com/) and [TinyURL](https://tinyurl.home.rytim.com/) use Ryan's Authelia MFA.
+- [NAS copies](https://catalog.home.rytim.com/) use MFA and Catalog OAuth. [All sign-ins](media/access.md)
 
-Use the trusted LAN at the site you manage. Open installed apps from the
-sidebar. Ingress links include a session identifier, so keep them private.
+**Wiki recovery.** Save the [direct NAS link](http://192.168.1.66/) for trusted LAN
+access if DNS, sign-in or Home Assistant fails.
 
-### Shared services
+## First checks {#when-something-stops-working}
 
-- [Seerr](http://seerr.home.arpa/) — explicit movie and TV requests, using Plex sign-in.
-- [Plex](http://plex.home.arpa/web/) — choose the appropriate NAS or Remote library.
-- [NAS copies](https://catalog.home.rytim.com/) — selectively copy canonical media to local storage.
+- **A name fails.** Check your Wi-Fi network, then compare the [named wiki](https://wiki.home.rytim.com/) with direct NAS access. [Check DNS and sign-in](network.md#find-this-guide).
+- **A light misses a scene.** Check the [Newark device exclusions](wiki-reference:devices) and [scene targets](wiki-reference:scenes) before retrying. [Lighting troubleshooting](lighting.md#configuration-and-troubleshooting).
+- **Grid Dashboard fails.** Compare the same control in [Newark Home Assistant](#home-assistant-by-site). [Isolate the affected service](dashboard.md#daily-use-and-troubleshooting).
+- **Music plays in the wrong room.** Check the selected room and [speaker group](audio.md#daily-use).
+- **A download or copy stalls.** [Find the stuck step](media/usenet.md#troubleshooting) before restarting anything.
+- **A label may have printed.** Check the [physical printer](printing.md#if-a-label-does-not-print) before resubmitting.
 
-Catalog uses Authelia MFA and native OAuth; Plex and Seerr retain their native account flows. See [pages and logins](media/access.md) for the complete access directory.
+## Guides by topic {#everyday-tasks}
 
-## How the pieces connect
+- **Newark** · [Dashboard and controls](dashboard.md) · [Rooms](rooms.md) · [Lighting](lighting.md) · [Audio](audio.md) · [Climate and fans](integrations.md)
+- **Lehigh** · [Cabin lights and outlets](../../docs/operations/sites.md#lehigh-configuration-and-recovery) · [Heating and cooling](../../docs/operations/sites.md#lehigh-hvac)
+- **Shared services** · [Media and storage](media/usenet.md) · [Printing](printing.md) · [Utilities](utilities.md) · [Network](network.md)
+- **Maintenance** · [Deploy a change](maintenance.md#work-from-the-repository) · [Backups and recovery](maintenance.md#choose-the-recovery-scope) · [Recover the wiki](maintenance.md#publish-and-recover-this-guide)
 
-```text
-Newark room controls / Grid Dashboard
-    ├── Home Assistant → lighting, Z-Wave, ESPHome, Nest
-    ├── Sonos API → Home Assistant Sonos integration → speakers
-    ├── Printer service → label printer
-    └── TinyURL service → utility links
+## How it works {#how-the-pieces-connect}
 
-Snapshot service → fixture daily print summaries / receipt checkbox analysis
-
-Seerr → Radarr / Sonarr → SABnzbd → canonical Storage Box
-                                      ├── Plex Remote playback
-                                      └── selected NAS copies → Plex NAS playback
-
-UniFi connects the devices. Local DNS names the wiki.
-The QNAP serves this guide independently of Home Assistant Core.
-```
+Each site has its own Home Assistant. The [network guide](network.md#dns-design)
+explains how private names reach shared services. Follow [a dashboard request](dashboard.md#what-happens-when-you-press-a-control)
+or [a media request](media/usenet.md#map) through the services involved.
 
 ## What this guide knows
 
-[Generated reference tables](wiki-reference:inventory) describe repository configuration, including disabled services and excluded devices. The room, device, scene and control tables cover Newark. Dated runbooks explain what was observed. A successful build is not evidence that a device is currently online.
-
-The wiki has no live controls, media listings, application credentials, or application API access. If a service fails, begin with the owning component’s read-only checks and preserve the failure evidence.
+[Generated references](wiki-reference:inventory) describe repository settings.
+The [room catalog](wiki-reference:rooms), [lighting devices](wiki-reference:devices),
+[scenes](wiki-reference:scenes) and [controls](wiki-reference:controls) cover Newark.
+For the last verified checks, see the dated [site records](../../docs/operations/sites-validation.md).
+This guide has no live controls or device status.

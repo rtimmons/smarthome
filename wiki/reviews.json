@@ -10,8 +10,8 @@
     "reviewed_at": "2026-12-11"
   },
   "home": {
-    "fingerprint": "092737acc50ff0c2bec0e4ace0ecb74a1a47d273735019939cfedd6eb9a4f9c7",
-    "reason": "Select each Home Assistant by its registered name and HTTP origin, and pair a cabin device from the Lehigh entry.",
+    "fingerprint": "df6add7ead0da52bc0c7065bcc314958a0152db152d962f7e4e00a1247678b57",
+    "reason": "Put registry-based shortcuts, sign-in requirements and direct NAS recovery first. Preserve previous anchors and add direct symptom and maintenance links.",
     "reviewed_at": "2026-12-11"
   },
   "integrations": {

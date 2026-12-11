@@ -102,18 +102,17 @@ class ContentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown generated reference"):
             tool.rewrite_links("[Bad](wiki-reference:typo)", "wiki/content/index.md", "index.md", {}, "HEAD")
 
-    def test_home_assistant_directory_follows_registry_and_keeps_sites_separate(self):
+    def render_guide(self, guide):
         data = tool.catalog()
         mapping = dict(data["imports"])
         for component in data["components"]:
             for page in component["pages"]:
                 mapping[page] = str(Path(page).relative_to("wiki/content"))
+        source = f"wiki/content/{guide}.md"
+        return tool.rewrite_links((ROOT / source).read_text(), source, mapping[source], mapping, "HEAD")
 
-        def render(guide):
-            source = f"wiki/content/{guide}.md"
-            return tool.rewrite_links((ROOT / source).read_text(), source, mapping[source], mapping, "HEAD")
-
-        home = render("index")
+    def test_home_assistant_directory_follows_registry_and_keeps_sites_separate(self):
+        home = self.render_guide("index")
         self.assertIn("[300 Newark Home Assistant](http://hass.home.arpa:8123/)", home)
         self.assertIn("[Cabin / Lehigh Home Assistant](http://homeassistant.cabindomain/)", home)
         self.assertIn("](runbooks/docs/operations/lehigh-device-setup.md)", home)
@@ -129,9 +128,9 @@ class ContentTests(unittest.TestCase):
             path.write_text(json.dumps(registry))
             with patch.object(tool, "safe_file", return_value=path), \
                     patch.dict(os.environ, {"SITE": "lehigh", "SMARTHOME_STATE_DIR": str(ROOT)}):
-                home = render("index")
-                maintenance = render("maintenance")
-                lighting = render("lighting")
+                home = self.render_guide("index")
+                maintenance = self.render_guide("maintenance")
+                lighting = self.render_guide("lighting")
         self.assertIn("[Lake Lodge Home Assistant](http://lodge.example.invalid:8181/)", home)
         self.assertIn("[300 Newark Home Assistant](http://hass.home.arpa:8123/)", home)
         self.assertNotIn("homeassistant.cabindomain", home)
@@ -139,6 +138,23 @@ class ContentTests(unittest.TestCase):
         self.assertIn("`http://hass.home.arpa:8123/api/mcp/assist`", lighting)
         for private in ("private/secret-key", "PRIVATE_CREDENTIAL", "192.168.8.137", str(ROOT), "{{ha."):
             self.assertNotIn(private, home + maintenance + lighting)
+
+    def test_home_shortcuts_precede_first_checks_and_keep_existing_entrances(self):
+        from markdown import markdown
+        html = markdown(self.render_guide("index"), extensions=["attr_list", "toc"])
+        page = tool.PageParser()
+        page.feed(html)
+        self.assertFalse({"a-field-guide-to-the-house", "open-the-right-application", "home-assistant-by-site",
+                          "shared-services", "everyday-tasks", "when-something-stops-working",
+                          "how-the-pieces-connect", "what-this-guide-knows"} - page.ids)
+        first_checks = html.index('id="when-something-stops-working"')
+        for href in ("runbooks/docs/operations/lehigh-device-setup.md", "https://grid-dashboard.home.rytim.com/",
+                     "http://plex.home.arpa/web/", "http://seerr.home.arpa/", "https://catalog.home.rytim.com/",
+                     "http://192.168.1.66/"):
+            self.assertIn(f'href="{href}"', html[:first_checks])
+        for href in ("network.md#find-this-guide", "reference/devices.md", "reference/scenes.md",
+                     "maintenance.md#work-from-the-repository", "maintenance.md#choose-the-recovery-scope"):
+            self.assertIn(href, page.links)
 
     def test_site_fields_exclude_uncommissioned_urls_and_private_data(self):
         sites = tool.load_registry()
