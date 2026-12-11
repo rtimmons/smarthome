@@ -1,27 +1,51 @@
 # Household identity rollout
 
-The accepted design uses an AD-compatible Samba directory on Home Assistant for SMB
-credentials and Authelia on Home Assistant for browser sign-in. Migration order
-is QNAP, Forgejo, Arr, then the remaining hosted services. Existing local
-administrators, service identities, SSH keys and application ownership remain
-available during each cutover.
+Newark hosts the household Samba Active Directory (AD) and Authelia on Home
+Assistant (HA). QNAP uses the domain for SMB. Authelia handles browser sign-in
+for selected services at both sites. Each application still owns its permissions.
+Start with the [service inventory](#remaining-service-assessment) for the right
+sign-in path, or [recovery](#recovery-and-operations) for an outage.
 
 ## How sign-in works
 
-| Request | Authentication path | Authorization boundary |
-| --- | --- | --- |
-| SMB shares | Client → QNAP domain member → Samba AD on HA | QNAP share grants for AD groups; existing local recovery grants retained |
-| Forgejo browser | Client → HTTPS Forgejo → Authelia OIDC → LDAPS AD + OTP | `git-users`, explicit link to existing `ryan` account; Forgejo keeps repository permissions |
-| Arr browser | Client → HA Caddy → Authelia forward-auth → VPN cloud gateway → app | `arr-users` + OTP on every route, then an HA-only gateway credential |
-| App-to-app calls | Existing internal routes and application API keys | Application API authorization; browser cookies are not service credentials |
-| Git SSH | Existing Forgejo SSH listener and public keys | Forgejo repository grants; OIDC does not replace SSH keys |
+### Directory and browser dependencies
 
-Authelia runs on HA loopback; AD runs in a separate app network namespace.
-The directory-route app exposes the existing `.10` LAN address and waits for
-LDAPS before Authelia starts. A failure of the HA host affects both new domain
-logins and browser SSO. QNAP local recovery administration remains available.
-Neither the private directory nor browser services require inbound Internet ports.
-Public DNS supplies only ACME validation; LAN DNS supplies the service addresses.
+1. Both sites' gateways forward the shared private zones to Newark's two
+   AdGuards. They delegate `ad.home.arpa` to Samba. Check ordinary client
+   resolution and LDAP and Kerberos SRV records before diagnosing a password.
+   See [site access](sites.md#access-paths) and [DNS recovery](home-dns.md#cabin-lehigh-access).
+2. The Newark `directory` app owns the domain database, SYSVOL and Kerberos
+   tickets. The [directory route](../../directory-route/route.py) checks the
+   backend's SSH identity and waits for the production LDAPS port. Its inbound
+   forwarding rules admit the Newark LAN and Supervisor bridge. A Lehigh client
+   retaining its cabin source address has no direct grant there. DNS discovery,
+   direct Kerberos and an SMB session through the QNAP member are separate checks.
+3. Authelia listens on HA loopback. It searches enabled people and direct group
+   memberships over LDAPS, verifying the private CA and `dc1.ad.home.arpa`.
+   The existing SQLite database and storage key preserve TOTP enrollments.
+   Keep the session secret, `home.rytim.com` cookie scope, OIDC signing and
+   HMAC keys, paired client credentials and synchronized clocks. Gmail SMTP
+   over verified TLS handles enrollment mail and a startup check.
+4. The Newark [Caddy routes](../../home-proxy/Caddyfile) use the wildcard
+   certificate. [Proxy startup](../../home-proxy/run.sh) also requires the Arr
+   gateway credential in SSL storage, even for unrelated hosts. Forward-auth
+   strips inbound identity and authorization headers and asks Authelia before
+   forwarding each path. An authorization failure blocks the request. Only the
+   four Arr/SAB routes send a replacement credential to the cloud gateway.
+   The gateway removes it before forwarding requests to the apps.
+
+If Newark HA fails, both new domain logins and the shared web proxy are at risk.
+Use the [direct NAS wiki](http://192.168.1.66/) on a trusted LAN and the local
+QNAP recovery administrator. Preserve the original domain and application
+account links. Never start the retired NAS directory alongside the live one.
+
+### Directory grants and account ownership
+
+| Principal | Owner and scope |
+| --- | --- |
+| Ryan and Michael | The directory operator manages both `nas-users` memberships. QNAP applies share grants and filesystem ACLs. Ryan alone has `nas-timemachine`, `git-users` and `arr-users`. Michael has `nas-multimedia-writers`. The Git and Arr groups confer no NAS rights. |
+| `svc-authelia` and `svc-jellyfin` | The directory operator maintains separate lookup accounts for Authelia and Jellyfin. Neither needs admin, password changes or share access. Both had encrypted SMB denials on the six original shares. |
+| QNAP member and service accounts | QTS owns the domain machine trust, local emergency admins and deployment identity. Local runtime accounts such as `svc-wiki` and `svc-forgejo` have separate filesystem roles. The [NAS access plan](../plan-nas-access-model.md) distinguishes active grants from proposed backup and service roles. |
 
 ## Names and certificate trust
 
@@ -360,15 +384,76 @@ Never recreate Ryan's profile to resolve a login failure.
 
 ## Remaining service assessment
 
-| Service | Current authentication | Next integration boundary |
+### Sign-in inventory — December 11, 2026
+
+Reviewed Smarthome `833b3e75`, Identity `58a430be`, Usenet `6905cdb4` and
+Printer `40136755`. The [DNS policy](../../network-infra/dns/policy.json)
+covers all 12 named HTTPS routes. The saved Authelia policy matched the nine
+forward-auth hosts and both client registrations in the Identity renderer.
+The saved household roster matched the groups in `identity-infra/create_users.py`.
+The retained SMB, Authelia restore and Jellyfin account-link receipts agree with
+the October rollout. These are configuration and receipt checks.
+Dates in the inventory identify separate operational evidence.
+
+#### Browser access through Newark
+
+The two confidential clients use authorization code and `client_secret_basic`
+with default-deny policies. Each needs the exact callback and trusted HTTPS
+from the browser and from the application to `https://auth.home.rytim.com`.
+Preserve these registrations when restoring the [credential vault](#git-tracked-sops-credential-escrow).
+
+| Client | Required identity and callback | What the application owns |
 | --- | --- | --- |
-| QNAP SMB | Verified AD accounts and preserved local recovery accounts | Keep the native domain join and share groups; browser proxy authentication cannot authenticate SMB. |
-| QNAP administration | Existing local administrator; domain membership is active | Preserve emergency administration independently of the browser identity service. |
-| Catalog / OliveTin | Native Authelia OAuth at `https://catalog.home.rytim.com`, with an outer MFA gate and existing local recovery login | Only `ryantimmons` receives the existing operator capabilities. The user confirmed OAuth sign-in and visible operator actions on October 25, 2026; no copy or transfer was started. |
-| Jellyfin / Moonfin | Jellyfin 12.3.0 with official LDAP-Auth 24.0.0.0, verified LDAPS and the existing `ryan` profile | Shared AD password on native clients; no browser redirect gate or Authelia MFA on the playback API. Local recovery administration is separate. |
-| Plex and Seerr | Native Plex login plus the explicitly approved dedicated Moonfin request account | Preserve those client and API flows; do not put browser redirects in front of native playback or the request integration. |
-| HA administration and community add-ons | Existing HA authentication and ingress | Keep HA ingress as the authenticated boundary pending a separate supported integration. |
-| Standalone LAN tools: grid dashboard, printer, tinyurl and wiki | New HTTPS browser entrances use Authelia MFA, restricted to `ryantimmons` | Existing LAN HTTP, direct ports and HA ingress remain for kiosks and native clients. These are explicit ungated compatibility paths, not universal SSO enforcement. |
+| [Forgejo](../../git-host/README.md) | `git-users` and MFA, S256 PKCE, `openid email profile groups`. `https://git.home.rytim.com/user/oauth2/authelia/callback` | Native OIDC links Ryan to the existing `ryan` administrator. Keep registration closed. Recover the database, repositories and keys together. Local login, direct SSH on `git-ssh.home.arpa:2222` and scoped HTTPS API tokens remain separate. |
+| [Catalog / OliveTin](#catalog-sso-october-24-2026) | `ryantimmons` and MFA at both forward-auth and OAuth, `openid profile`. `https://catalog.home.rytim.com/oauth/callback` | The adapter maps verified `preferred_username` to `household-owner`. Keep the local login and `catalog-operators` ACL, previous adapter and auth file. Only this client has the no-PKCE exception. |
+
+Forgejo's existing link survived the October backup. The
+[December 9 rehearsal](../../git-host/README.md#december-9-2026-recovery-rehearsal)
+verified the restored service in isolation. On December 11 an intermittent
+[OTP session failure](#forgejo-sign-in-stops-at-the-authelia-otp-form) cleared
+on fresh sign-in. Repeated consent is a separate client-policy question.
+The owner confirmed Catalog OAuth and visible operator actions on October 25
+without starting a transfer.
+
+| Other MFA entrances | Owner and retained access |
+| --- | --- |
+| [Radarr, Sonarr, Prowlarr and SABnzbd](#arr-browser-gateway) | `arr-users` and MFA. Preserve `/radarr/` and `/sonarr/`. Prowlarr uses External login. The [cloud gateway](../../usenet-infra/docs/lan-ui.md#household-sso-gateway) checks HA's address and machine credential over IPsec, then strips credentials. Keep numeric Basic recovery from the authorized network, original Prowlarr config and each app's API key. All four browser logins passed October 25. |
+| [Grid Dashboard, Printer and TinyURL](#standalone-browser-entrances) | `ryantimmons` and MFA on HTTPS. HA owns authenticated ingress. Newark kiosks, QR links, `go` redirects and mapped HTTP ports use LAN trust instead. Preserve local control and generated links when rolling back the proxy. |
+| [Wiki](wiki.md#addresses-and-evidence) | `ryantimmons` and MFA on HTTPS. The NAS serves static files under `svc-wiki`. Its direct HTTP recovery entrances have no sign-in. Restore the last verified publication independently of HA. |
+
+#### Native clients and service credentials
+
+| Owner | Access, evidence and recovery boundary |
+| --- | --- |
+| QNAP SMB and Time Machine | [October checks](#rollout-checkpoint-october-24-2026) verified machine trust and synthetic share permissions. The later [private-share check](../plan-nas-access-model.md) allowed AD Ryan and denied AD Michael. Keep the QTS settings backup and [backup encryption password](#time-machine-after-the-domain-join-october-25-2026) separate from the AD password. |
+| [Jellyfin and Moonfin](#jellyfin-and-moonfin-directory-login-october-24-2026) | Jellyfin's LDAPS plugin links Ryan's existing profile and alias. October checks verified unchanged permissions, Michael denied and a separate hidden local administrator. Preserve native API sessions and restore the matching plugin, CA and database. |
+| Plex and [Seerr](../../usenet-infra/docs/seerr.md) | Plex owns viewer permissions. Seerr retains Plex owner login, closed enrollment and a separate Moonfin local account limited to requests and auto-approval. Preserve user IDs, the Plex token and Seerr settings. Remote API-key access stays denied. Verify native profile linkage before changing grants. |
+| [Filex](../../usenet-infra/docs/filex.md) | Retain the pinned SSH tunnel, restricted operator login and loopback-only bootstrap admin. NAS staging uses separate SFTP keys and the `svc-filex` runtime. October 29 synthetic SFTP checks passed. Restore operator and host credentials from the [Filex backup](../../usenet-infra/docs/filex-recovery.md). |
+| [HA at each site](#home-assistant-credential-recovery) | Each installation owns its accounts, mobile tokens, ingress and UI integrations. Keep site-specific SSH keys, native backups, HomeKit pairings and vendor grants. Local HA login must remain independent of Newark SSO. |
+| [UniFi](sites.md#access-paths) and [AdGuard](home-dns.md) | Keep each console's operator access and site credential independent. Use HA ingress for its resolver and local administration through dedicated SSH for the NAS resolver. The scanner's HA token inherits the provisioning user's permissions. Restore it separately from the NAS resolver password and policy journal. |
+| Newark app APIs | Sonos API uses the Supervisor token for HA. The [snapshot service](../../snapshot-service/README.md) relies on network access. Keep direct listeners separate from browser MFA. NAS and cloud status notifications use distinct private [NAS](../../usenet-infra/docs/operations.md#newark-nas-backup-health-notifications) and [Seerr](../../usenet-infra/docs/native-media.md#seerr-recovery-reporting) webhooks. Restore each sender and receiver together. |
+| [MongoDB](../../mongodb/README.md#read-only-check-from-the-newark-trusted-lan) | Printer and TinyURL use the internal app address. Newark read anonymous metadata on December 9. Separate collection-scoped SCRAM-SHA-256 accounts passed isolated tests only. Inventory all clients and rehearse cold recovery before an approved cutover that preserves Newark LAN access. |
+
+#### Acceptance still needed
+
+* **Household owner and application operators.** The [December 7 proxy checks](service-hostnames.md#december-7-proxy-checks)
+  established redirects and native challenges from Lehigh. The
+  [December 8 tests](sites-validation.md#lehigh-protected-dns-and-newark-listener-batch)
+  confirmed the six direct Newark ports were blocked from Lehigh. On each
+  intended client, verify an allowed sign-in, expected denial, MFA where
+  required, original account permissions, sign-out and recovery login before
+  removing any existing path. Record explicit owner decisions for exceptions.
+  Preserve playback, service API keys, kiosks and local administration.
+* **NAS and directory operators.** On actual Newark and Lehigh clients, record
+  the negotiated authentication method, an allowed encrypted SMB tree connect
+  and a restricted-share denial after authentication. Do not enumerate files.
+  Timeouts or a failed session setup cannot establish a share denial. Reconcile
+  machine trust, account identities and SYSVOL permissions with a current
+  isolated restore before changing the domain.
+* **Service owners.** Keep [other listeners](service-hostnames.md#defer-or-keep-existing-access)
+  under existing ingress, native or network controls. Verify ownership of the
+  separate HA Radarr instance before routing it. Keep stopped add-ons offline.
+  Check the matching application backup and rollback path before any migration.
 
 The [QTS domain-security guide](https://docs.qnap.com/operating-system/qts/5.2.x/en-us/domain-security-5933D0DB.html)
 supports directory accounts for NAS access. This does not turn QTS administration
@@ -397,9 +482,10 @@ including API paths, requires Ryan's Authelia MFA session. Other household users
 have no new grants. Incoming credentials and identity headers are stripped before
 forward authentication; unavailable SSO fails closed.
 
-The old `.home.arpa` names, direct service ports and HA ingress stay available.
-They remain a LAN trust boundary: knowing a direct address still bypasses this
-browser gate. Do not describe this rollout as network-wide enforcement. Kiosk
+Newark's legacy Dashboard, Printer and TinyURL HTTP aliases and direct ports
+bypass the browser gate. Their HA ingress routes use HA authentication.
+Lehigh uses protected HTTPS or authenticated ingress for these tools.
+The [NAS wiki](wiki.md#addresses-and-evidence) retains direct HTTP recovery. Kiosk
 segmentation and per-client credentials would be separate work before closing those
 paths. The HA printer REST command on localhost and existing QR links are unchanged.
 The HTTPS dashboard links to the HTTPS printer; the printer proxy retains its LAN
