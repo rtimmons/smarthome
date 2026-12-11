@@ -339,6 +339,7 @@
         "tools/plex-secondary.test.cjs",
         "docs/operations/plex-ha-trial-results.json",
         "tools/checkout/*",
+        "update.sh",
         "new-hass-configs/iterate.sh",
         "tools/sites/*",
         "sites/*",

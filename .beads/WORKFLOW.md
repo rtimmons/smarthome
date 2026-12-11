@@ -15,6 +15,73 @@ bd --actor <actor> update <id> --claim
 
 Use focused checks that exercise the changed behavior. Delegate only for useful independent progress or to resolve a concrete review question. Give each worker explicit ownership, a candidate or base when relevant, and the expected evidence. Choose the model and effort according to the uncertainty and consequences. Reuse checks on the same candidate unless its relevant environment changed or a concrete concern calls for another run.
 
+## Worker selection and approvals
+
+Keep the operator's selected coordinator. For a new timed run or complex
+integration, prefer GPT-6.3 Astra Max. When delegation is authorized, match
+each assignment to the work using the [Codex subagent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+| Assignment | Starting model and effort |
+| --- | --- |
+| Cross-service investigation, ambiguous failure or high-consequence review | Inherit the Astra coordinator for the hardest work. Use GPT-6.3 Astra High for a focused review. |
+| Bounded implementation, documentation, tests or routine cop | GPT-6.2 Sol Medium. Move to High if the worker must trace complex logic. |
+| Mechanical inventory, link checks or repeatable evidence collection | GPT-6 Luna High |
+
+Use a fresh worker with a concise brief for an explicit model or effort.
+Include the bead, base, scope, authority and acceptance check. Inherit context
+only when it is useful and the parent's model and effort fit. If a model is
+unavailable, use a capable available model and record the substitution.
+Keep the coordinator responsible for review and integration.
+
+The desktop preference is **Approve for me**, with `on-request` and
+`workspace-write`. Check the active reviewer before delegating. A worker
+inherits the parent settings at launch. A later change can leave existing
+workers on manual review. If the mode is unclear, `./update.sh --session current`
+reads only this chat's recorded settings. `./update.sh --check` checks saved
+defaults separately. Treat unavailable session evidence as unknown.
+
+If the reviewer is unexpectedly manual, tell the operator once and continue
+authorized sandboxed work. Respect an intentional manual selection. After
+the operator changes modes, preserve any affected worker's progress, confirm
+it has stopped and use a fresh worker for its remaining work. Reconcile the
+Beads claim first. Never change permissions, add broad command rules or retry
+a denied operation through another agent. Keep live actions, publication
+and operator-only decisions subject to their existing approval rules.
+
+## Verify Codex approvals
+
+Run this diagnostic only on explicit request. Use a fresh local GPT-6.3 Astra
+Max chat with the normal desktop selection. Report any manual mode before
+changing it. This is a read-only verification of the existing rollout bead.
+Do not claim work, edit files, change settings or execute the displayed recipes.
+
+1. Run `./update.sh --check` and `./update.sh --session coordinator`. Compare
+   the saved reviewer with the initial, current and turn reviewers. If either
+   check fails, report the discrepancy before making any test escalations.
+2. If both pass, spawn one fresh worker per row below the coordinator.
+   Use a fresh context, no nested delegation and no model override for
+   `inherit`. Each participant runs `./update.sh --session ROLE` in its own
+   thread. An unavailable model or missing evidence must be reported.
+
+   | Role | Expected model and effort | Recipe to display |
+   | --- | --- | --- |
+   | coordinator | GPT-6.3 Astra Max | `beads-init` |
+   | inherit | GPT-6.3 Astra Max | `wiki-check` |
+   | sol | GPT-6.2 Sol Medium | `sites-test` |
+   | luna | GPT-6 Luna High | `site-info` |
+
+3. Each participant with passing settings checks verifies the root Justfile
+   and its imports against HEAD and runs `just --no-dotenv --show RECIPE`
+   normally. For this routing test only, repeat that exact display once
+   with `require_escalated`, a role-specific justification and no prefix rule.
+   Stop that probe on denial. Do not request any broader access.
+4. Return one expected versus actual row per role. Expect `on-request`,
+   `workspace-write`, `auto_review` from startup, both displays exiting 0,
+   one automatic allow and zero manual prompts. Confirm the route from
+   the Auto-review item or the matching local reviewer record for this run.
+   Mark missing evidence unverified. Command success alone cannot identify
+   who approved it. Share only the comparison and any discrepancies.
+
 ## Run Cops
 
 A cop is a cold sub-agent task, script, or prompt that looks for actionable work and files its findings as beads. `Run Cops` runs every cop listed below. A request naming a cop runs just that cop. The invocation authorizes discovery and Beads triage. Fixes follow the ordinary scoped-work or autopilot workflow.

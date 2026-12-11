@@ -96,6 +96,21 @@ Run `just beads-init` on first use or after cleaning or restoring a checkout.
 The Beads tracker stays in the private workstation tree and is covered by new
 encrypted snapshots. Keep Beads idle while capturing a snapshot.
 
+### Codex approvals for Beads
+
+On a prepared workstation, `./update.sh --check` compares the saved Codex
+defaults with the expected reviewer, approval policy and sandbox. In a local
+chat, `./update.sh --session current` checks the active settings. Select
+**Approve for me** before delegating so workers inherit automatic review.
+The [contributor guide](../../AGENTS.md#beads-workflow) covers role selection.
+
+To make automatic review the default across projects, the operator can run
+`./update.sh`. It backs up the existing Codex configuration beside the original,
+changes only the top-level reviewer and prints the private diagnostic file path.
+Keep the backup private. To undo just this change, restore the previous
+`approvals_reviewer` value from the backup. Restart the app and use a fresh
+chat to verify inheritance. Live changes still require their usual approvals.
+
 ## Recover household sign-in
 
 Start with the [sign-in lookup](network.md#which-sign-in-should-i-use).

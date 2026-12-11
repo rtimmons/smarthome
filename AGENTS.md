@@ -42,6 +42,11 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   [autopilot](.beads/AUTOPILOT.md) within the current authorized initiative.
   `resume` or `keep going` continues that initiative. `stop` reconciles it for
   handoff.
+- For delegated work, follow the [worker selection and approval checks](.beads/WORKFLOW.md#worker-selection-and-approvals).
+  Prefer GPT-6.3 Astra Max for complex coordination, GPT-6.2 Sol Medium for
+  bounded implementation and GPT-6 Luna High for narrow, repeatable checks.
+  Honor explicit model choices. Check the parent's reviewer before dispatch.
+  Use the normal sandbox first. Automatic review never grants operator consent.
 - **Timed autopilot goal.** `Pursue the goal in the agent instructions for X minutes`
   starts or resumes Smarthome Beads autopilot for the stated wall-clock budget.
   Prioritize the active verified handoff, then use spare capacity to claim

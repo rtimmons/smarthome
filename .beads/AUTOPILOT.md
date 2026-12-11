@@ -30,6 +30,12 @@ approvals before claiming it.
 
 ## Continuous worker pool
 
+At the start of each run check the active approval mode and apply the
+[worker selection guidance](WORKFLOW.md#worker-selection-and-approvals).
+Choose the model and effort for each batch. Reuse a worker when its scope,
+model and reviewer still fit. If approval settings change, reconcile affected
+workers before assigning more work to them.
+
 During timed autopilot, the primary agent sets priorities, manages dependencies,
 routes approval requests, integrates results, runs combined checks and handles
 the final handoff. Delegate investigation, implementation, focused testing,

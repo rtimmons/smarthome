@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "beb5b46f6b536b38f9838f02b0a89b35b1e4ecd7cd52a6143a7ef8cc49f5e34b",
-    "reason": "Link the sign-in lookup and match emergency access and native identity restore scope to the December 11 recovery check.",
+    "fingerprint": "4d568bba2d30378dccdcf6c515ee7dcecf73522bb6d8156241f86b857186a17e",
+    "reason": "Document and test the operator-run Codex reviewer update, private backup, and read-only session checks for delegated Beads work.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
