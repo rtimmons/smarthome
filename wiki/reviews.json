@@ -45,8 +45,8 @@
     "reviewed_at": "2026-12-11"
   },
   "utilities": {
-    "fingerprint": "2bc8a1a3932185c2019db2a4ad5db2c3d9b06456f93f6e8bfd536154d18a99fe",
-    "reason": "Verified that TinyURL attempts client cleanup before retrying MongoDB connection, deduplication, or index failures. Checked authenticated host selection, anonymous aliases, and redacted startup and request errors.",
+    "fingerprint": "02a84b7ae52636f04c93dd4f12b0e2b49b62d0cba542cbe2b61cb5562c5de00a",
+    "reason": "Verified that TinyURL resumes pending duplicate deletes before merging again, preserves visit totals on retry, and rejects stale cleanup markers. Reviewed the single-instance startup and interrupted rollback guidance.",
     "reviewed_at": "2026-12-11"
   }
 }

@@ -28,7 +28,15 @@ Tiny URL management add-on with a simple web UI and REST API. Create short links
 
 TinyURL deduplicates existing mappings and ensures unique slug and target
 indexes before it serves requests. A failed connection or migration triggers
-client cleanup before the next startup attempt.
+client cleanup before the next startup attempt. Deduplication saves the merged
+visit totals and the pending duplicate IDs together in MongoDB. The next startup
+against the same database finishes deleting those duplicates before merging more
+records.
+
+Run a single TinyURL instance and pause direct writes to its collection during
+startup migration. If startup is interrupted, restart the same version against
+the same database and wait for it to serve requests before resuming writes. For
+rollback before migration completes, restore the matching pre-migration backup.
 
 ## Local development
 
