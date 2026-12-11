@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "2882df4bdb684bbf3d0de717afd3eb22d0489ca7bebf0284fa30296b2d555bb5",
-    "reason": "Point Lehigh restart and rollback failures to the actual restored or intervention outcomes, retained files, retry block, Core health and managed configuration checks exercised offline.",
+    "fingerprint": "d68849c12f877c4586e7ca640be4fbc4595bf4061295dcd133ec3f4e81e47b44",
+    "reason": "Verified Forgejo site refusal precedes the wiki wrapper and NAS transport, preserving explicit/default Newark operation and direct backup verification.",
     "reviewed_at": "2026-12-11"
   },
   "media": {
@@ -35,8 +35,8 @@
     "reviewed_at": "2026-12-11"
   },
   "network": {
-    "fingerprint": "9b02e870bd0633a9644f1f4ac40ee85129a8a18730a63b673fd5d7deefc1b610",
-    "reason": "Checked the Lehigh recovery access guidance against the registered site and controller routes used by the DNS diagram.",
+    "fingerprint": "a7000fb729887238bafe9686c2117fce2c7605fb9fe44d3b90929fe7478a0e1c",
+    "reason": "Checked the Identity source guides against the Newark-only staging and directory deployment paths used by the household sign-in runbook.",
     "reviewed_at": "2026-12-11"
   },
   "printing": {

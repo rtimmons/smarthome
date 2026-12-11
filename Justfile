@@ -581,7 +581,7 @@ deploy-force *args="":
 
 # Manage the isolated NAS Git host with the existing dedicated NAS environment.
 [group: 'git-host']
-git-host action='status':
+git-host action='status': _site-newark
 	@if [ {{quote(action)}} = deploy ]; then ./wiki/run with-deployment --scope git-host -- just _git-host {{quote(action)}}; else just _git-host {{quote(action)}}; fi
 
 # Run a controller command with the existing NAS connection configuration.

@@ -34,31 +34,17 @@ the owning runbook for permissions, change approval and recovery.
 | Household private DNS | Root `dns` and `dns-*` network operations use `nas-run`; the DNS helper separately enforces Newark. Shared private zone records and scanner state belong to the Newark HA/NAS AdGuard pair. Each gateway owns its forwarding rules. | Check the cabin gateway's forwarding path, then the Newark owner answer. Cabin-owned names follow the routes in the [DNS runbook](home-dns.md#cabin-lehigh-access). Changes to each UniFi gateway require approval for that controller. |
 | Newark proxy, AD, SMB and browser sign-in | Caddy and the HA identity add-ons use Newark add-on deployment. `just identity` selects the private Identity module and the NAS environment; HA staging requires explicit Newark for writes and uses the dedicated Newark identity. | Use shared HTTPS entrances or the documented native endpoint where the route and account permit it. The cabin keeps local HA sign-in. Check [proxy scope](service-hostnames.md#shared-proxy-access) and [native client credentials](household-identity.md#native-clients-and-service-credentials). |
 | Usenet, Filex, NAS and cloud backups | Root `just usenet` and its catalog, native and recovery aliases go through the Newark-only private-module dispatcher. The module selects its NAS, cloud or storage target from its own private inputs. Backup, archive-age and restore scope belong to that job's runbook. | The browser route and the operator command have separate dependencies. Check the [module operations](../../usenet-infra/docs/operations.md), [Filex scope](../../usenet-infra/docs/filex.md#deployment-and-scope) and [backup limits](../../usenet-infra/docs/scheduled-backups.md). |
-| Forgejo and the static wiki | `git-host` manages Forgejo on the Newark NAS through `nas-run`. `wiki-deploy` and `wiki-rollback` are Newark-only. The wiki can also publish following a successful supported service deployment. | Forgejo HTTPS, Git SSH and the wiki use separate listeners or routes. Check [Forgejo access and backups](../../git-host/README.md) and [wiki publication and rollback](wiki.md#publish). |
+| Forgejo and the static wiki | `git-host` checks the site before its wiki wrapper and manages Forgejo on the Newark NAS through `nas-run`. Direct management and backup verification check the same site before NAS transport. `wiki-deploy` and `wiki-rollback` are Newark-only. The wiki can also publish following a successful supported service deployment. | Forgejo HTTPS, Git SSH and the wiki use separate listeners or routes. Check [Forgejo access and backups](../../git-host/README.md) and [wiki publication and rollback](wiki.md#publish). |
 | Printer, dashboard and utilities | Root printer commands use the Newark module guard and the module's configured printer endpoint. The dashboard, TinyURL and printer HA add-ons are managed on Newark. | Legacy HTTP dashboard, printer and short-link proxy routes are Newark-only. For shared dashboard access use the documented protected HTTPS or authenticated HA ingress. See [proxy scope](service-hostnames.md#shared-proxy-access). |
 | Finder mounts | `mount-usenet-nas` and `mount-storage-box` open explicitly configured SMB URLs from the Mac. The same arguments select the same server regardless of `SITE`. | Verify the destination and the intended share/account for the client workflow. Use the [NAS access policy](../plan-nas-access-model.md) and [identity runbook](household-identity.md#native-clients-and-service-credentials). |
 
-## Caller differences to resolve
+## Private module entry points
 
-- `SITE=lehigh just git-host deploy` enters the wiki deployment wrapper before
-  the nested `nas-run` refusal. The wrapper can reach its read-only wiki
-  preflight before the guard. Other `git-host` actions go straight through
-  `nas-run`. Use the Newark target for approved Forgejo work. The guard should
-  move before the deployment wrapper. [Root recipes](../../Justfile) ·
-  [Wiki wrapper](../../wiki/tool.py).
-- The private Printer agent guide and both Identity entry guides still show
-  bare HA deploy commands. The current root command requires an explicit site.
-  Use `SITE=newark just deploy printer` or
-  `SITE=newark just deploy directory` for the corresponding approved change.
-  Update the examples in their owning modules.
-  [Printer instructions](../../printer/AGENTS.md) ·
-  [Identity instructions](../../identity-infra/AGENTS.md) ·
-  [Identity README](../../identity-infra/README.md).
-- Enter hosted operations through the root wrappers. The shared module guard
-  lives in the workspace dispatcher. A Justfile invoked directly inside a
-  private checkout can follow its module's fixed host inventory without
-  entering that guard. The module's own transport checks still apply.
-  [Workspace module dispatcher](../../tools/workspace/modules.sh).
+Enter hosted operations through the root wrappers. The shared module guard
+lives in the workspace dispatcher. A Justfile invoked directly inside a
+private checkout can follow its module's fixed host inventory without entering
+that guard. The module's own transport checks still apply.
+[Workspace module dispatcher](../../tools/workspace/modules.sh).
 
 The [dated site validation](sites-validation.md) owns evidence of actual
 client access and recovery. A Lehigh recovery copy or replica of a
