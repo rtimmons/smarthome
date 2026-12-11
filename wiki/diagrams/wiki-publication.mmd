@@ -1,0 +1,6 @@
+flowchart TD
+    A[Build wiki and read receipts] -->|Pass| B[Deploy services]
+    B -->|Success| C[Save deployment receipts]
+    C --> D[Publish candidate wiki]
+    D -->|Pass| E[Serve new release]
+    D -->|Fail| F[Keep prior release]

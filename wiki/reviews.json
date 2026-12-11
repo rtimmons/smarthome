@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "4d568bba2d30378dccdcf6c515ee7dcecf73522bb6d8156241f86b857186a17e",
-    "reason": "Document and test the operator-run Codex reviewer update, private backup, and read-only session checks for delegated Beads work.",
+    "fingerprint": "59f54ea5f1edc7393a094eb805344e2206233743d7a1fd758b2626e8f9f53c81",
+    "reason": "Traced Newark read-only configuration preview and guarded activation, Lehigh protected backup and package activation, and publication recovery to committed helpers and offline fixtures.",
     "reviewed_at": "2026-12-11"
   },
   "media": {

@@ -1,0 +1,23 @@
+stateDiagram-v2
+    state "Preview package and include" as Preview
+    state "Verify protected backup" as Backup
+    state "Test restore and matching Core" as Validate
+    state "Require approved digest" as Approve
+    state "Lock and recheck inputs" as Gate
+    state "Save and write files" as Write
+    state "Check, restart and verify" as Check
+    state "Try restoring prior files" as Restore
+    state "Hold copy, block retry" as Hold
+
+    [*] --> Preview
+    Preview --> [*]: No change
+    Preview --> Backup: Changed
+    Backup --> Validate
+    Validate --> Approve: Receipt
+    Approve --> Gate: Apply
+    Gate --> Write
+    Write --> Check
+    Check --> [*]: Pass
+    Check --> Restore: Fail
+    Write --> Restore: Fail
+    Restore --> Hold: Conflict or failure
