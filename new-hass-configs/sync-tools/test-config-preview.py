@@ -11,12 +11,13 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/sites"))
-from test_entrypoints import EntrypointFixture
+from test_entrypoints import ROOT, EntrypointFixture
 
 
 REMOTE_CONFIG = "root@hass.home.arpa:/config/"
 RELEASE = "2026.12.1"
 SECRET = "fixture-private-value"
+PACKAGE = Path("packages/nas_backup_health.yaml")
 
 
 def fixture_tool(tool, arguments):
@@ -44,7 +45,9 @@ def fixture_tool(tool, arguments):
             i for i, argument in enumerate(arguments) if not argument.startswith("-")
         ]
         if arguments[destination_index] == REMOTE_CONFIG:
-            assert "--dry-run" in arguments and "--checksum" in arguments
+            assert "-anic" in arguments or ("--dry-run" in arguments and "--checksum" in arguments)
+            if mode == "record-candidate":
+                shutil.copytree(arguments[source_index], fixture / "validated-candidate")
             arguments[destination_index] = str(live) + "/"
         if arguments[source_index] == REMOTE_CONFIG:
             if mode == "transfer-failure":
@@ -93,6 +96,13 @@ def fixture_tool(tool, arguments):
         assert not (staged / ".storage/auth").exists()
         assert not (staged / "home-assistant_v2.db").exists()
         assert not (staged / "obsolete.yaml").exists()
+        if mode in {"retained-package", "record-candidate"}:
+            assert (staged / PACKAGE).read_text() == f"retained_package: {SECRET}\n"
+        elif mode == "enabled-package":
+            assert (staged / PACKAGE).read_text() == "# candidate receiver\n"
+        else:
+            assert not (staged / PACKAGE).exists()
+        assert not (staged / "packages/unrelated.yaml").exists()
         if mode == "invalid-include":
             assert "missing.yaml" in (staged / "configuration.yaml").read_text()
             sys.exit(f"Fatal error while loading config: {SECRET}")
@@ -109,6 +119,9 @@ class PreviewTests(EntrypointFixture):
     def setUp(self):
         super().setUp()
         self.config = self.checkout / "new-hass-configs"
+        shutil.copy2(ROOT / "tools/checkout/state.py", self.checkout / "tools/checkout/state.py")
+        (self.bin / "readlink").symlink_to(shutil.which("readlink"))
+        self.marker = self.state / "tree/new-hass-configs/optional-packages/nas_backup_health.enabled"
         self.live = self.base / "live-config"
         self.core = self.base / "core-service"
         self.core.write_text("pid=1234 running=true\n")
@@ -167,6 +180,81 @@ class PreviewTests(EntrypointFixture):
         self.assertIn("scripts.yaml", result.stdout)
         self.assertRegex(result.stdout, r"deleting\s+obsolete\.yaml")
         self.assertIn("Isolated Core configuration check passed", result.stdout)
+
+    def add_live_receiver(self):
+        receiver = self.live / PACKAGE
+        receiver.parent.mkdir()
+        receiver.write_text(f"retained_package: {SECRET}\n")
+        receiver.with_name("unrelated.yaml").write_text("# remove on deploy\n")
+        return receiver
+
+    def set_receiver_intent(self, content):
+        self.marker.parent.mkdir(parents=True, exist_ok=True)
+        self.marker.write_bytes(content)
+        self.marker.chmod(0o600)
+
+    def test_unknown_receiver_is_effective_input_and_only_its_path_is_retained(self):
+        self.add_live_receiver()
+        result = self.run_preview("retained-package")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Validating the retained", result.stdout)
+        self.assertNotRegex(result.stdout, r"deleting\s+packages/nas_backup_health\.yaml")
+        self.assertRegex(result.stdout, r"deleting\s+packages/unrelated\.yaml")
+
+    def test_needed_ignores_unknown_receiver_but_detects_intentional_removal(self):
+        receiver = self.add_live_receiver()
+        result = self.run_preview("record-candidate")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        shutil.copytree(self.base / "validated-candidate", self.live, dirs_exist_ok=True,
+                        copy_function=shutil.copy2)
+        (self.live / "obsolete.yaml").unlink()
+        receiver.with_name("unrelated.yaml").unlink()
+        result = self.run_command(self.just_command("deploy-needed", child=True),
+                                  env={"PREVIEW_FIXTURE_MODE": "success"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "false")
+        self.set_receiver_intent(b"disabled\n")
+        result = self.run_command(self.just_command("deploy-needed", child=True),
+                                  env={"PREVIEW_FIXTURE_MODE": "success"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "true")
+
+    def test_disabled_receiver_is_removed_from_effective_candidate(self):
+        self.add_live_receiver()
+        self.set_receiver_intent(b"disabled\n")
+        result = self.run_preview()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"deleting\s+packages/nas_backup_health\.yaml")
+
+    def test_legacy_enabled_receiver_uses_generated_candidate(self):
+        self.add_live_receiver()
+        self.set_receiver_intent(b"")
+        receiver = self.config / PACKAGE
+        receiver.parent.mkdir()
+        template = self.config / "optional-packages/nas_backup_health.yaml.in"
+        template.parent.mkdir()
+        template.write_text("# candidate receiver\n")
+        receiver.symlink_to("../optional-packages/nas_backup_health.yaml.in")
+        result = self.run_preview("enabled-package")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("Validating the retained", result.stdout)
+
+    def test_unknown_refuses_symlinked_live_receiver_instead_of_treating_it_as_absent(self):
+        receiver = self.add_live_receiver()
+        receiver.unlink()
+        receiver.symlink_to("../secrets.yaml")
+        result = self.run_preview()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Retained Newark NAS backup health package is unsafe", result.stderr)
+        self.assertFalse(any(event["tool"] == "podman" and "run" in event["args"]
+                             for event in self.records(self.events)))
+
+    def test_malformed_intent_fails_before_live_comparison(self):
+        self.set_receiver_intent(b"invalid!\n")
+        result = self.run_preview()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Unsafe NAS backup health opt-in marker", result.stderr)
+        self.assertEqual(self.records(self.events), [])
 
     def test_core_rejection_fails_without_exposing_private_output(self):
         (self.config / "configuration.yaml").write_text("script: !include missing.yaml\n")

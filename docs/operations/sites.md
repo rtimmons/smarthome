@@ -141,6 +141,16 @@ Validation happens before upload. A Core upgrade or a changed upload
 aborts activation before any managed files are written. Run the command
 again to validate a fresh candidate.
 
+When the NAS backup health receiver choice is unknown after minimal checkout
+recovery, the preview and deploy leave its installed package in place. The
+checker uses a private copy of the installed package when it exists. The
+uploaded archive contains only managed files. Under the activation lock,
+the expected presence and contents of the retained receiver must still
+match the validated input. A changed receiver stops activation. If it has
+changed during an attempted restart, rollback keeps its recovery copy for
+operator review. Use the [checkout recovery guide](../setup/disposable-checkout.md#reconnect-a-prepared-checkout)
+to manage or deliberately remove the receiver.
+
 The config phase uploads the checked archive to a private staging directory
 on Newark. Under the configuration lock it requires a healthy baseline,
 verifies the archive's SHA-256 and the installed Core version, and saves

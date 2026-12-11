@@ -177,22 +177,34 @@ def load_manifest(state):
         raise StateError('Overlapping state roots.')
     return manifest
 
-def prepare_nas_health_package(state, repo, *, enable=None):
+def nas_health_intent(state):
     tree = state / 'tree'
     marker_path = Path(NAS_HEALTH_MARKER)
     if any((tree / parent).is_symlink() for parent in marker_path.parents):
         raise StateError('Symlinked NAS backup health opt-in marker parent refused.')
-    marker = tree / marker_path
     try:
-        metadata = marker.lstat()
+        fd = os.open(tree / marker_path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
-        active = False
-    else:
-        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_size
+        return 'unknown'
+    except OSError as error:
+        raise StateError('Unsafe NAS backup health opt-in marker.') from error
+    with os.fdopen(fd, 'rb') as stream:
+        metadata = os.fstat(stream.fileno())
+        disabled = b'disabled\n'
+        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_size not in (0, len(disabled))
                 or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) != 0o600):
             raise StateError('Unsafe NAS backup health opt-in marker.')
-        active = True
+        value = stream.read(len(disabled) + 1)
+    if value == b'' and metadata.st_size == 0:
+        return 'enabled'
+    if value == disabled and metadata.st_size == len(disabled):
+        return 'disabled'
+    raise StateError('Unsafe NAS backup health opt-in marker.')
 
+
+def prepare_nas_health_package(state, repo, *, enable=None):
+    current = nas_health_intent(state)
+    desired = current if enable is None else 'enabled' if enable else 'disabled'
     package = repo / NAS_HEALTH_PACKAGE
     template = repo / NAS_HEALTH_TEMPLATE
     target = Path(os.path.relpath(template, package.parent))
@@ -201,20 +213,27 @@ def prepare_nas_health_package(state, repo, *, enable=None):
         raise StateError('Conflicting NAS backup health package in the checkout.')
     if any((repo / parent).is_symlink() for parent in package.relative_to(repo).parents):
         raise StateError('Symlinked NAS backup health package parent refused.')
-    if enable is True or (enable is None and active):
+    if desired == 'enabled':
         if template.parent.is_symlink() or template.is_symlink() or not template.is_file():
             raise StateError('NAS backup health package template is missing or unsafe.')
-        if not active:
-            private_dir(marker.parent)
-            marker.touch(mode=0o600, exist_ok=False)
         if not linked:
             package.parent.mkdir(parents=True, exist_ok=True)
             package.symlink_to(target)
-    else:
-        if active:
-            marker.unlink()
-        if linked:
-            package.unlink()
+    elif linked:
+        package.unlink()
+
+    if desired != current:
+        marker = state / 'tree' / NAS_HEALTH_MARKER
+        private_dir(marker.parent)
+        with tempfile.NamedTemporaryFile(dir=marker.parent, delete=False) as stream:
+            pending = Path(stream.name)
+            try:
+                stream.write(b'disabled\n' if desired == 'disabled' else b'')
+                stream.flush()
+                os.fsync(stream.fileno())
+                os.replace(pending, marker)
+            finally:
+                pending.unlink(missing_ok=True)
 
 
 def prepare(state, repo=REPO):
@@ -445,7 +464,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=[
         'plan', 'migrate', 'prepare', 'backup', 'restore', 'status', 'promote-build-roots',
-        'enable-nas-backup-health', 'disable-nas-backup-health',
+        'enable-nas-backup-health', 'disable-nas-backup-health', 'nas-backup-health-intent',
     ])
     parser.add_argument('--archive',type=Path);parser.add_argument('--destination',type=Path)
     args=parser.parse_args();os.umask(0o077)
@@ -455,6 +474,8 @@ def main():
     if args.action=='restore':
         if not args.archive or not args.destination: parser.error('restore needs --archive and --destination')
         age,_=age_tools();restore(args.archive,KEY,args.destination,age);print('Authenticated restore verified:',args.destination);return
+    if args.action == 'nas-backup-health-intent':
+        print(nas_health_intent(state)); return
     private_dir(state)
     with (state/'.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
