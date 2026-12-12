@@ -1,5 +1,5 @@
 # MongoDB Community Edition 8.x for Home Assistant
-FROM mongo:8.3.18
+FROM mongo:9.0.8
 
 ARG BUILD_VERSION=dev
 ARG BUILD_ARCH
