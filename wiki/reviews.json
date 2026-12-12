@@ -40,9 +40,9 @@
     "reviewed_at": "2026-12-11"
   },
   "printing": {
-    "fingerprint": "4a46df829494a25e203305608c6737d99212d3ec1903509b0de164328a482934",
-    "reason": "Reviewed Printer preset storage with the signed MongoDB retry fix. Authenticated retries stay on the configured host and anonymous legacy aliases still work. The preset tests preserve redacted diagnostics.",
-    "reviewed_at": "2026-12-11"
+    "fingerprint": "6a1763e52e5d265307e25ce05c310827f519d5671c59306e312e50cdaebb900b",
+    "reason": "Reviewed the three private dependency pin changes against the Printer guide. Synthetic SVG rendering matched pixel for pixel, DNS decoding and test trust bundle checks passed, and no printer setup or user steps changed.",
+    "reviewed_at": "2026-12-12"
   },
   "utilities": {
     "fingerprint": "d5adbf23adef65201e22427552a0c6e10d902de095ac1381418d59bebfb990ed",
