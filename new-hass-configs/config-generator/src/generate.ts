@@ -14,6 +14,7 @@ import { devices, getDevice } from "./devices";
 import { scenes } from "./scenes";
 import { automations } from "./automations";
 import { getEffectiveAutomationMode } from "./automation-generation";
+import { ADJUST_BOTH_ROOMS_SCRIPT_ID, generateAdjustBothRoomsScript } from "./dual-thermostat";
 import {
   Automation,
   AutomationRegistry,
@@ -327,6 +328,13 @@ function generateScenes(): HAScene[] {
   return generateScenesFromRegistry(scenes);
 }
 
+export function generateScripts() {
+  return {
+    ...generateFastScriptsFromRegistry(scenes),
+    [ADJUST_BOTH_ROOMS_SCRIPT_ID]: generateAdjustBothRoomsScript(),
+  };
+}
+
 function main() {
   console.log("Home Assistant Configuration Generator");
   console.log("======================================\n");
@@ -343,9 +351,9 @@ function main() {
   fs.writeFileSync(SCENES_OUTPUT, scenesYaml, "utf8");
   console.log(`  ✓ Generated ${haScenes.length} scenes -> ${SCENES_OUTPUT}`);
 
-  // Generate fast scene scripts
+  // Generate scripts
   console.log("Generating scripts...");
-  const haScripts = generateFastScriptsFromRegistry(scenes);
+  const haScripts = generateScripts();
   const scriptsYaml = yaml.stringify(haScripts);
   fs.writeFileSync(SCRIPTS_OUTPUT, scriptsYaml, "utf8");
   console.log(
