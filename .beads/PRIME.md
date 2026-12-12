@@ -1,11 +1,25 @@
-# Beads session context
+# Working on a bead
 
-Follow `AGENTS.md` for repository policy and `.beads/WORKFLOW.md` for issue operations. Reuse this context until it is missing or stale.
+Read AGENTS.md for the scope, permissions and checks that apply here.
+Confirm the tracker with `bd where`. Keep its data and exports private.
+Set a unique `BEADS_ACTOR` per agent before writing. Keep it for the task,
+using `--actor NAME` on each write if the shell resets.
 
-- For scoped work, inspect the relevant issue and current owner, then claim one meaningful increment and record the result after validation.
-- Use a distinct, stable `BEADS_ACTOR` per agent or session for every write. Use `bd show`, `bd update --claim`, and `bd close --reason`.
-- Choose ready work only within the authorized initiative. Use `bd ready --unassigned --exclude-label=gt:slot --exclude-type=epic,decision --json`.
-- Read `.beads/AUTOPILOT.md` for `start`, an established `resume` or `keep going`, or `stop`.
-- For `Run Cops`, `Audit Beads and harness workflows` or a request to schedule a cop, read the Run Cops section of `.beads/WORKFLOW.md`.
-- Keep the Dolt database, issue exports, backups, and memories private. Use `bd remember` for concise reusable context, and keep policy in versioned instructions.
-- End with applicable checks, accurate issue status, Git status, and one concise handoff. Follow repository rules for Git writes and live operations.
+**Picking up work.** Search for an existing issue. Use `bd create` for a
+new task with one outcome and a way to check it. Look at
+`bd ready --unassigned` within the agreed scope. Read `bd show ID` and
+check the checkout, owner and dependencies before `bd update ID --claim`.
+If someone else owns it, leave the claim alone and report back.
+
+**Dependencies.** If B must wait for A, use `bd dep add B --blocked-by A`.
+For a finding uncovered by A, use `--deps discovered-from:A` at creation.
+
+**When asked to delegate.** The lead checks for overlap and sequences edits
+to the same files or generated outputs. Each writer gets a bead, actor,
+worktree and acceptance check. Reviewers leave claims with the authors.
+The lead verifies the combined change.
+
+**Handoff.** Use `bd update ID --append-notes "…"` for a dated decision,
+its rationale, evidence and revision if any. For unfinished work, record
+the owner, blocker and next step. Follow the project's commit rules before
+closing verified work with `bd close ID --reason "…"`.
