@@ -47,6 +47,13 @@ The shared schedule initially used a 72 °F overnight target. For the **November
 
 The initial all-room rollout raised some previous Kitchen and Office targets. The subsequent 60 °F overnight trial changes that baseline again. Evaluate panel energy from 10 p.m. **through completion of morning recovery**, along with each room's minimum temperature, heating runtime, the living-room seating temperature at 9 a.m., outdoor temperature, and Sense Mystery Heat energy. A larger recovery request may use more auxiliary heat or take longer; Living Room uses Max savings while Bedroom and Kitchen still use Balanced. Separate overnight savings from morning recovery energy when reporting the combined total. The living-room cabinet fans continue to use their 1 °F residual-heat cutoff.
 
+### Adjust both rooms with Siri
+
+The **Adjust Both Rooms** Shortcut uses Newark Home Assistant to collect and verify
+independent Kitchen and Bedroom heat setpoints. It checks both rooms before sending
+a change and speaks each verification outcome. Use the
+[Companion Shortcut setup](../../docs/operations/adjust-both-rooms-shortcut.md).
+
 ### Auxiliary heat and Heat Pump Balance
 
 Read-only Nest web inspection on **November 19, 2026** found the following configuration. These settings belong to Nest and are not exposed or deployed by the Home Assistant SDM integration.
