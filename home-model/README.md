@@ -89,12 +89,12 @@ availability, disable/exposure settings, playback groups or power protections.
 
 ## Apple Home and Siri
 
-`homekit-catalog.json` (schema 2) lists exported fixtures with their short Apple
-Home names and optional Display As choice, and an explicit `presetSceneIds`
-allowlist. Both fixture and script areas come from `device-catalog.json`; room
-names come from `rooms.json`. Do not repeat areas or scene-family mappings in the
-HomeKit catalog. Missing or unconfirmed placements fail validation instead of
-falling back to an entity prefix or scene target's location.
+`homekit-catalog.json` (schema 3) lists exported fixtures with their short Apple
+Home names and optional Display As choice, an explicit `presetSceneIds`
+allowlist, and the reviewed Kitchen, Bedroom and Office Nest thermostats.
+Fixture, thermostat and script areas come from `device-catalog.json`. Room names
+come from `rooms.json`. Missing or unconfirmed placements fail validation. Keep
+the Living Room Nest excluded until its separate recovery and review.
 
 Preset names combine the reviewed area name with the shared Bright/Medium/Dim/Off
 labels in `scene-presets.ts`. The same labels generate HA script voice metadata.
@@ -113,9 +113,13 @@ display names, preserving previous names as aliases. It never changes entity IDs
 bridge identity/port, pairing keys or paired clients. It resolves retained accessory
 IDs using the registry's platform/domain/unique ID, including migration fallbacks,
 and verifies those allocations after applying. Private recovery snapshots go to
-ignored, owner-readable `build/homekit-cleanup/`. `--fixtures-only` is an explicit
-staging option that omits the public preset scripts; normal reconciliation includes
-the complete catalog.
+ignored, owner-readable `build/homekit-cleanup/`. The thermostat rollout uses
+`--thermostats=kitchen` for the pilot and `--thermostats=all` for the permanent
+export. These stages preserve the existing fixture and preset selection and leave
+HA names and aliases alone. Audit reports the selected entities and saved types.
+An approved rollback can select `--thermostats=none`. The independent
+`--fixtures-only` option omits preset scripts and refuses to remove exported
+thermostats. Follow the [thermostat rollout](../docs/operations/homekit.md#newark-thermostat-rollout).
 
 Apple Home caches names and owns its room assignments and scenes. Those require
 separate Home-app reconciliation and verification; a successful bridge audit does

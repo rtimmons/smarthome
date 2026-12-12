@@ -5,9 +5,9 @@
     "reviewed_at": "2026-12-11"
   },
   "dashboard": {
-    "fingerprint": "c33bad8a65663b83c4a7bb79b17ddb725b3c8d6c5378581bc6ab0f256d504307",
-    "reason": "Confirmed that preserving an optional Newark package leaves the Lehigh bulb package, room controls and reconnect instructions unchanged.",
-    "reviewed_at": "2026-12-11"
+    "fingerprint": "669164085875e5659ac6d0d28d66448720fd7950bc2b5a83c99d69ca6f8a70be",
+    "reason": "Verified HomeKit thermostat placements and staged in-place bridge options against the shared room inventory. The existing fixture areas, room aliases and placement diagram still describe area resolution.",
+    "reviewed_at": "2026-12-12"
   },
   "home": {
     "fingerprint": "589a9eb4854257fb17eb32694a384df601760c5cbcd99e6a6881573e1f3351f7",
@@ -20,9 +20,9 @@
     "reviewed_at": "2026-12-11"
   },
   "lighting": {
-    "fingerprint": "bc53c036e6b04cd4674989eaaa433fe3cdc682c000843fb238ad063aab4c83e9",
-    "reason": "Traced the fast scene from dashboard and physical switch through parallel device dispatch and convergence. On phones the internal steps now sit clear of the arrows.",
-    "reviewed_at": "2026-12-11"
+    "fingerprint": "b132542781823bec02036bffaa6ef9d0dacf7ccaf670c169af625db0026d2f2d",
+    "reason": "Reviewed explicit Kitchen, Bedroom and Office Nest exports, the Core 2026.12.1 climate options form, and approval gates for pilot, readback and rollback. Existing fixture and script filters, naming and lighting dispatch stay intact.",
+    "reviewed_at": "2026-12-12"
   },
   "maintenance": {
     "fingerprint": "f684fd06cfade2aa5f28126c5cee61e0b7227385d8d8bfa315e2424f6a7064fe",

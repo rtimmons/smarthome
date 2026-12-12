@@ -1,8 +1,9 @@
 # Apple Home and Siri
 
-Newark's paired Home Assistant bridge exports an explicit catalog of household
-fixtures and public scene-wrapper scripts. Home Assistant's UI owns this bridge;
-the repository owns its desired export list and naming contract. Apple Home owns
+Newark's paired Home Assistant bridge exports household fixtures and public
+scene-wrapper scripts. The source catalog also defines the three Nest thermostat
+exports for the staged rollout below. Home Assistant's UI owns this bridge.
+The repository owns its desired export list and naming contract. Apple Home owns
 its cached accessory names, room assignments, Display As choices and native scenes.
 The separate, YAML-managed Lehigh bridge uses the
 [Lehigh package workflow](sites.md#deploy-the-lehigh-package). See the
@@ -57,16 +58,18 @@ Do not duplicate those behaviors in Home automations or scene bulb snapshots.
 
 ## Reconcile and verify
 
-1. Edit `home-model/homekit-catalog.json`. Its explicit fixture and preset lists
-   select exports; both inherit areas from `device-catalog.json` and room names
-   from `rooms.json`. Shared preset labels in `scene-presets.ts` also supply HA
+1. Edit `home-model/homekit-catalog.json`. Its explicit fixture, preset and
+   thermostat lists select exports. Physical and preset areas come from
+   `device-catalog.json`, and room names come from `rooms.json`.
+   Shared preset labels in `scene-presets.ts` also supply HA
    script voice metadata; existing Assist aliases remain unchanged. Only the
    three existing special Apple names need `presetNames` overrides. Missing or
    unconfirmed placements, diagnostic patterns, protected supplies, missing scene
    wrappers, ambiguous names and bridge capacity violations fail validation.
 2. Run `just homekit-audit` and review the names, unavailable fixtures and export
    plan. Run the HA configuration tests and TypeScript build for source changes.
-3. Run `just homekit-apply` to update the existing bridge in place. It saves the
+3. In an approved window, run `just homekit-apply` to update the existing bridge
+   in place. Use the explicit stages below for thermostat changes. It saves the
    original bridge options, pairing state, accessory/characteristic allocations and
    name changes under ignored `build/homekit-cleanup/`, with directory mode 0700 and
    file mode 0600. These snapshots contain credentials and must never enter Git,
@@ -78,22 +81,66 @@ Do not duplicate those behaviors in Home automations or scene bulb snapshots.
 5. Review the lighting and dashboard wiki components and publish the documentation.
 
 The CLI verifies the same bridge entry, data and pairing identity, exact explicit
-filter, HA name readback and each resolved retained accessory ID. Domain includes
-remain empty so new entities cannot silently appear. A timeout or incomplete HTTP
-response must be followed by readback before retrying; options-flow completion
-responses intentionally omit the saved options data.
+filter, bridged device triggers, HA name readback and each resolved retained
+accessory ID. Domain includes remain empty so new entities cannot silently appear.
+A timeout or incomplete HTTP response requires readback before retrying. The
+options-flow completion response omits the saved options data.
 
 Both Newark bridge configurations are UI-created. Adding `homekit:` YAML would create
 another instance. Never reset/unpair the existing bridge, change its port/identity,
 delete its state files, or rename entity IDs as a naming migration. The unused
 unpaired companion bridge is outside this reconciliation's mutation scope.
 
-The catalog deduplication preserves the resolved 38 fixtures, 36 preset names and
-trigger names, and 74 exported entity IDs. It also preserves all generated scripts
-and the bridge configuration. It requires no live apply, new pairing or Apple
-scene recreation. The two Dim scripts for Patio and Guest Bathroom now have
-explicit entries in the shared placement catalog, matching their existing Home
-room contract; this repository change does not itself update HA registry areas.
+The existing lighting catalog resolves to 38 fixtures and 36 presets, for 74
+exported entities. The Dim scripts for Patio and Guest Bathroom use explicit
+placements in the shared device catalog.
+
+## Newark thermostat rollout
+
+The permanent source catalog adds Kitchen, Bedroom and Office only. The thermostat
+list uses the reviewed Nest device areas and keeps each `climate.*` entity ID,
+HA name and aliases. Living Room stays excluded while its Nest is offline. Do not
+include the climate domain or add separate Nest sensor tiles for this rollout.
+
+1. Get approval for the existing bridge's options update, the reversible setpoint
+   trials and any Apple Home metadata edits. Take a fresh protected Newark HA-only
+   backup and verify it with the matching Core release. Record the previous climate
+   selection and types, bridge entry, pairing identity, accessory IDs, thermostat
+   modes and targets. Treat the saved bridge evidence as credential-bearing.
+   [Newark HA recovery](nest-integration.md#newark-home-assistant-recovery)
+2. Run `just homekit-audit --thermostats=kitchen` before the pilot. Confirm the
+   existing 74 fixture and wrapper exports and every retained allocation. Review
+   effective Nest areas, missing or unavailable entities, unexpected climate
+   exports and saved type drift before applying. If existing exports or the bridge
+   identity differ from the recorded baseline, stop and review the difference.
+3. Run `just homekit-apply --thermostats=kitchen` in the approved window. It selects
+   the Kitchen entity and the original 74 and verifies the saved **Thermostat**
+   type and accessory IDs. Repeat the audit with the same flag and look for 75
+   exports with the original 74 and pairing intact. In Apple Home, assign the one
+   Kitchen tile to **Kitchen**, name it **Thermostat**, and confirm there is no
+   duplicate tile. Verify the reading against independent HA state. Change the
+   target within the approved range, check the same entity's HA readback and the
+   other rooms' unchanged targets, and restore the original target with another
+   readback. Preserve existing HVAC modes and schedules.
+4. After the Kitchen pilot passes, repeat with `--thermostats=all` to add Bedroom
+   and Office. Confirm 77 exports, including the pilot's retained accessory ID,
+   and one **Thermostat** tile in each matching room. Verify each addition's reading
+   and reversible single-room setpoint change separately. Record outcomes and
+   restored targets. Spoken verification is a separate household check.
+
+HA Core 2026.12.1 supplies a climate form between entity selection and bridged
+device triggers. The reconciler checks the form's entity IDs and submitted type,
+then verifies the stored type for every selected thermostat. Unfamiliar form
+fields abort before saving the options. An explicit thermostat stage preserves
+the fixture and preset filter and makes no HA name or alias edits. Without a
+stage, audit shows the permanent target and apply refuses a thermostat selection
+or type change. The legacy `--fixtures-only` option cannot be combined with a
+thermostat stage or remove an active thermostat selection.
+[Home Assistant Core 2026.12.1 options flow](https://github.com/home-assistant/core/blob/2026.12.1/homeassistant/components/homekit/config_flow.py)
+
+The source catalog and offline fixtures establish the intended selection. The
+live bridge state, Apple Home tiles and reversible setpoint outcomes require the
+approved checks above.
 
 ## Hub and availability checks
 
@@ -117,6 +164,16 @@ a continuous availability check. UniFi inspection is read-only unless Ryan appro
 a concrete network change under `network-infra/unifi-mcp/POLICY.md`.
 
 ## Recovery
+
+For the thermostat rollout, read the saved pre-stage options and confirm the
+current selection with `just homekit-audit` before cleanup. With recovery approval,
+use `just homekit-apply --thermostats=none` to restore the original 74 exports, or
+`--thermostats=kitchen` to return from the three-room stage to the pilot. Use the
+same audit flag to verify the filter, saved types for retained thermostats and
+prior pairing/accessory IDs. A removed thermostat may retain an inactive type
+preference in HA. Verify tile removal and any restored HA targets in Apple Home
+and with independent HA readback. Restore user metadata for still-exported
+accessories in Apple Home.
 
 Use the saved `entity-name-plan.json` to restore each HA registry name and aliases
 through its supported entity-registry update API. Restore the previous export

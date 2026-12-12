@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "bridge": { "name": "HASS Bridge RS", "port": 21065 },
   "fixtures": [
     { "entityId": "light.light_bathroom_vanity_left", "name": "Left Vanity" },
@@ -40,6 +40,11 @@
     { "entityId": "switch.light_dining_weenie", "name": "Weenie Lamp", "displayAs": "light" },
     { "entityId": "light.light_makerroom_main", "name": "Ceiling Light" },
     { "entityId": "light.light_makerroom_undershelf", "name": "Under Shelf" }
+  ],
+  "thermostats": [
+    { "entityId": "climate.kitchen", "name": "Thermostat" },
+    { "entityId": "climate.bedroom", "name": "Thermostat" },
+    { "entityId": "climate.office", "name": "Thermostat" }
   ],
   "presetSceneIds": [
     "bathroom_high",
@@ -85,6 +90,7 @@
     "led_grid_wall_ten_percent": "LED Wall Ten Percent"
   },
   "excludedEntities": [
+    { "entityId": "climate.living_room", "reason": "Offline Nest remains on hold pending independent recovery and review." },
     { "entityId": "light.light_office_toggle", "reason": "Wall control; avoid a second control for its scene targets." },
     { "entityId": "light.light_living_hallway", "reason": "Wall control; avoid a second control for its scene targets." },
     { "entityId": "light.light_guestbathroom_overhead", "reason": "Node 23 is deliberately excluded from scene traffic pending repair." },
