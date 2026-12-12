@@ -35,3 +35,38 @@ qualified for exact target selection and readback, private request retention,
 and content-free telemetry. The transport contract requires the exact entity
 ID, mode, preset, unit, target, and bounds. The benchmark established target
 readback from MCP. Adapter qualification must check the remaining fields.
+
+## Local request boundary
+
+`CommandApp.submit_text` and `CommandApp.submit_json` accept a command bearer
+token and use the same validation and dispatch logic. Pass the token in the
+Authorization header when connecting a transport. Provide a canonical
+lowercase UUIDv4 to make retries safe across restarts with a durable ledger.
+The application generates an ID when no ID is supplied. Each ID can be used
+once across all command modes. Submit a new ID when intentionally applying a
+previously previewed plan.
+
+This synthetic Shortcut payload previews a transcription.
+
+```json
+{
+  "transcription": "Set the kitchen to 71 and the bedroom to 69",
+  "request_id": "812d8d4b-abb2-4db7-91e8-dd8b3b67ea0e",
+  "mode": "dry_run",
+  "source": "shortcut"
+}
+```
+
+Select `execute` explicitly to run preflight and dispatch. In dry run
+responses, `verified` with the code `plan_validated` confirms the plan and
+each room's verification field is empty. For execution, the response includes
+the readback result for every room. The short `message` can be read aloud.
+The response includes a separately generated `trace_id` for operational
+lookup and the `request_id` for private inspection.
+
+An operator can inspect a request through `CommandApp.inspect` using its ID
+and a distinct inspection token. Storage adapters must enforce seven days
+from the original UTC receipt time and save the transcription, actual prompt,
+and model output as they become available. The command requires each storage
+operation to succeed before proceeding. Operational events carry typed source,
+model, mode, outcome, timings, and token counts through a nonblocking sink.
