@@ -12,6 +12,13 @@ Linked Git worktrees of a prepared checkout use its tracker. A separate clone ne
 
 Issue and memory data stay local. Automatic export, staging, Dolt sync, and Beads-managed Git hooks are disabled. Native Codex lifecycle hooks load [startup context](PRIME.md) when the session trusts the project hooks. The [workflow](WORKFLOW.md) covers scoped tasks, and [autopilot](AUTOPILOT.md) covers `start`, `resume`, `keep going`, and `stop`. Root [repository policy](../AGENTS.md) governs Git writes and live operations.
 
+## Find repeated work
+
+Say [`Run Workflow friction cop`](cops/workflow-friction.md) to find steps that
+people or agents keep rebuilding. You can narrow the request, for example
+`Run Workflow friction cop for wiki validation over the last week`.
+The [Run Cops workflow](WORKFLOW.md#run-cops) covers discovery and triage.
+
 ## Review decisions
 
 Say [`Human Review`](HUMAN_REVIEW.md) to work through decisions on unassigned

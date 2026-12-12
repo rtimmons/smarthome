@@ -62,6 +62,9 @@ Repository-wide constraints; component `AGENTS.md` files add local guidance.
   For optional local chats, follow the [helper procedure](.beads/AUTOPILOT.md#local-helper-chats).
   A helper takes assignments only from the run leader.
 - `Run Cops` invokes the [Beads discovery workflow](.beads/WORKFLOW.md#run-cops). Schedule cop runs as Beads tasks when requested. The caller triages findings and queues fixes alongside other work.
+- `Run Workflow friction cop` runs only the [workflow friction cop](.beads/cops/workflow-friction.md).
+  Use recent Smarthome chats, commands, research and Beads outcomes to rank
+  practical improvements to tools and documentation.
 - `Human Review` starts the [interactive decision review](.beads/HUMAN_REVIEW.md).
   `Run Human Review cop` runs only the [discovery cop](.beads/cops/human-review.md).
   When work stalls on Ryan's input or a questionable assumption risks costly
