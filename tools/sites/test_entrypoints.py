@@ -580,6 +580,80 @@ esac
                 self.assert_rejected(self.just_command(*recipe, child=True),
                                      {"FIXTURE_ALLOW_TRANSPORT": "1"}, "registered HA hostname")
 
+    def prepare_priority_config_fixture(self):
+        for name in ("jq", "find", "wc"):
+            executable = shutil.which(name)
+            if not executable:
+                self.skipTest(f"{name} is required for the priority config validator")
+            (self.bin / name).symlink_to(executable)
+        module = ROOT / "new-hass-configs"
+        component = self.checkout / "new-hass-configs"
+        shutil.copytree(module / "zwave-device-configs", component / "zwave-device-configs")
+        shutil.copy2(module / "sync-tools/test-zwave-device-configs.sh",
+                     component / "sync-tools/test-zwave-device-configs.sh")
+
+    def test_priority_config_publish_pins_each_transport(self):
+        self.prepare_priority_config_fixture()
+        pin = self.write_host_pin(self.identity, self.ha["hostname"])
+        self.env.pop("SITE")
+        for child, selector, environment, directory in (
+            (False, (), {}, "/app_configs/core_zwave_js"),
+            (True, ("SITE=newark",), {"SITE": "lehigh"}, "/addon_configs/core_zwave_js"),
+        ):
+            with self.subTest(directory=directory):
+                command = self.just_command(*selector, "zwave-deploy-device-configs", child=child)
+                result = self.run_command(command, env=environment | {
+                    "FIXTURE_ALLOW_TRANSPORT": "1",
+                    "FIXTURE_ZWAVE_CONFIG_ROOT": directory,
+                })
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                events = self.transport_events()
+                self.assertEqual([event["tool"] for event in events], ["ssh", "rsync", "ssh"])
+                self.assert_canonical_transport(events)
+                self.assert_canonical_dns()
+                lookup, transfer, restart = [event["args"] for event in events]
+                self.assertIn("if [ -d /app_configs/core_zwave_js ]", lookup[-1])
+                self.assertIn("elif [ -d /addon_configs/core_zwave_js ]", lookup[-1])
+                self.assertEqual(transfer[-2:], ["zwave-device-configs/",
+                                                 f"root@{self.ha['hostname']}:{directory}/config/"])
+                self.assertEqual(restart[-1], "ha apps restart core_zwave_js")
+                self.assert_pinned_host(lookup, pin)
+                self.assert_pinned_host(shlex.split(transfer[transfer.index("-e") + 1]), pin)
+                self.assert_pinned_host(restart, pin)
+
+    def test_priority_config_publish_refuses_wrong_site_and_wrong_pin(self):
+        for child in (False, True):
+            with self.subTest(child=child):
+                self.assert_rejected(self.just_command("SITE=lehigh", "zwave-deploy-device-configs", child=child),
+                                     {"FIXTURE_ALLOW_TRANSPORT": "1"}, r"Newark.*only")
+                self.assertEqual(self.records(self.dns_events), [])
+        self.write_host_pin(self.identity, "fixture.example.invalid")
+        for child in (False, True):
+            with self.subTest(child=child):
+                self.assert_rejected(self.just_command("SITE=newark", "zwave-deploy-device-configs", child=child),
+                                     {"FIXTURE_ALLOW_TRANSPORT": "1"}, "registered HA hostname")
+
+    def test_priority_config_publish_stops_on_invalid_lookup_or_transfer_failure(self):
+        self.prepare_priority_config_fixture()
+        pin = self.write_host_pin(self.identity, self.ha["hostname"])
+        command = self.just_command("SITE=newark", "zwave-deploy-device-configs")
+        for environment, expected, diagnostic in (
+            ({"FIXTURE_ZWAVE_CONFIG_PROBE_FAILURE": "1"}, ["ssh"], "Z-Wave app configuration directory not found"),
+            ({"FIXTURE_ZWAVE_CONFIG_ROOT": ""}, ["ssh"], "Unexpected Z-Wave app configuration directory"),
+            ({"FIXTURE_ZWAVE_CONFIG_ROOT": "/fixture/unexpected"}, ["ssh"], "Unexpected Z-Wave app configuration directory"),
+            ({"FIXTURE_ZWAVE_CONFIG_ROOT": "/app_configs/core_zwave_js\n/addon_configs/core_zwave_js"},
+             ["ssh"], "Unexpected Z-Wave app configuration directory"),
+            ({"FIXTURE_ZWAVE_CONFIG_COPY_FAILURE": "1"}, ["ssh", "rsync"], "Synthetic Z-Wave config transfer failure"),
+        ):
+            with self.subTest(environment=environment):
+                result = self.run_command(command, env=environment | {"FIXTURE_ALLOW_TRANSPORT": "1"})
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+                events = self.transport_events()
+                self.assertEqual([event["tool"] for event in events], expected)
+                self.assert_canonical_transport(events)
+                self.assert_pinned_host(events[0]["args"], pin)
+
     def test_shell_refuses_unsafe_trust_files_before_opening_transport(self):
         path = self.write_host_pin(self.identity, self.ha["hostname"])
         command = self.shell_commands()[0]

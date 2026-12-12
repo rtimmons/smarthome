@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "9e7f4873315ba6e533bbea0b35c1ec742ae1df3ef52edfdaec1ef05142543952",
-    "reason": "Verified the Beads starter test checks local instructions without changing recovery. Reviewed the explicit Newark restore and host pin checks alongside classic recovery keys and release-specific wiki image rollback.",
+    "fingerprint": "f684fd06cfade2aa5f28126c5cee61e0b7227385d8d8bfa315e2424f6a7064fe",
+    "reason": "Verified the checked Newark transport on YAML recovery and priority Z-Wave config deployment, including both supported config roots and stop conditions. Reviewed the checkout starter test and confirmed the existing key and image recovery procedures still apply.",
     "reviewed_at": "2026-12-12"
   },
   "media": {
