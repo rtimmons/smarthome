@@ -25,8 +25,8 @@
     "reviewed_at": "2026-12-12"
   },
   "maintenance": {
-    "fingerprint": "f684fd06cfade2aa5f28126c5cee61e0b7227385d8d8bfa315e2424f6a7064fe",
-    "reason": "Verified the checked Newark transport on YAML recovery and priority Z-Wave config deployment, including both supported config roots and stop conditions. Reviewed the checkout starter test and confirmed the existing key and image recovery procedures still apply.",
+    "fingerprint": "50f192a5e202e7eb2041a663c205fa5b82b36578e4f8e7f36d931182897a081a",
+    "reason": "Checked the new Shortcut guide import and thermostat source watch. The site activation, publication, scheduled NAS backup and HBS evidence diagrams still follow the same operations and recovery steps.",
     "reviewed_at": "2026-12-12"
   },
   "media": {
