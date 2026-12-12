@@ -8,6 +8,7 @@ from enum import StrEnum
 import math
 from typing import Protocol
 
+from .contracts import Outcome
 from .plan import Direction, Room, Setpoint, ValidatedPlan
 
 
@@ -54,12 +55,6 @@ class RoomStatus(StrEnum):
 class RoomResult:
     setpoint: Setpoint
     status: RoomStatus
-
-
-class Outcome(StrEnum):
-    VERIFIED = "verified"
-    PARTIAL = "partial"
-    FAILED = "failed"
 
 
 @dataclass(frozen=True, slots=True)

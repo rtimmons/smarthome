@@ -8,6 +8,9 @@ import json
 import re
 
 
+MAX_TRANSCRIPTION_LENGTH = 320
+
+
 class Room(StrEnum):
     KITCHEN = "Kitchen"
     BEDROOM = "Bedroom"
@@ -95,7 +98,7 @@ def _parse_transcription(transcription: str) -> tuple[Setpoint, ...]:
     def unsupported() -> RejectedPlan:
         return RejectedPlan(Rejection.UNSUPPORTED_TRANSCRIPTION)
 
-    if not isinstance(transcription, str) or not 0 < len(transcription) <= 320:
+    if not isinstance(transcription, str) or not 0 < len(transcription) <= MAX_TRANSCRIPTION_LENGTH:
         raise unsupported()
     if not transcription.isprintable():
         raise unsupported()
