@@ -1,8 +1,10 @@
 import asyncio
 from dataclasses import asdict, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Lock
 import unittest
 from unittest.mock import patch
@@ -22,6 +24,7 @@ from index_voice.contracts import (
 )
 from index_voice.execution import RoomStatus, ThermostatState, TransportError
 from index_voice.plan import Room
+from index_voice.retention import RETENTION, SQLiteContentStore, SQLiteRequestLedger
 
 
 _COMMAND = "SYNTHETIC_COMMAND_TOKEN"
@@ -141,6 +144,8 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
     async def shortcut(self, **overrides):
         fields = {"transcription": _TRANSCRIPTION, "mode": "execute", "source": "shortcut"}
         fields.update(overrides)
+        if fields["mode"] == "execute":
+            fields.setdefault("request_id", str(uuid4()))
         return await self.app.submit_json(_AUTH, json.dumps(fields).encode())
 
     async def test_typed_and_shortcut_dry_run_share_the_same_validation(self):
@@ -238,6 +243,53 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(reply.request_id)
         self.assertFalse(self.ledger.ids or self.content.snapshots or self.model.prompts)
         self.assertEqual(self.thermostats.calls, [])
+
+    async def test_execution_without_a_retry_id_never_reaches_the_model(self):
+        body = json.dumps({"mode": "execute", "transcription": _TRANSCRIPTION}).encode()
+        replies = (
+            await self.app.submit_text(_AUTH, _TRANSCRIPTION, mode="execute"),
+            await self.app.submit_json(_AUTH, body),
+            await self.app.submit_json(_AUTH, body),
+        )
+        for reply in replies:
+            self.assertEqual(reply.code, ReplyCode.INVALID_REQUEST)
+        self.assertFalse(self.ledger.ids or self.content.snapshots or self.model.prompts)
+        self.assertEqual(self.thermostats.calls, [])
+
+    async def test_expiry_and_restart_never_reopen_an_executed_request(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        now = None
+
+        def restart():
+            self.app = CommandApp(
+                command_token=_COMMAND,
+                inspection_token=_INSPECTION,
+                ledger=SQLiteRequestLedger(root / "ledger"),
+                content=SQLiteContentStore(root / "private", clock=lambda: now or datetime.now(UTC)),
+                model=self.model,
+                thermostats=self.thermostats,
+                telemetry=self.telemetry,
+            )
+
+        restart()
+        request_id = str(uuid4())
+        initial = self.thermostats.states.copy()
+        first = await self.shortcut(request_id=request_id)
+        self.assertEqual(first.code, ReplyCode.SETPOINTS_VERIFIED)
+        receipt = await self.app.inspect(_INSPECT, request_id)
+        self.assertEqual(receipt.model_output, _PROPOSAL)
+        self.thermostats.states = initial
+        now = receipt.received_at + RETENTION
+        restart()
+        self.assertIsNone(await self.app.inspect(_INSPECT, request_id))
+        retry = await self.app.submit_text(
+            _AUTH, _TRANSCRIPTION, mode="execute", request_id=request_id
+        )
+        self.assertEqual(retry.code, ReplyCode.DUPLICATE_REQUEST)
+        self.assertEqual(len(self.model.prompts), 1)
+        self.assertEqual(len(self.thermostats.writes), 2)
 
     async def test_request_ids_are_reserved_for_only_one_concurrent_submission(self):
         request_id = str(uuid4())

@@ -135,10 +135,14 @@ def _parse_request(data: object) -> _Request:
     ):
         raise ValueError("Invalid transcription.")
     transcription.encode("utf-8")
+    mode = CommandMode(data.get("mode"))
+    # A retry after a lost response must carry the same ID as the first dispatch.
+    if mode is CommandMode.EXECUTE and "request_id" not in data:
+        raise ValueError("Execution requires a request ID.")
     return _Request(
         request_id=_parse_uuid(data["request_id"]) if "request_id" in data else uuid4(),
         transcription=transcription,
-        mode=CommandMode(data.get("mode")),
+        mode=mode,
         source=Source(data.get("source", Source.TYPED)),
     )
 
