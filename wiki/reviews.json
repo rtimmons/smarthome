@@ -15,13 +15,13 @@
     "reviewed_at": "2026-12-11"
   },
   "integrations": {
-    "fingerprint": "c770fa1c43647bead714b373202ae538853838e775761f9c138d556fcb80b23d",
-    "reason": "Checked reconnect, armed overrun and stale sensor cutoff against the fan package. The change to state labels leaves the flowchart intact.",
-    "reviewed_at": "2026-12-11"
+    "fingerprint": "4b65ca1c1d5dcf649504d3491dd28bf6b85bc48c4c06b05e48e069612571a281",
+    "reason": "Reviewed the Companion Shortcut prompts, Heat and Eco checks, setpoint-only actions, five-second readback and partial response against the new Newark setup guide. Phone and live acceptance are still pending.",
+    "reviewed_at": "2026-12-12"
   },
   "lighting": {
-    "fingerprint": "b132542781823bec02036bffaa6ef9d0dacf7ccaf670c169af625db0026d2f2d",
-    "reason": "Reviewed explicit Kitchen, Bedroom and Office Nest exports, the Core 2026.12.1 climate options form, and approval gates for pilot, readback and rollback. Existing fixture and script filters, naming and lighting dispatch stay intact.",
+    "fingerprint": "651ec368f2009a60a9929baf1c2bda065bbc6da1c814147425a2c6191b31f0b7",
+    "reason": "Checked the separate two-room heat script alongside the staged Nest bridge options. Generated fixture and scene controls retain their prior targets, dispatch and preset naming.",
     "reviewed_at": "2026-12-12"
   },
   "maintenance": {
