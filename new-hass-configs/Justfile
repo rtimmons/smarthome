@@ -13,8 +13,6 @@ site-newark-deploy:
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 backup_dir := "backups"
 rsync_protect_filters := "--filter='protect .storage/***' --filter='protect .cloud/***' --filter='protect .cache/***' --filter='protect .ssh/***' --filter='protect ssh/***' --filter='protect ssl/***' --filter='protect addons/***' --filter='protect addon_configs/***' --filter='protect share/***' --filter='protect media/***' --filter='protect www/***' --filter='protect custom_components/***' --filter='protect deps/***' --filter='protect tts/***' --filter='protect esphome/***' --filter='protect backups/***' --filter='protect .recovery-*/***' --filter='protect blueprints/template/***'"
-ha_ssh_identity := shell('SITE="$1" bash "$2" value ha_ssh_identity', SITE, justfile_directory() / "../tools/sites/run")
-ha_ssh_command := "ssh -i " + quote(ha_ssh_identity) + " -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -p 22"
 
 preflight: site-newark
 	#!/usr/bin/env bash
@@ -110,9 +108,17 @@ zwave-deploy-device-configs: preflight
 	#!/usr/bin/env bash
 	set -euo pipefail
 	bash sync-tools/test-zwave-device-configs.sh
-	config_root="$({{ha_ssh_command}} root@hass.home.arpa 'if [ -d /app_configs/core_zwave_js ]; then echo /app_configs/core_zwave_js; elif [ -d /addon_configs/core_zwave_js ]; then echo /addon_configs/core_zwave_js; else echo "Z-Wave app configuration directory not found" >&2; exit 1; fi')"
-	rsync -av -e {{quote(ha_ssh_command)}} zwave-device-configs/ "root@hass.home.arpa:${config_root}/config/"
-	{{ha_ssh_command}} root@hass.home.arpa "ha apps restart core_zwave_js"
+	source sync-tools/ha-ssh.sh
+	config_root="$(ssh "${HA_SSH_ARGS[@]}" "$HASS_CONFIG_REMOTE" 'if [ -d /app_configs/core_zwave_js ]; then echo /app_configs/core_zwave_js; elif [ -d /addon_configs/core_zwave_js ]; then echo /addon_configs/core_zwave_js; else echo "Z-Wave app configuration directory not found" >&2; exit 1; fi')"
+	case "$config_root" in
+		/app_configs/core_zwave_js|/addon_configs/core_zwave_js) ;;
+		*)
+			echo 'Unexpected Z-Wave app configuration directory' >&2
+			exit 1
+			;;
+	esac
+	rsync -av -e "$HA_RSYNC_SHELL" zwave-device-configs/ "${HASS_CONFIG_REMOTE}:${config_root}/config/"
+	ssh "${HA_SSH_ARGS[@]}" "$HASS_CONFIG_REMOTE" "ha apps restart core_zwave_js"
 
 # Apply/remove the version-guarded Transport Service correction
 zwave-driver-hotfix action="install": preflight

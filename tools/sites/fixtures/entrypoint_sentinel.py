@@ -22,11 +22,18 @@ if tool in {"ssh", "scp", "rsync"} and os.environ.get("FIXTURE_ALLOW_TRANSPORT")
             print("Permission denied (publickey).", file=sys.stderr)
             raise SystemExit(255)
         if arguments and "if [ -d /app_configs/core_zwave_js ]" in arguments[-1]:
-            print("/app_configs/core_zwave_js")
+            if os.environ.get("FIXTURE_ZWAVE_CONFIG_PROBE_FAILURE") == "1":
+                print("Z-Wave app configuration directory not found", file=sys.stderr)
+                raise SystemExit(1)
+            print(os.environ.get("FIXTURE_ZWAVE_CONFIG_ROOT", "/app_configs/core_zwave_js"))
         if arguments and arguments[-1] == "ha core info --raw-json":
             print(json.dumps({"data": {"version": "2026.12.1"}}))
         if arguments and "mktemp -d /tmp/smarthome-newark-staging." in arguments[-1]:
             print("/tmp/smarthome-newark-staging.AbcDef12")
+    if (tool == "rsync" and "zwave-device-configs/" in arguments
+            and os.environ.get("FIXTURE_ZWAVE_CONFIG_COPY_FAILURE") == "1"):
+        print("Synthetic Z-Wave config transfer failure", file=sys.stderr)
+        raise SystemExit(23)
     raise SystemExit(0)
 
 print("Offline entrypoint sentinel reached: " + tool, file=sys.stderr)

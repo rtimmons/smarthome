@@ -25,9 +25,9 @@
     "reviewed_at": "2026-12-11"
   },
   "maintenance": {
-    "fingerprint": "88efdd74646519cf684f5171a13dbcbb5935dd649c79da0645231b4258252163",
-    "reason": "Verified explicit Newark selection before legacy restore preflight, recovered host pins on the actual config transports, and the recovery guide against the guarded deployment transaction.",
-    "reviewed_at": "2026-12-11"
+    "fingerprint": "f0243a891bb2f3158dc731f77c4304ab0bbed0aec5a72c232b5ad8be4872f926",
+    "reason": "Verified checked Newark SSH on Z-Wave device-config lookup, copy and restart. Inert fixtures prove both supported roots and refusal of invalid lookup results or failed copies before restart.",
+    "reviewed_at": "2026-12-12"
   },
   "media": {
     "fingerprint": "81b8725b8f03551c9c95cb70995dfd0e717b55dc8a3118ec7def937b2fbe83c8",
