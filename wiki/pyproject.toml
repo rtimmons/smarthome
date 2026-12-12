@@ -9,4 +9,4 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["beautifulsoup4==4.14.3", "markdownify==1.2.2"]
+dev = ["beautifulsoup4==4.15.0", "markdownify==1.2.2"]
