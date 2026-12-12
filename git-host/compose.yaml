@@ -1,7 +1,7 @@
 name: home-git
 services:
   forgejo:
-    image: codeberg.org/forgejo/forgejo:15.0.12-rootless
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless
     user: "${FORGEJO_UID:?resolve svc-forgejo UID}:${FORGEJO_GID:?resolve svc-forgejo GID}"
     restart: unless-stopped
     mem_limit: 512m
